@@ -75,6 +75,7 @@ set(cxx_compile_options_warnings
         -Wno-maybe-uninitialized            # false positive on detail::array's std::array member (WinLibs gcc 15.3.0, Release mode)
         -Wno-restrict                       # false positive on std::vector's copy inside bit_block_container's, inlined into the adaptors' non-member operators (gcc 17-SVN, Release mode)
         -Wno-stringop-overread              # the same copy inlined into set_adaptor's non-member operators, under the name gcc 17-SVN gives it there (Release mode)
+        -Wno-aggressive-loop-optimizations  # false positive on std::next's backward loop, on a path jump threading makes where its count is 1 (gcc 15, Release mode)
     >
     $<$<AND:$<BOOL:${${project_option_prefix}_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
     $<$<AND:$<BOOL:${${project_option_prefix}_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
@@ -268,7 +269,10 @@ foreach(t ${targets})
         ${cxx_compile_options_mbig_obj}
     )
 
-    add_test(NAME ${target_id} COMMAND ${target_id})
+    # The spec tests keep their enumerated inputs in a cache that is never freed, millions of blocks in the largest. On
+    # MSVC in Debug, Boost.Test has the CRT report every one of them at exit, several lines each, and the 2026 runner
+    # image writes a line in about 4 ms, so three tests ran out their 1500 s. ASan and LSan look for leaks on Linux.
+    add_test(NAME ${target_id} COMMAND ${target_id} --detect_memory_leaks=0)
 endforeach()
 
 if(${project_option_prefix}_BUILD_HARDENED_TESTS)
