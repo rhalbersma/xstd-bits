@@ -33,19 +33,19 @@ namespace xstd::bits::detail {
 [[nodiscard]] constexpr auto countl_zero(xstd::unsigned_integer auto block) noexcept
         -> std::size_t
 {
-        return static_cast<std::size_t>(xstd::countl_zero(block));
+        return xstd::countl_zero(block);
 }
 
 [[nodiscard]] constexpr auto countr_zero(xstd::unsigned_integer auto block) noexcept
         -> std::size_t
 {
-        return static_cast<std::size_t>(xstd::countr_zero(block));
+        return xstd::countr_zero(block);
 }
 
 [[nodiscard]] constexpr auto popcount(xstd::unsigned_integer auto block) noexcept
         -> std::size_t
 {
-        return static_cast<std::size_t>(xstd::popcount(block));
+        return xstd::popcount(block);
 }
 
 inline constexpr auto bools_per_block = static_cast<std::size_t>(std::numeric_limits<std::uint64_t>::digits);

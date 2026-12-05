@@ -327,7 +327,7 @@ auto bm_mask_gather_hand(benchmark::State& state)
                 // The size first, as a gather returning its own array must know it.
                 size = 0UZ;
                 for (auto const m : blocks(mask)) {
-                        size += static_cast<std::size_t>(xstd::popcount(m));
+                        size += xstd::popcount(m);
                 }
                 auto out = xstd::bit_valarray(size);
                 hand_gather(blocks(v), blocks(mask), blocks(out));
@@ -344,7 +344,7 @@ auto bm_mask_scatter_hand(benchmark::State& state)
         auto const mask = filled<xstd::bit_valarray>(n, static_cast<std::size_t>(state.range(0)), 3U);
         auto size       = 0UZ;
         for (auto const m : blocks(mask)) {
-                size += static_cast<std::size_t>(xstd::popcount(m));
+                size += xstd::popcount(m);
         }
         auto const w = filled<xstd::bit_valarray>(size, 50UZ, 2U);
         for (auto _ : state) {

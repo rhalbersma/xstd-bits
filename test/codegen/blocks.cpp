@@ -77,7 +77,7 @@ auto codegen_word1_minus(std::uint64_t* lhs, std::uint64_t const* rhs)
 [[nodiscard]] auto codegen_word1_size(std::uint64_t const* w)
         -> std::size_t
 {
-        return static_cast<std::size_t>(xstd::popcount(*w));
+        return xstd::popcount(*w);
 }
 
 // The unchecked lookup, whose key is a precondition, as std::bitset's operator[] is beside test(pos).
@@ -108,7 +108,7 @@ auto codegen_word1_minus(std::uint64_t* lhs, std::uint64_t const* rhs)
 [[nodiscard]] auto codegen_word1_pop_front(std::uint64_t* w)
         -> std::size_t
 {
-        auto const front = static_cast<std::size_t>(xstd::countr_zero(*w));
+        auto const front = xstd::countr_zero(*w);
         *w &= *w - 1;
         return front;
 }
@@ -186,7 +186,7 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 [[nodiscard]] auto codegen_word2_size(word2 const* w)
         -> std::size_t
 {
-        return static_cast<std::size_t>(xstd::popcount((*w)[0])) + static_cast<std::size_t>(xstd::popcount((*w)[1]));
+        return xstd::popcount((*w)[0]) + xstd::popcount((*w)[1]);
 }
 
 // The reductions over three, six and eight blocks fold every block and test once, with nothing to branch on.
