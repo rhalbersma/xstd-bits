@@ -1082,6 +1082,15 @@ public:
                 } else if constexpr (has_static_size and static_num_blocks == 1) {
                         // m_blocks[0] <<= n narrows the promoted int, which -fsanitize=implicit-conversion aborts on.
                         m_blocks[0] = shl(m_blocks[0], n);
+                } else if constexpr (folds_blocks) {
+                        // Top down, so each block reads only unwritten ones: a fixed count unrolls, with no memmove.
+                        auto const [n_blocks, L_shift] = xstd::div(n, bits_per_block);
+                        for (auto i = static_num_blocks - 1UZ; i < static_num_blocks; --i) {
+                                auto const upper = n_blocks <= i ? m_blocks[i - n_blocks] : zero;
+                                auto const lower = n_blocks < i ? m_blocks[i - n_blocks - 1UZ] : zero;
+                                // Two shifts, so L_shift == 0 brings in nothing without a full-width shift.
+                                m_blocks[i] = static_cast<block_type>(shl(upper, L_shift) | shr(shr(lower, 1UZ), bits_per_block - 1UZ - L_shift));
+                        }
                 } else {
                         auto const [n_blocks, L_shift] = xstd::div(n, bits_per_block);
                         // Restated because GCC drops the range through xstd::div.
@@ -1113,6 +1122,15 @@ public:
                 } else if constexpr (has_static_size and static_num_blocks == 1) {
                         // m_blocks[0] >>= n narrows the promoted int, which -fsanitize=implicit-conversion sees.
                         m_blocks[0] = shr(m_blocks[0], n);
+                } else if constexpr (folds_blocks) {
+                        // Bottom up, so each block reads only unwritten ones: a fixed count unrolls, with no memmove.
+                        auto const [n_blocks, R_shift] = xstd::div(n, bits_per_block);
+                        for (auto const i : std::views::iota(0UZ, static_num_blocks)) {
+                                auto const lower = i + n_blocks < static_num_blocks ? m_blocks[i + n_blocks] : zero;
+                                auto const upper = i + n_blocks + 1UZ < static_num_blocks ? m_blocks[i + n_blocks + 1UZ] : zero;
+                                // Two shifts, so R_shift == 0 brings in nothing without a full-width shift.
+                                m_blocks[i] = static_cast<block_type>(shr(lower, R_shift) | shl(shl(upper, 1UZ), bits_per_block - 1UZ - R_shift));
+                        }
                 } else {
                         auto const [n_blocks, R_shift] = xstd::div(n, bits_per_block);
                         // See operator<<=: the same bound, for the same reason.

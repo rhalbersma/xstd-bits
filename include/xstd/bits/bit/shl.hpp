@@ -16,10 +16,10 @@ namespace xstd {
 // Each key moved s positions up, a negative s moving them down; a key moved past the width is dropped.
 template<class X, integer S>
         requires bits::detail::shiftable_set<X>
-[[nodiscard]] constexpr auto shl(X x, S s) noexcept(noexcept(bits::detail::shift_by(x, s, true)))
+[[nodiscard]] constexpr auto shl(X x, S s) noexcept(noexcept(bits::detail::shift_by<true>(x, s)))
         -> X
 {
-        return bits::detail::shift_by(std::move(x), s, true);
+        return bits::detail::shift_by<true>(std::move(x), s);
 }
 
 } // namespace xstd
