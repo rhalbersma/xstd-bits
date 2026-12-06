@@ -175,4 +175,24 @@ BOOST_AUTO_TEST_CASE(WritingEveryElementAfterDefaultConstructionGivesTheArrayIts
         BOOST_CHECK_EQUAL(fill_odd(padded), 50UZ);
 }
 
+// A constant array read by another constant's initializer, as a lookup table is filled from a pattern at compile time.
+inline constexpr auto pattern = [] -> xstd::bit_array<10> {
+        xstd::bit_array<10> bits;
+        bits[3] = true;
+        bits[7] = true;
+        return bits;
+}();
+inline constexpr auto pattern_count = [] -> std::size_t {
+        auto count = 0UZ;
+        for (bool const bit : pattern) {
+                count += bit ? 1UZ : 0UZ;
+        }
+        return count;
+}();
+
+BOOST_AUTO_TEST_CASE(AnInlineConstantIteratesAtCompileTime)
+{
+        static_assert(pattern_count == 2UZ);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

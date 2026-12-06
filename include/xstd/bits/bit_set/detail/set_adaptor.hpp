@@ -198,7 +198,10 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
                         : m_ptr(ptr)
                         , m_idx(idx)
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                 }
 
         public:
@@ -225,14 +228,20 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
                 [[nodiscard]] constexpr auto operator*() const noexcept
                         -> reference
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                         return {m_ptr, m_idx};
                 }
 
                 constexpr auto operator++() noexcept
                         -> basic_iterator&
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                         if constexpr (not is_zero_width) {
                                 m_idx = set_adaptor::next_position(m_ptr, m_idx);
                         }
@@ -242,7 +251,10 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
                 constexpr auto operator--() noexcept
                         -> basic_iterator&
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                         if constexpr (not is_zero_width) {
                                 m_idx = set_adaptor::prev_position(m_ptr, m_idx);
                         }
@@ -1369,7 +1381,10 @@ private:
                 : m_ptr(ptr)
                 , m_idx(idx)
         {
-                assert(m_ptr != nullptr);
+                // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                if !consteval {
+                        assert(m_ptr != nullptr);
+                }
         }
 
 public:

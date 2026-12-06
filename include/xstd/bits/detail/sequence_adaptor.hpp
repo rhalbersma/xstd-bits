@@ -342,7 +342,10 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                         : m_ptr(ptr)
                         , m_idx(idx)
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                 }
 
         public:
@@ -380,7 +383,10 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                 [[nodiscard]] constexpr auto operator*() const noexcept
                         -> reference
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                         assert(m_idx < m_ptr->size());
                         return {m_ptr, m_idx};
                 }
@@ -1400,7 +1406,10 @@ private:
                 : m_ptr(ptr)
                 , m_idx(idx)
         {
-                assert(m_ptr != nullptr);
+                // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                if !consteval {
+                        assert(m_ptr != nullptr);
+                }
         }
 
 public:
