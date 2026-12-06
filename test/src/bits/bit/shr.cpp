@@ -84,6 +84,7 @@ BOOST_AUTO_TEST_CASE(EveryOwnerShiftsAsItsOwnOperatorDoes)
         BOOST_CHECK(std::ranges::equal(grown, std::set<std::size_t>{101UZ, 105UZ}));
         BOOST_CHECK(std::ranges::equal(xstd::shr(grown, 101), std::set<std::size_t>{0UZ, 4UZ}));
         BOOST_CHECK(xstd::shr(grown, std::numeric_limits<std::size_t>::max()).empty());
+        BOOST_CHECK(std::ranges::equal(xstd::shr(xstd::bit_set({1UZ, 5UZ}), -100), grown));
 
         auto const held = xstd::bit_inplace_set<8>({1UZ, 5UZ});
         BOOST_CHECK(std::ranges::equal(xstd::shr(held, -2), std::set<std::size_t>{3UZ, 7UZ}));
