@@ -24,7 +24,8 @@
 #include <xstd/bits/detail/resizable_bit_blocks.hpp>         // resizable_bit_blocks
 #include <xstd/bits/detail/shift.hpp>                        // partial_block_mask, shl, shr
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
-#include <xstd/bits/detail/walk_block.hpp>                   // drop_highest, drop_lowest
+#include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
+#include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
 #include <xstd/ints/concepts/unsigned_integer.hpp>           // unsigned_integer
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
@@ -913,10 +914,10 @@ public:
         {
                 assert(any());
                 if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = bits::detail::drop_lowest(m_blocks[0]);
+                        m_blocks[0] = xstd::bit_reset_lowest_one(m_blocks[0]);
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         auto& block = m_blocks[0] != zero ? m_blocks[0] : m_blocks[1];
-                        block       = bits::detail::drop_lowest(block);
+                        block       = xstd::bit_reset_lowest_one(block);
                 } else {
                         // A while, not a for: any() makes a for's exit untestable.
                         auto i = 0UZ;
@@ -924,7 +925,7 @@ public:
                                 assert(i != last_block());
                                 ++i;
                         }
-                        m_blocks[i] = bits::detail::drop_lowest(m_blocks[i]);
+                        m_blocks[i] = xstd::bit_reset_lowest_one(m_blocks[i]);
                 }
                 count_down(1UZ);
         }
