@@ -9,7 +9,6 @@
 #include <xstd/bits/detail/bit_layout.hpp>         // bits_per_byte
 #include <xstd/ints/bit.hpp>                       // bit_expand, countl_zero, countr_zero, popcount
 #include <xstd/ints/bit/detail/intrinsic/bmi2.hpp> // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
-#include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <algorithm>                               // copy
 #include <array>                                   // array
 #include <cstddef>                                 // size_t
@@ -30,23 +29,9 @@
 
 namespace xstd::bits::detail {
 
-[[nodiscard]] constexpr auto countl_zero(xstd::unsigned_integer auto block) noexcept
-        -> std::size_t
-{
-        return static_cast<std::size_t>(xstd::countl_zero(block));
-}
-
-[[nodiscard]] constexpr auto countr_zero(xstd::unsigned_integer auto block) noexcept
-        -> std::size_t
-{
-        return static_cast<std::size_t>(xstd::countr_zero(block));
-}
-
-[[nodiscard]] constexpr auto popcount(xstd::unsigned_integer auto block) noexcept
-        -> std::size_t
-{
-        return static_cast<std::size_t>(xstd::popcount(block));
-}
+using xstd::countl_zero;
+using xstd::countr_zero;
+using xstd::popcount;
 
 inline constexpr auto bools_per_block = static_cast<std::size_t>(std::numeric_limits<std::uint64_t>::digits);
 

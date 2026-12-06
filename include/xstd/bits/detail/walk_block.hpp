@@ -8,6 +8,7 @@
 
 #include <xstd/bits/detail/intrinsic.hpp>          // countl_zero, countr_zero
 #include <xstd/bits/detail/shift.hpp>              // shl
+#include <xstd/ints/bit/bit_reset_lowest_one.hpp>  // bit_reset_lowest_one
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <cstddef>                                 // size_t
@@ -15,15 +16,7 @@
 // One block's set positions, the step every walk and every pop takes: report the end, then clear it.
 namespace xstd::bits::detail {
 
-// The block with its lowest set position cleared, w & (w - 1); a walk up and pop_front both step by it.
-template<xstd::unsigned_integer Block>
-[[nodiscard]] constexpr auto drop_lowest(Block block) noexcept
-        -> Block
-{
-        return static_cast<Block>(block & static_cast<Block>(block - Block{1}));
-}
-
-// The block with its highest set position cleared: w & (w - 1) has no descending twin, so this clears by offset.
+// The block with its highest set position cleared: no BLSR clears from the top, so this clears by offset.
 template<xstd::unsigned_integer Block>
 [[nodiscard]] constexpr auto drop_highest(Block block) noexcept
         -> Block
@@ -39,7 +32,7 @@ constexpr auto walk_block_up(Block block, std::size_t base, F& f)
 {
         while (block != Block{}) {
                 f(base + countr_zero(block));
-                block = drop_lowest(block);
+                block = xstd::bit_reset_lowest_one(block);
         }
 }
 

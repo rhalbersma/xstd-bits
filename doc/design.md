@@ -45,10 +45,9 @@ assignment nor an `==` over its blocks, so no owner holds one and no `bit_block_
 constructors, `xstd::bit_convert` and the views read it as they read the `std::array` of the same blocks.
 
 **`bit_blocks` is two cases joined.** One block is the exposition-only `bit_block`: an `xstd::unsigned_integer`,
-const or not, but never volatile ([cv-transparency](#cv-transparency)). The exposition-only `bit_block_range` is a
-sized contiguous range of such blocks that subscripts, asking `bit_block` of the range's reference type, since
-`range_value_t` drops the cv a `std::span<std::uint32_t volatile>` carries; `xstd::bit_blocks` is either, and is the
-one of the three a user names. Code that treats the scalar and the range differently branches on
+const or not, but never volatile ([cv-transparency](#cv-transparency)). The exposition-only `bit_block_range` is
+xstd-ints' `xstd::block_range`, the sized contiguous range of blocks its range overloads take, never volatile, that
+also subscripts, as the storage does; `xstd::bit_blocks` is either, and is the one of the three a user names. Code that treats the scalar and the range differently branches on
 `xstd::unsigned_integer`, and `bit_block_container` asks `bit_block_range` of its `Blocks`, which is how a bare
 block is refused at the constraint while contiguity is named rather than implied.
 
@@ -2561,7 +2560,7 @@ the target key, then selects within it, counting from the top when it walks down
 `it` and the target, `n / digits` of them where the keys are dense, rather than taking `n` steps. Its bounded form stops at `bound` and answers the steps it did not take, signed as `n` is, as
 `std::ranges::advance` does; `bit_next` and `bit_prev` are it over a copy. `bit_distance(first, last)` is a popcount
 over the whole blocks between two iterators and the masked ends, so select is `*bit_next(s.begin(), n)` and the rank
-of `k` is `bit_distance(s.begin(), s.lower_bound(k))`. The select within one block is xstd-ints' `xstd::bit_select`,
+of `k` is `bit_distance(s.begin(), s.lower_bound(k))`. The select within one block is xstd-ints' `xstd::bit_select_one`,
 `pdep` and a `countr_zero` where BMI2 is fast and a broadword select elsewhere.
 
 **The second set converts.** `bit_includes`, `bit_intersects` and `bit_disjoint` take `S const& s1, std::type_identity_t<S> const& s2`:

@@ -6,7 +6,7 @@
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)
-find_dependency(xstd-ints 0.1.0 CONFIG)
+find_dependency(xstd-ints 0.2.2 CONFIG)
 find_dependency(xstd-misc 0.2.0 CONFIG)
 find_dependency(boost_container CONFIG)
 

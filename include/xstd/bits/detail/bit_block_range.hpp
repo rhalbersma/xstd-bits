@@ -6,9 +6,10 @@
 #ifndef XSTD_BITS_DETAIL_BIT_BLOCK_RANGE_HPP
 #define XSTD_BITS_DETAIL_BIT_BLOCK_RANGE_HPP
 
+#include <xstd/ints/concepts/block_range.hpp>      // block_range
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
-#include <ranges>                                  // contiguous_range, range_reference_t, range_size_t, sized_range
-#include <type_traits>                             // is_volatile_v, remove_reference_t
+#include <ranges>                                  // range_size_t
+#include <type_traits>                             // is_volatile_v
 
 namespace xstd::bits::detail {
 
@@ -16,11 +17,11 @@ namespace xstd::bits::detail {
 template<class Block>
 concept bit_block = xstd::unsigned_integer<Block> and (not std::is_volatile_v<Block>);
 
-// A sized contiguous range of such blocks that subscripts, asked of the reference, as range_value_t drops the cv.
+// The blocks the range overloads of <xstd/ints/bit.hpp> take, which the storage subscripts.
 template<class Blocks>
 concept bit_block_range =
-        std::ranges::sized_range<Blocks> and std::ranges::contiguous_range<Blocks> and
-        bit_block<std::remove_reference_t<std::ranges::range_reference_t<Blocks>>> and
+        xstd::block_range<Blocks> and
+        // A std::initializer_list is contiguous and sized but has no subscript, so it is not lent as storage.
         requires (Blocks& blocks, std::ranges::range_size_t<Blocks> n) { blocks[n]; };
 
 } // namespace xstd::bits::detail

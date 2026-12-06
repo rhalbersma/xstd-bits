@@ -10,7 +10,8 @@
 #include <xstd/bits/detail/intrinsic.hpp>          // countl_zero, countr_zero
 #include <xstd/bits/detail/key_order.hpp>          // descends
 #include <xstd/bits/detail/ownership.hpp>          // storage_access
-#include <xstd/bits/detail/walk_block.hpp>         // drop_highest, drop_lowest
+#include <xstd/bits/detail/walk_block.hpp>         // drop_highest
+#include <xstd/ints/bit/bit_reset_lowest_one.hpp>  // bit_reset_lowest_one
 #include <functional>                              // invoke
 #include <optional>                                // nullopt, optional
 #include <ranges>                                  // iota
@@ -50,7 +51,7 @@ template<class R, class Pred>
                                 if (std::invoke(pred, key)) {
                                         return key;
                                 }
-                                block = drop_lowest(block);
+                                block = xstd::bit_reset_lowest_one(block);
                         }
                 }
         }
