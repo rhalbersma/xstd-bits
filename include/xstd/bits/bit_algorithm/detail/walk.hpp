@@ -6,11 +6,13 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 
+#include <xstd/bits/detail/intrinsic.hpp>           // countl_zero, countr_zero
 #include <xstd/bits/detail/key_order.hpp>           // descends
 #include <xstd/bits/detail/ownership.hpp>           // reads_keys, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // first_position
 #include <xstd/bits/detail/shift.hpp>               // shr
-#include <xstd/bits/detail/walk_block.hpp>          // walk_block_down, walk_block_up
+#include <xstd/bits/detail/walk_block.hpp>          // drop_highest
+#include <xstd/ints/bit/bit_reset_lowest_one.hpp>   // bit_reset_lowest_one
 #include <xstd/misc/concepts/specialization_of.hpp> // specialization_of
 #include <algorithm>                                // min
 #include <cstddef>                                  // size_t
@@ -28,15 +30,25 @@ template<class T>
         return value;
 }
 
-// A set's keys, lowest position first, a block at a time; arms for one or two blocks compile to this same loop.
+// A set's keys, lowest position first: one call to f, so an unrolled loop over the blocks inlines it once.
 template<class Key, class KeyMapping, class Bits, class F>
 constexpr auto walk_keys_up(Bits const& c, F& f)
         -> void
 {
+        using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        auto key              = [&](std::size_t n) -> void { f(decay_copy<Key>(KeyMapping::from_index(n))); };
-        for (auto const index : std::views::iota(0UZ, c.num_blocks())) {
-                walk_block_up(c[index], digits * index, key);
+        auto const blocks     = c.num_blocks();
+        auto index            = 0UZ;
+        auto block            = blocks == 0UZ ? block_type{} : c[index];
+        while (true) {
+                while (block == block_type{}) {
+                        if (++index >= blocks) {
+                                return;
+                        }
+                        block = c[index];
+                }
+                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + countr_zero(block))));
+                block = xstd::bit_reset_lowest_one(block);
         }
 }
 
@@ -45,11 +57,21 @@ template<class Key, class KeyMapping, class Bits, class F>
 constexpr auto walk_keys_down(Bits const& c, F& f)
         -> void
 {
-        constexpr auto digits = Bits::bits_per_block;
-        auto key              = [&](std::size_t n) -> void { f(decay_copy<Key>(KeyMapping::from_index(n))); };
-        auto const blocks     = c.num_blocks();
-        for (auto index = blocks - 1UZ; index < blocks; --index) {
-                walk_block_down(c[index], digits * index, key);
+        using block_type        = Bits::block_type;
+        constexpr auto digits   = Bits::bits_per_block;
+        constexpr auto left_bit = digits - 1UZ;
+        auto const blocks       = c.num_blocks();
+        auto index              = blocks - 1UZ;
+        auto block              = blocks == 0UZ ? block_type{} : c[index];
+        while (true) {
+                while (block == block_type{}) {
+                        if (--index >= blocks) {
+                                return;
+                        }
+                        block = c[index];
+                }
+                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + left_bit - countl_zero(block))));
+                block = drop_highest(block);
         }
 }
 
