@@ -27,7 +27,7 @@ jobs:
   apple_clang_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@02ba21676a44d1aa8150e6d2555db82bcd491515 # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # main after rhalbersma/cpp-ci#123, v0.16.0 with CodeQL over the per-header units
     with:
       # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
       # the nightly canary covers it, building every rung and build type on main.

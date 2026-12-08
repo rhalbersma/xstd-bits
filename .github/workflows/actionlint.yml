@@ -20,4 +20,4 @@ on:
 jobs:
   # New here; with almost every workflow a "uses" stub, a typo in an input name is most of what can go wrong.
   actionlint:
-    uses: rhalbersma/cpp-ci/.github/workflows/actionlint.yml@02ba21676a44d1aa8150e6d2555db82bcd491515 # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+    uses: rhalbersma/cpp-ci/.github/workflows/actionlint.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # main after rhalbersma/cpp-ci#123, v0.16.0 with CodeQL over the per-header units
