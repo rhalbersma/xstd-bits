@@ -455,7 +455,7 @@ include(FetchContent)
 FetchContent_Declare(
     xstd-bits
     GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-    GIT_TAG        main          # pin a commit for a reproducible build
+    GIT_TAG        v0.1.0        # the newest release; main carries what has merged since
 )
 FetchContent_MakeAvailable(xstd-bits)
 target_link_libraries(my_target PRIVATE xstd::bits)

@@ -4,7 +4,7 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There
 are three readings of a block of bits, and each comes at a fixed width, within an inline capacity and at a run-time
@@ -138,3 +138,4 @@ and big-endian s390x under QEMU (#495). A test builds the library under `-fno-ex
 - **Layering and coverage:** every public header builds alone (#514, #517), and line and branch coverage holds at 100%
   (#60).
 - **Reference:** every public entity is specified in a reference, published as a site (#475–#477).
+- **CI:** runs on rhalbersma/cpp-ci v0.17.0, whose CodeQL analyses each public header on its own (#545).
