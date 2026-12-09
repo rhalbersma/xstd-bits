@@ -395,6 +395,43 @@ BOOST_AUTO_TEST_CASE(AStrongIndexWithItsOwnMappingKeysItAsStdSetIsKeyed)
         BOOST_CHECK_THROW(static_cast<void>(X({test::set::strong_index{.value = 30UZ}})), std::out_of_range);
 }
 
+template<class X, class K>
+constexpr bool meets_a_key = requires (X x, K k) { x |= k; } or requires (X x, K k) { x &= k; } or requires (X x, K k) { x ^= k; } or requires (X x, K k) { x -= k; } or requires (X x, K k) { x | k; } or requires (X x, K k) { k | x; };
+
+// A strong index is one key, as an enumerator is: the operators with it are the unchecked doors and throw nothing.
+BOOST_AUTO_TEST_CASE(AStrongIndexMeetsTheSetAsOneKey)
+{
+        using test::set::strong_index;
+        using X = xstd::basic_bit_fixed_set<strong_index, std::uint8_t, 20UZ, test::set::offset_mapping<10UZ, 20UZ>>;
+        auto x  = X();
+        static_assert(noexcept(x |= strong_index{}) and noexcept(x ^= strong_index{}) and noexcept(x -= strong_index{}) and noexcept(x &= strong_index{}));
+        static_assert(noexcept(x | strong_index{}) and noexcept(strong_index{} ^ x) and noexcept(x - strong_index{}) and noexcept(strong_index{} & x));
+        static_assert(not noexcept(x.insert(strong_index{.value = 10UZ})));
+
+        x |= strong_index{.value = 12UZ};
+        x ^= strong_index{.value = 29UZ};
+        x |= strong_index{.value = 17UZ};
+        x -= strong_index{.value = 12UZ};
+        BOOST_CHECK(x == X({strong_index{.value = 17UZ}, strong_index{.value = 29UZ}}));
+        BOOST_CHECK((x ^ strong_index{.value = 29UZ}) == X({strong_index{.value = 17UZ}}));
+        BOOST_CHECK((strong_index{.value = 10UZ} - x) == X({strong_index{.value = 10UZ}}));
+        x &= strong_index{.value = 17UZ};
+        BOOST_CHECK(x == X({strong_index{.value = 17UZ}}));
+
+        // A braced list on the right is the one key it names, whichever overload takes it.
+        x |= {12UZ};
+        BOOST_CHECK(x == X({strong_index{.value = 12UZ}, strong_index{.value = 17UZ}}));
+}
+
+// An integer key could pass for a mask, as a std::bitset user writes one, so a set of integers meets no key as a set.
+BOOST_AUTO_TEST_CASE(AnIntegerKeyMeetsNoSetAsOneKey)
+{
+        static_assert(not meets_a_key<xstd::bit_fixed_set<8>, std::size_t>);
+        static_assert(not meets_a_key<xstd::bit_fixed_set<8>, int>);
+        static_assert(meets_a_key<xstd::basic_bit_fixed_set<test::set::strong_index, std::uint8_t, 20UZ, test::set::offset_mapping<10UZ, 20UZ>>, test::set::strong_index>);
+        BOOST_CHECK(true);
+}
+
 // The subscript is the unchecked lookup: inside the width it reads what contains reads, and it throws nothing.
 BOOST_AUTO_TEST_CASE(TheSubscriptReadsWhatContainsReads)
 {

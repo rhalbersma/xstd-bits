@@ -110,8 +110,8 @@ As [[set]](https://eel.is/c++draft/set) for `set<Key, Compare>`, over the blocks
   ranged forms throw `out_of_range` for a value the mapping ranks at or past `KeyMapping::size`; a key of an open
   universe throws `length_error` past what the storage can count.
 - **Unchecked.** The operators are the unchecked doors, as `bitset`'s `operator[]` is beside `set`, and the named
-  members and `xstd::shl` and `xstd::shr` the checked or total ones. For the operators with an enumerator, `|=`,
-  `^=`, `-=`, `&=` and the non-members over them, and for `operator[](const key_type&) const`, which returns `bool`,
+  members and `xstd::shl` and `xstd::shr` the checked or total ones. For the operators with a key, `|=`, `^=`,
+  `-=`, `&=` and the non-members over them, and for `operator[](const key_type&) const`, which returns `bool`,
   a position below `max_size()` is the precondition; for `<<= n` and `>>= n`, `n < max_size()` is. At a run-time
   width a position past the current width reads as absent, and `|=` and `^=` grow to it, the width being capacity
   and never value. Each writes as the storage's `set`, `flip`, `reset`, one-position `&=` or shift does, and a
@@ -134,8 +134,10 @@ As [[set]](https://eel.is/c++draft/set) for `set<Key, Compare>`, over the blocks
   being capacity.
 - The guides of [[set.overview]](https://eel.is/c++draft/set.overview) deduce `Key` as `size_t` and a `vector` over
   the block of the allocator, `vector<size_t>` where none is given.
-- **Enumerator operands.** Where `Key` is an enumeration and `KeyMapping` does not read it as a mask, an enumerator
-  is the one-element set holding it: `&=`, `|=`, `^=` and `-=` take one on the right, and on an owner `&`, `|`, `^`
-  and `-` take one on either side. The enumeration itself gains no operator. They are unchecked, as above.
+- **Key operands.** Where no `int` converts to `Key` and `KeyMapping` does not read it as a mask, a key is the
+  one-element set holding it: `&=`, `|=`, `^=` and `-=` take one on the right, and on an owner `&`, `|`, `^` and `-`
+  take one on either side. That admits every enumeration and a strong index such as a class wrapping its position,
+  and turns away an integer key, which a `bitset` user would read as a mask. The key's type itself gains no
+  operator, so two keys never combine. They are unchecked, as above.
 - The Boost.Hash2 hook appends the keys in iteration order, then their count, exactly as Hash2 writes the
   `set<Key, Compare>` of the same keys.

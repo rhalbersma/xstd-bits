@@ -42,7 +42,7 @@
 #include <source_location>                              // source_location
 #include <span>                                         // dynamic_extent
 #include <stdexcept>                                    // out_of_range
-#include <type_traits>                                  // conditional_t, false_type, integral_constant, is_enum_v, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
+#include <type_traits>                                  // conditional_t, false_type, integral_constant, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
 #include <utility>                                      // forward, in_place, move, pair
 #include <version>                                      // __cpp_lib_print
 
@@ -151,8 +151,8 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
         // A zero width answers zero to every question: the exclusive scans need a position it has none to give.
         static constexpr bool is_zero_width = (Bits::extent == 0UZ);
 
-        // An enumerator stands for the one key it is, except where the mapping reads every value as a mask of keys.
-        static constexpr bool enumerator_is_one_key = std::is_enum_v<Key> and not bit_mask_mapping<KeyMapping, Key>;
+        // A value is the one key it is, unless an integer could pass for it or the mapping reads it as a mask of keys.
+        static constexpr bool value_is_one_key = not std::convertible_to<int, Key> and not bit_mask_mapping<KeyMapping, Key>;
 
         using bits_type = std::remove_const_t<Bits>;
 
@@ -858,10 +858,10 @@ public:
                 return self;
         }
 
-        // An enumerator is the one-element set holding it, so it meets a set without an operator on the enumeration.
+        // A key is the one-element set holding it, so it meets a set without an operator on the key's type.
         constexpr auto operator&=(this non_volatile auto&& self, key_type x) noexcept
                 -> auto&
-                requires enumerator_is_one_key and requires { self.clear(); self.bits().assign(KeyMapping::to_index(x), true); }
+                requires value_is_one_key and requires { self.clear(); self.bits().assign(KeyMapping::to_index(x), true); }
         {
                 auto const pos = KeyMapping::to_index(x);
                 if constexpr (has_static_width and std::default_initializable<bits_type>) {
@@ -884,7 +884,7 @@ public:
         // The operators with a key are the unchecked doors, as std::bitset's operator[] is beside set(pos).
         constexpr auto operator|=(this non_volatile auto&& self, key_type x) noexcept(has_static_width)
                 -> auto&
-                requires enumerator_is_one_key and requires { self.bits().growing_insert(KeyMapping::to_index(x)); }
+                requires value_is_one_key and requires { self.bits().growing_insert(KeyMapping::to_index(x)); }
         {
                 auto const pos = KeyMapping::to_index(x);
                 self.require_key(pos);
@@ -894,7 +894,7 @@ public:
 
         constexpr auto operator^=(this non_volatile auto&& self, key_type x) noexcept(has_static_width)
                 -> auto&
-                requires enumerator_is_one_key and requires { self.complement(x); }
+                requires value_is_one_key and requires { self.complement(x); }
         {
                 self.complement(x);
                 return self;
@@ -902,7 +902,7 @@ public:
 
         constexpr auto operator-=(this non_volatile auto&& self, key_type x) noexcept
                 -> auto&
-                requires enumerator_is_one_key and requires { self.bits().erase(KeyMapping::to_index(x)); }
+                requires value_is_one_key and requires { self.bits().erase(KeyMapping::to_index(x)); }
         {
                 auto const pos = KeyMapping::to_index(x);
                 if constexpr (has_static_width) {
@@ -917,10 +917,10 @@ public:
                 return self;
         }
 
-        // Hidden friends, so two enumerators never reach them; they copy, and so are the owner's alone.
+        // Hidden friends, so two keys never reach them; they copy, and so are the owner's alone.
         [[nodiscard]] friend constexpr auto operator&(set_adaptor const& lhs, key_type rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 auto nrv = static_cast<derived_type const&>(lhs);
                 nrv &= rhs;
@@ -929,14 +929,14 @@ public:
 
         [[nodiscard]] friend constexpr auto operator&(key_type lhs, set_adaptor const& rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 return rhs & lhs;
         }
 
         [[nodiscard]] friend constexpr auto operator|(set_adaptor const& lhs, key_type rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 auto nrv = static_cast<derived_type const&>(lhs);
                 nrv |= rhs;
@@ -945,14 +945,14 @@ public:
 
         [[nodiscard]] friend constexpr auto operator|(key_type lhs, set_adaptor const& rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 return rhs | lhs;
         }
 
         [[nodiscard]] friend constexpr auto operator^(set_adaptor const& lhs, key_type rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 auto nrv = static_cast<derived_type const&>(lhs);
                 nrv ^= rhs;
@@ -961,24 +961,24 @@ public:
 
         [[nodiscard]] friend constexpr auto operator^(key_type lhs, set_adaptor const& rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 return rhs ^ lhs;
         }
 
         [[nodiscard]] friend constexpr auto operator-(set_adaptor const& lhs, key_type rhs) noexcept(has_static_width)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 auto nrv = static_cast<derived_type const&>(lhs);
                 nrv -= rhs;
                 return nrv;
         }
 
-        // The one-element set less the other: toggling the enumerator in a copy, then keeping only it.
+        // The one-element set less the other: toggling the key in a copy, then keeping only it.
         [[nodiscard]] friend constexpr auto operator-(key_type lhs, set_adaptor const& rhs)
                 -> derived_type
-                requires is_owner and enumerator_is_one_key
+                requires is_owner and value_is_one_key
         {
                 auto nrv = static_cast<derived_type const&>(rhs);
                 nrv ^= lhs;
