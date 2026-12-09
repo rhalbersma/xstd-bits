@@ -42,8 +42,8 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        # Pinned to the commit xstd-misc's v0.2.0 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG 02a2477a7fd09b44b3db8eff5e45b73eea084d9d
+        # Pinned to the commit xstd-misc's v0.2.1 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG 701485a1e4e952a5a27b190994894a17504c2a7c
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
