@@ -16,7 +16,8 @@ width:
 Views read bits someone else owns, and the `std::ranges` algorithms over them run a block at a time.
 
 It needs a C++23 compiler, and CMake 3.30 or later for the supplied CMake project. It also needs:
-- xstd-ints at its v0.2.2 tag and xstd-misc at its v0.2.0 tag, which the supplied project fetches (#531, #544);
+- xstd-ints 0.2.2 or later and xstd-misc 0.2.0 or later. The supplied project fetches their v0.2.3 and v0.2.1 tags
+  (#531, #544, #545);
 - Boost.Hash2, only for the opt-in hash headers, which no umbrella includes;
 - Boost.Container, where the standard library has no `std::inplace_vector`.
 
