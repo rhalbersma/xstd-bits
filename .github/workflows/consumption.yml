@@ -26,5 +26,5 @@ jobs:
       vcpkg: true
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree, so installed dependencies are required.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git 1775b4417e90d55f9aca97c67aaec2fff37193bf
+        https://github.com/rhalbersma/xstd-ints.git a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
         https://github.com/rhalbersma/xstd-misc.git 701485a1e4e952a5a27b190994894a17504c2a7c

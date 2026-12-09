@@ -29,8 +29,8 @@ if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        # Pinned to the commit xstd-ints' v0.2.2 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG 1775b4417e90d55f9aca97c67aaec2fff37193bf
+        # Pinned to the commit xstd-ints' v0.2.3 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()
