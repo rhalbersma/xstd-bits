@@ -47,10 +47,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@028e1b27ed0b090bae643130d60112e974baeaba # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
 
       - name: Install GCC
-        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@028e1b27ed0b090bae643130d60112e974baeaba # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
         with:
           version: "15"
           trunk: false
@@ -65,7 +65,7 @@ jobs:
 
       - name: Locate the overlay triplets
         id: overlay
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@028e1b27ed0b090bae643130d60112e974baeaba # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
 
       - name: Restore vcpkg binary cache
         id: vcpkg-cache
@@ -76,10 +76,10 @@ jobs:
           restore-keys: ${{ env.VCPKG_CACHE_KEY }}
 
       - name: Check out vcpkg at the pinned commit
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@028e1b27ed0b090bae643130d60112e974baeaba # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
 
       - name: Install the dependencies
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@028e1b27ed0b090bae643130d60112e974baeaba # main after rhalbersma/cpp-ci#119, v0.16.0 with compile-budget's exclude and dependency_repos
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
         with:
           triplet: ${{ env.TRIPLET }}
           overlay_triplets: ${{ steps.overlay.outputs.triplets }}

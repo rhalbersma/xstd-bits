@@ -29,8 +29,8 @@ if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        # Pinned to the commit xstd-ints' v0.2.2 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG 1775b4417e90d55f9aca97c67aaec2fff37193bf
+        # Pinned to the commit xstd-ints' v0.2.3 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()
@@ -42,8 +42,8 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        # Pinned to the commit xstd-misc's v0.2.0 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG 02a2477a7fd09b44b3db8eff5e45b73eea084d9d
+        # Pinned to the commit xstd-misc's v0.2.1 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG 701485a1e4e952a5a27b190994894a17504c2a7c
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
