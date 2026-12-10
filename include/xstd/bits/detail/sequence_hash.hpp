@@ -11,10 +11,13 @@
 #include <xstd/bits/detail/hash.hpp>                // hash_append_bools
 #include <xstd/bits/detail/ownership.hpp>           // storage, storage_access, window
 #include <xstd/bits/detail/sequence_adaptor.hpp>    // sequence_adaptor
+#include <boost/container_hash/is_range.hpp>        // is_range
+#include <boost/container_hash/is_tuple_like.hpp>   // is_tuple_like
 #include <boost/hash2/hash_append_fwd.hpp>          // hash_append_tag
 #include <boost/hash2/xxhash.hpp>                   // xxhash_64
 #include <cstddef>                                  // size_t
 #include <functional>                               // hash
+#include <type_traits>                              // false_type
 
 namespace xstd::bits::detail {
 
@@ -35,6 +38,19 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const&, Provider const& 
 }
 
 } // namespace xstd::bits::detail
+
+namespace boost::container_hash {
+
+// Not a range to ContainerHash and not tuple-like: Hash2 takes the hook, not its range or tuple overload.
+template<class Bits, xstd::bits::detail::storage Store, xstd::bits::detail::window W, class Derived, std::size_t E>
+struct is_range<xstd::bits::detail::sequence_adaptor<Bits, Store, W, Derived, E>> : std::false_type
+{};
+
+template<class Bits, xstd::bits::detail::storage Store, xstd::bits::detail::window W, class Derived, std::size_t E>
+struct is_tuple_like<xstd::bits::detail::sequence_adaptor<Bits, Store, W, Derived, E>> : std::false_type
+{};
+
+} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 

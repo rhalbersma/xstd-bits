@@ -28,7 +28,6 @@
 #include <xstd/bits/detail/throw.hpp>                   // throw_exception
 #include <xstd/misc/concepts/specialization_of.hpp>     // specialization_of
 #include <xstd/misc/type_traits/empty_base_type.hpp>    // empty_base_type
-#include <boost/container_hash/is_range.hpp>            // is_range
 #include <algorithm>                                    // min, partition_point
 #include <cassert>                                      // assert
 #include <compare>                                      // strong_ordering
@@ -42,7 +41,7 @@
 #include <source_location>                              // source_location
 #include <span>                                         // dynamic_extent
 #include <stdexcept>                                    // out_of_range
-#include <type_traits>                                  // conditional_t, false_type, integral_constant, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
+#include <type_traits>                                  // conditional_t, integral_constant, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
 #include <utility>                                      // forward, in_place, move, pair
 #include <version>                                      // __cpp_lib_print
 
@@ -888,7 +887,13 @@ public:
         {
                 auto const pos = KeyMapping::to_index(x);
                 self.require_key(pos);
-                static_cast<void>(self.bits().growing_insert(pos));
+                if constexpr (not has_static_width) {
+                        if (pos >= self.bits().size()) {
+                                static_cast<void>(self.bits().growing_insert(pos));
+                                return self;
+                        }
+                }
+                self.bits().set(pos);
                 return self;
         }
 
@@ -902,16 +907,16 @@ public:
 
         constexpr auto operator-=(this non_volatile auto&& self, key_type x) noexcept
                 -> auto&
-                requires value_is_one_key and requires { self.bits().erase(KeyMapping::to_index(x)); }
+                requires value_is_one_key and requires { self.bits().reset(KeyMapping::to_index(x)); }
         {
                 auto const pos = KeyMapping::to_index(x);
                 if constexpr (has_static_width) {
                         XSTD_BITS_ASSERT(pos < self.bits().size());
-                        static_cast<void>(self.bits().erase(pos));
+                        self.bits().reset(pos);
                 } else {
                         XSTD_BITS_ASSERT(pos < self.max_size());
                         if (pos < self.bits().size()) {
-                                static_cast<void>(self.bits().erase(pos));
+                                self.bits().reset(pos);
                         }
                 }
                 return self;
@@ -1480,15 +1485,6 @@ template<class Bits, storage Store, class Derived, class Key, class KeyMapping, 
 // NOLINTEND(readability-redundant-parentheses)
 
 } // namespace xstd::bits::detail
-
-namespace boost::container_hash {
-
-// Not a range to ContainerHash, so Hash2 takes the hook and not its range overload.
-template<class Bits, xstd::bits::detail::storage Store, class Derived, class Key, class KeyMapping, class Compare>
-struct is_range<xstd::bits::detail::set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>> : std::false_type
-{};
-
-} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 

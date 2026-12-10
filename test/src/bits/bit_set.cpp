@@ -9,13 +9,17 @@
 #include <bitset>                   // bitset
 #include <ranges>                   // bidirectional_range
 #include <type_traits>              // is_base_of_v
+#include <version>                  // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 BOOST_AUTO_TEST_SUITE(Set)
 
-// The umbrella reaches every set, the view and the key mappings in one include.
+// The umbrella reaches every set, the inplace one where std::inplace_vector holds it, the view and the key mappings.
 BOOST_AUTO_TEST_CASE(TheUmbrellaReachesEverySet)
 {
-        static_assert(std::ranges::bidirectional_range<xstd::bit_fixed_set<8>> and std::ranges::bidirectional_range<xstd::bit_inplace_set<8>> and std::ranges::bidirectional_range<xstd::bit_set>);
+        static_assert(std::ranges::bidirectional_range<xstd::bit_fixed_set<8>> and std::ranges::bidirectional_range<xstd::bit_set>);
+#ifdef __cpp_lib_inplace_vector
+        static_assert(std::ranges::bidirectional_range<xstd::bit_inplace_set<8>>);
+#endif
         static_assert(std::ranges::bidirectional_range<xstd::bit_enum_set<test::set::perm>> and std::ranges::bidirectional_range<xstd::bit_flag_set<std::bitset<8>>>);
         auto const keys = xstd::bit_fixed_set<8>{1UZ, 5UZ};
         static_assert(std::ranges::bidirectional_range<decltype(xstd::bit_set_view(keys))>);

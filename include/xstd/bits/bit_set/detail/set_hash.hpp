@@ -10,10 +10,12 @@
 #include <xstd/bits/detail/bit_hash.hpp>            // bit_hash
 #include <xstd/bits/detail/hash.hpp>                // hash_append_keys
 #include <xstd/bits/detail/ownership.hpp>           // storage
+#include <boost/container_hash/is_range.hpp>        // is_range
 #include <boost/hash2/hash_append_fwd.hpp>          // hash_append_tag
 #include <boost/hash2/xxhash.hpp>                   // xxhash_64
 #include <cstddef>                                  // size_t
 #include <functional>                               // hash
+#include <type_traits>                              // false_type
 
 namespace xstd::bits::detail {
 
@@ -26,6 +28,15 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const&, Provider const& 
 }
 
 } // namespace xstd::bits::detail
+
+namespace boost::container_hash {
+
+// Not a range to ContainerHash, so Hash2 takes the hook and not its range overload.
+template<class Bits, xstd::bits::detail::storage Store, class Derived, class Key, class KeyMapping, class Compare>
+struct is_range<xstd::bits::detail::set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>> : std::false_type
+{};
+
+} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 

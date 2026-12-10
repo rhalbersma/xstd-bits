@@ -13,6 +13,9 @@ find_package(range-v3 CONFIG REQUIRED)
 # The opt-in hash headers' one dependency, which the tests link as a consumer of those headers would.
 find_package(boost_hash2 CONFIG REQUIRED)
 
+# The inplace column's storage below C++26, which a test outside Boost.Test links as a consumer of that column would.
+find_package(boost_container CONFIG REQUIRED)
+
 set(cxx_compile_definitions
     BOOST_ALL_NO_LIB
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
@@ -174,6 +177,36 @@ target_compile_options(
 )
 add_test(NAME umbrellas_without_hash2 COMMAND umbrellas_without_hash2)
 
+# Nor does xstd/bits.hpp need Boost.Container or Boost.ContainerHash, compiled without Boost against an #error ahead of each of their headers.
+find_path(${project_id}_container_root boost/container/static_vector.hpp REQUIRED)
+file(
+    GLOB_RECURSE container_headers
+    RELATIVE ${${project_id}_container_root}
+    ${${project_id}_container_root}/boost/container/*.hpp
+    ${${project_id}_container_root}/boost/container_hash/*.hpp
+)
+foreach(h ${container_headers})
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/without_container/${h} "#error \"<${h}> is for the ext column, the opt-in hash headers and the inplace column below C++26\"\n")
+endforeach()
+file(
+    WRITE ${CMAKE_CURRENT_BINARY_DIR}/without_container/umbrella.cpp
+    "#include <xstd/bits.hpp> // IWYU pragma: keep\nauto main() -> int {}\n"
+)
+add_executable(umbrella_without_container ${CMAKE_CURRENT_BINARY_DIR}/without_container/umbrella.cpp)
+target_include_directories(umbrella_without_container BEFORE PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/without_container)
+target_link_libraries(
+    umbrella_without_container PRIVATE
+    xstd::bits
+)
+target_compile_definitions(umbrella_without_container PRIVATE ${cxx_compile_definitions})
+target_compile_options(
+    umbrella_without_container PRIVATE
+    ${cxx_compile_options_warnings}
+    ${cxx_compile_options_optimization}
+    ${cxx_compile_options_mbig_obj}
+)
+add_test(NAME umbrella_without_container COMMAND umbrella_without_container)
+
 # Every public header is answered by one test source at the same path, detail/ excepted; enforced here so it cannot drift. detail/ is excepted because a detail header has no contract to mirror. Where such a test exists all the same -- and the two proxy headers have one each -- it is white-box: it names what nobody outside the library names, and may be rewritten whenever the internals are. The contract those types do carry is asserted through the containers that hand them out, in the Standard clauses under test/src/spec/.
 file(
     GLOB_RECURSE mirrored_headers
@@ -319,6 +352,7 @@ if(${project_option_prefix}_BUILD_NO_EXCEPTIONS_TESTS)
     target_link_libraries(
         test.no_exceptions PRIVATE
         xstd::bits
+        Boost::container
     )
 
     target_compile_definitions(

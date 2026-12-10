@@ -12,7 +12,4 @@
 // [inplace.vector.erasure], erasure
 #include <xstd/bits/bit_inplace_vector/erase_if.hpp> // IWYU pragma: export; erase, erase_if
 
-// Boost.ContainerHash's traits, https://www.boost.org/libs/container_hash
-#include <xstd/bits/bit_inplace_vector/container_hash.hpp> // IWYU pragma: export; is_range, is_tuple_like
-
 #endif // XSTD_BITS_BIT_INPLACE_VECTOR_HPP

@@ -6,10 +6,14 @@
 #ifndef XSTD_BITS_BIT_VALARRAY_HPP
 #define XSTD_BITS_BIT_VALARRAY_HPP
 
+#include <version> // IWYU pragma: keep; __cpp_lib_inplace_vector
+
 // [template.valarray], class template valarray, beside it the fixed and inplace columns
-#include <xstd/bits/bit_valarray/bit_valarray.hpp>         // IWYU pragma: export; basic_bit_valarray, bit_valarray
+#include <xstd/bits/bit_valarray/bit_valarray.hpp> // IWYU pragma: export; basic_bit_valarray, bit_valarray
+#ifdef __cpp_lib_inplace_vector
 #include <xstd/bits/bit_valarray/bit_fixed_valarray.hpp>   // IWYU pragma: export; basic_bit_fixed_valarray, bit_fixed_valarray
 #include <xstd/bits/bit_valarray/bit_inplace_valarray.hpp> // IWYU pragma: export; basic_bit_inplace_valarray, bit_inplace_valarray
+#endif
 
 // [class.slice], class slice
 #include <xstd/bits/bit_valarray/bit_slice.hpp> // IWYU pragma: export; bit_slice

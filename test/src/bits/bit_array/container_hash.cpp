@@ -3,7 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/bits/bit_array.hpp>                // bit_array, is_range, is_tuple_like
+#include <xstd/bits/bit_array.hpp>                // bit_array
+#include <xstd/bits/bit_array/container_hash.hpp> // IWYU pragma: keep; is_range, is_tuple_like
 #include <xstd/bits/bit_array/hash.hpp>           // IWYU pragma: keep; the hash_append hooks
 #include <boost/container_hash/is_range.hpp>      // is_range
 #include <boost/container_hash/is_tuple_like.hpp> // is_tuple_like

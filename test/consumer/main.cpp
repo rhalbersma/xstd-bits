@@ -5,14 +5,18 @@
 
 // The gate on the interface line.
 
-#include <xstd/bits.hpp>           // bit_array, bit_convert, bit_count, bit_fixed_set, bit_fixed_valarray, bit_inplace_set, bit_inplace_valarray, bit_inplace_vector, bit_set, bit_set_view, bit_span, bit_valarray, bit_vector
-#include <xstd/bits/ext/boost.hpp> // bit_small_set, bit_small_vector
-#include <array>                   // array
-#include <concepts>                // copyable, default_initializable, equality_comparable, regular, same_as, totally_ordered
-#include <cstddef>                 // size_t
-#include <cstdint>                 // uint8_t, uint64_t
-#include <ranges>                  // bidirectional_range, random_access_range, range_value_t, view
-#include <utility>                 // declval
+#include <xstd/bits.hpp>                                   // bit_array, bit_convert, bit_count, bit_fixed_set, bit_set, bit_set_view, bit_span, bit_valarray, bit_vector
+#include <xstd/bits/bit_inplace_vector.hpp>                // bit_inplace_vector
+#include <xstd/bits/bit_set/bit_inplace_set.hpp>           // bit_inplace_set
+#include <xstd/bits/bit_valarray/bit_fixed_valarray.hpp>   // bit_fixed_valarray
+#include <xstd/bits/bit_valarray/bit_inplace_valarray.hpp> // bit_inplace_valarray
+#include <xstd/bits/ext/boost.hpp>                         // bit_small_set, bit_small_vector
+#include <array>                                           // array
+#include <concepts>                                        // copyable, default_initializable, equality_comparable, regular, same_as, totally_ordered
+#include <cstddef>                                         // size_t
+#include <cstdint>                                         // uint8_t, uint64_t
+#include <ranges>                                          // bidirectional_range, random_access_range, range_value_t, view
+#include <utility>                                         // declval
 
 namespace consumer {
 
@@ -59,7 +63,7 @@ static_assert(is_sequence_reading<xstd::bit_vector>);
 static_assert(is_sequence_reading<span_of_blocks>);
 static_assert(is_sequence_reading<subspan_of_blocks>);
 
-// The inplace column, over whichever inline storage the standard library leaves it.
+// The inplace column, opt-in by its own headers below C++26: over std::inplace_vector, or Boost.Container's static_vector.
 static_assert(is_set_reading<xstd::bit_inplace_set<100>>);
 static_assert(is_sequence_reading<xstd::bit_inplace_vector<100>>);
 

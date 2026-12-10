@@ -15,6 +15,9 @@ set(${project_option_prefix}_FUZZ_LINK_OPTIONS "-fsanitize=fuzzer,address,undefi
 # fuzz_set and fuzz_vector check that equal values hash alike, through the opt-in hash headers.
 find_package(boost_hash2 CONFIG REQUIRED)
 
+# Each fuzzes an inplace container, whose storage below C++26 is Boost.Container's.
+find_package(boost_container CONFIG REQUIRED)
+
 foreach(target_id fuzz_set fuzz_valarray fuzz_vector)
     add_executable(${target_id} ${target_id}.cpp)
 
@@ -26,6 +29,7 @@ foreach(target_id fuzz_set fuzz_valarray fuzz_vector)
     target_link_libraries(
         ${target_id} PRIVATE
         xstd::bits
+        Boost::container
         Boost::hash2
     )
 

@@ -1547,7 +1547,7 @@ auto table      = std::unordered_set<xstd::bit_set, hash>(0, hash(seed));
 
 Who hashes follows [views-follow-their-precedent](#views-follow-their-precedent): the set adaptor owned or
 viewed, as `std::string_view` hashes; the sequence adaptor as an owner alone, as `std::span` does not, so its
-hook is constrained on ownership and a `bit_span` hashes no more than it compares. Both range adaptors tell ContainerHash they are not ranges: Hash2 chooses between its
+hook is constrained on ownership and a `bit_span` hashes no more than it compares. Both range adaptors tell ContainerHash they are not ranges, in the headers that declare their hooks, and each family's `container_hash.hpp`, which its `hash.hpp` includes, says the same of its owners: Hash2 chooses between its
 range overload and a hook by `enable_if`, a range with a hook is ambiguous, and the range overload could not
 hash the proxy the iterators return anyway. The harness checks the invariant beside `==`, wherever a
 `std::hash` exists, and each model's message under three algorithms and both fixed byte orders.
@@ -1559,7 +1559,11 @@ Boosts lack. The hooks are therefore namespace-scope `tag_invoke` functions rath
 names `boost::hash2::hash_append_tag` in the class, and the class is in every header. ADL still finds them, through the
 adaptor a container derives from, once the family's `hash.hpp` is included. `std::hash` keeps Boost's own xxHash; a
 copy of the algorithm in this library would only be one more thing to keep in step with Hash2. A test compiles every
-umbrella against a `boost/hash2/` whose headers are each an `#error`, so none of them can come to include Hash2.
+umbrella against a `boost/hash2/` whose headers are each an `#error`, so none of them can come to include Hash2. The
+ContainerHash traits are opt-in with them, in each family's `container_hash.hpp`: a project that hashes through Hash2 and
+includes a family's `hash.hpp` has them, and one that hashes through Hash2 without it includes `container_hash.hpp`,
+in every translation unit that hashes, or Hash2 sees a range there and an owner elsewhere. A second test compiles
+`<xstd/bits.hpp>` with neither Boost on the path nor any header of Boost.Container or ContainerHash reachable.
 
 ## Coverage
 
@@ -3598,8 +3602,10 @@ names carry the capacity-versus-width distinction and the parameter lists do not
 The column exists on every standard library, at C++23 and at C++26 alike. `detail/inplace_blocks.hpp` names its
 storage `inplace_blocks<Block, K>`: `std::inplace_vector<Block, K>` where `__cpp_lib_inplace_vector` is defined, in
 practice libstdc++ >= 16 at C++26, and `boost::container::static_vector<Block, K>` everywhere else -- MSVC,
-libc++, and every library at C++23. Boost.Container is already a dependency, so the fallback costs a consumer
-nothing new. Over `std::inplace_vector` the owners are constant-evaluable, and the header says so by defining
+libc++, and every library at C++23. The fallback is opt-in, as hashing is: the target does not link Boost.Container,
+the umbrellas include the column only under `__cpp_lib_inplace_vector`, and below it a consumer includes the column's
+headers and links `Boost::container` itself, or the compiler finds no `<boost/container/static_vector.hpp>`. `bit_fixed_valarray` goes with
+the column, since its gathers are inplace valarrays. Over `std::inplace_vector` the owners are constant-evaluable, and the header says so by defining
 `XSTD_BITS_HAS_CONSTEXPR_INPLACE` to 1; `static_vector`'s constructors are not `constexpr`, so over it the owners
 are run-time values only. Code that constant-evaluates an inplace owner tests `#ifdef XSTD_BITS_HAS_CONSTEXPR_INPLACE`,
 never `__cpp_lib_inplace_vector`, which says what the standard library has rather than what the owners are built
@@ -6405,7 +6411,7 @@ library compiles with the same choice. Only the selected implementation's namesp
 `xstd::with_boost`, `with_absl` or `with_llvm`, so users write `xstd::bit_small_set` and the mangled name carries
 the implementation: two libraries built with different settings fail to link rather than violate the ODR. The
 namespaces are not named `boost`, `absl` or `llvm`, which would hide `::boost` inside `xstd`. Boost.Container stays
-required in every case, for the inplace fallback and the `dynamic_bitset` adapter. The container as a template
+opt-in in every case, as it is for the inplace fallback. The container as a template
 parameter, `std::flat_set`'s shape, is not the alternative: [owned-bit-storage](#owned-bit-storage) records why
 each owner fixes its storage by its name.
 

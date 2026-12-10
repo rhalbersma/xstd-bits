@@ -14,7 +14,8 @@
 #include <test/spec/random.hpp>                            // block_digits_v, key_samples, keyed_samples, pair_samples, triple_samples, width
 #include <test/spec/view.hpp>                              // input_t, owner_t, view_traits, view_type, viewed
 #include <test/uint128.hpp>                                // TEST_HAS_UINT128, uint128
-#include <xstd/bits/bit_set.hpp>                           // basic_bit_fixed_set, basic_bit_inplace_set, basic_bit_set, bit_key_mapping, bit_set_view
+#include <xstd/bits/bit_set.hpp>                           // basic_bit_fixed_set, basic_bit_set, bit_key_mapping, bit_set_view
+#include <xstd/bits/bit_set/bit_inplace_set.hpp>           // basic_bit_inplace_set
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp>        // set_adaptor
 #include <xstd/bits/bit_type_traits/bit_blocks_extent.hpp> // bit_blocks_extent_v
 #include <xstd/bits/detail/bit_block_container.hpp>        // bit_block_container
