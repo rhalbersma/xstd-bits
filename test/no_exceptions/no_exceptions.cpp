@@ -3,15 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/bits.hpp>                    // basic_bit_vector, bit_convert, bit_fixed_set, bit_set, bit_vector
-#include <xstd/bits/bit_inplace_vector.hpp> // bit_inplace_vector
-#include <array>                            // array
-#include <csignal>                          // SIGABRT, signal
-#include <cstdint>                          // uint8_t, uint64_t
-#include <cstdlib>                          // _Exit, _set_abort_behavior, EXIT_FAILURE, EXIT_SUCCESS
-#include <string_view>                      // string_view
-#include <utility>                          // pair
-#include <vector>                           // vector
+#include <xstd/bits.hpp>                         // basic_bit_vector, bit_convert, bit_fixed_set, bit_set, bit_vector
+#include <xstd/bits/bit_inplace_vector.hpp>      // bit_inplace_vector
+#include <xstd/bits/bit_set/bit_inplace_set.hpp> // bit_inplace_set
+#include <array>                                 // array
+#include <csignal>                               // SIGABRT, signal
+#include <cstdint>                               // uint8_t, uint64_t
+#include <cstdlib>                               // _Exit, _set_abort_behavior, EXIT_FAILURE, EXIT_SUCCESS
+#include <string_view>                           // string_view
+#include <utility>                               // pair
+#include <vector>                                // vector
 
 namespace {
 
