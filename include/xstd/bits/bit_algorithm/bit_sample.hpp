@@ -11,6 +11,7 @@
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator, bool_output_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // reads_bools, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>              // first_position
+#include <algorithm>                                          // min
 #include <cstddef>                                            // ptrdiff_t, size_t
 #include <iterator>                                           // iter_difference_t
 #include <random>                                             // uniform_random_bit_generator
@@ -28,7 +29,7 @@ auto bit_sample(R&& r, O out, std::ranges::range_difference_t<R> n, Gen&& gen)
 {
         using bits::detail::storage_access;
         auto const len  = std::ranges::size(r);
-        auto const need = n <= 0 ? 0UZ : static_cast<std::size_t>(n) < len ? static_cast<std::size_t>(n) : len;
+        auto const need = n <= 0 ? 0UZ : std::ranges::min(static_cast<std::size_t>(n), len);
         bits::detail::sample_bools(storage_access::iterated_bits(out), storage_access::position(out), storage_access::bits(r), bits::detail::first_position(r), len, need, gen);
         return out + static_cast<std::ptrdiff_t>(need);
 }

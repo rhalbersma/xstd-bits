@@ -36,9 +36,9 @@ template<class Dst>
 constexpr auto write_alternating(Dst&& dst, std::size_t d, std::size_t len, bool first) noexcept
         -> void
 {
-        using block_type      = std::remove_cvref_t<Dst>::block_type;
-        constexpr auto odd    = static_cast<block_type>(static_cast<block_type>(~block_type{}) / 3U * 2U);
-        constexpr auto even   = static_cast<block_type>(~odd);
+        using block_type    = std::remove_cvref_t<Dst>::block_type;
+        constexpr auto odd  = static_cast<block_type>(static_cast<block_type>(~block_type{}) / 3U * 2U);
+        constexpr auto even = static_cast<block_type>(~odd);
         write_up(dst, d, len, [&](std::size_t k, std::size_t) -> block_type { return first != ((k % 2UZ) == 1UZ) ? even : odd; });
 }
 

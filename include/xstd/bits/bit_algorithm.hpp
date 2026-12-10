@@ -19,18 +19,36 @@
 #include <xstd/bits/bit_algorithm/bit_equal.hpp>     // IWYU pragma: export; bit_equal
 
 // [alg.modifying.operations], mutating sequence operations
-#include <xstd/bits/bit_algorithm/bit_copy.hpp>          // IWYU pragma: export; bit_copy
-#include <xstd/bits/bit_algorithm/bit_copy_backward.hpp> // IWYU pragma: export; bit_copy_backward
-#include <xstd/bits/bit_algorithm/bit_move.hpp>          // IWYU pragma: export; bit_move
-#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp>   // IWYU pragma: export; bit_swap_ranges
-#include <xstd/bits/bit_algorithm/bit_transform.hpp>     // IWYU pragma: export; bit_transform
-#include <xstd/bits/bit_algorithm/bit_fill.hpp>          // IWYU pragma: export; bit_fill
-#include <xstd/bits/bit_algorithm/bit_reverse.hpp>       // IWYU pragma: export; bit_reverse
-#include <xstd/bits/bit_algorithm/bit_reverse_copy.hpp>  // IWYU pragma: export; bit_reverse_copy
-#include <xstd/bits/bit_algorithm/bit_rotate.hpp>        // IWYU pragma: export; bit_rotate
-#include <xstd/bits/bit_algorithm/bit_rotate_copy.hpp>   // IWYU pragma: export; bit_rotate_copy
-#include <xstd/bits/bit_algorithm/bit_shift_left.hpp>    // IWYU pragma: export; bit_shift_left
-#include <xstd/bits/bit_algorithm/bit_shift_right.hpp>   // IWYU pragma: export; bit_shift_right
+#include <xstd/bits/bit_algorithm/bit_copy.hpp>            // IWYU pragma: export; bit_copy
+#include <xstd/bits/bit_algorithm/bit_copy_n.hpp>          // IWYU pragma: export; bit_copy_n
+#include <xstd/bits/bit_algorithm/bit_copy_if.hpp>         // IWYU pragma: export; bit_copy_if
+#include <xstd/bits/bit_algorithm/bit_copy_backward.hpp>   // IWYU pragma: export; bit_copy_backward
+#include <xstd/bits/bit_algorithm/bit_move.hpp>            // IWYU pragma: export; bit_move
+#include <xstd/bits/bit_algorithm/bit_move_backward.hpp>   // IWYU pragma: export; bit_move_backward
+#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp>     // IWYU pragma: export; bit_swap_ranges
+#include <xstd/bits/bit_algorithm/bit_transform.hpp>       // IWYU pragma: export; bit_transform
+#include <xstd/bits/bit_algorithm/bit_replace.hpp>         // IWYU pragma: export; bit_replace
+#include <xstd/bits/bit_algorithm/bit_replace_if.hpp>      // IWYU pragma: export; bit_replace_if
+#include <xstd/bits/bit_algorithm/bit_replace_copy.hpp>    // IWYU pragma: export; bit_replace_copy
+#include <xstd/bits/bit_algorithm/bit_replace_copy_if.hpp> // IWYU pragma: export; bit_replace_copy_if
+#include <xstd/bits/bit_algorithm/bit_fill.hpp>            // IWYU pragma: export; bit_fill
+#include <xstd/bits/bit_algorithm/bit_fill_n.hpp>          // IWYU pragma: export; bit_fill_n
+#include <xstd/bits/bit_algorithm/bit_generate.hpp>        // IWYU pragma: export; bit_generate
+#include <xstd/bits/bit_algorithm/bit_generate_n.hpp>      // IWYU pragma: export; bit_generate_n
+#include <xstd/bits/bit_algorithm/bit_remove.hpp>          // IWYU pragma: export; bit_remove
+#include <xstd/bits/bit_algorithm/bit_remove_if.hpp>       // IWYU pragma: export; bit_remove_if
+#include <xstd/bits/bit_algorithm/bit_remove_copy.hpp>     // IWYU pragma: export; bit_remove_copy
+#include <xstd/bits/bit_algorithm/bit_remove_copy_if.hpp>  // IWYU pragma: export; bit_remove_copy_if
+#include <xstd/bits/bit_algorithm/bit_unique.hpp>          // IWYU pragma: export; bit_unique
+#include <xstd/bits/bit_algorithm/bit_unique_copy.hpp>     // IWYU pragma: export; bit_unique_copy
+#include <xstd/bits/bit_algorithm/bit_reverse.hpp>         // IWYU pragma: export; bit_reverse
+#include <xstd/bits/bit_algorithm/bit_reverse_copy.hpp>    // IWYU pragma: export; bit_reverse_copy
+#include <xstd/bits/bit_algorithm/bit_rotate.hpp>          // IWYU pragma: export; bit_rotate
+#include <xstd/bits/bit_algorithm/bit_rotate_copy.hpp>     // IWYU pragma: export; bit_rotate_copy
+#include <xstd/bits/bit_algorithm/bit_sample.hpp>          // IWYU pragma: export; bit_sample
+#include <xstd/bits/bit_algorithm/bit_shuffle.hpp>         // IWYU pragma: export; bit_shuffle
+#include <xstd/bits/bit_algorithm/bit_shift_left.hpp>      // IWYU pragma: export; bit_shift_left
+#include <xstd/bits/bit_algorithm/bit_shift_right.hpp>     // IWYU pragma: export; bit_shift_right
 
 // [alg.sorting], sorting and related operations, with intersects and disjoint beside includes
 #include <xstd/bits/bit_algorithm/bit_sort.hpp>                              // IWYU pragma: export; bit_sort

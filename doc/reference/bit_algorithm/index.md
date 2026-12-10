@@ -77,6 +77,14 @@ namespace xstd::ranges {
     constexpr auto bit_copy(R&& r, O out) noexcept -> ranges::copy_result<ranges::borrowed_iterator_t<R>, O>;
   template<see below I, see below S, see below O>
     constexpr auto bit_copy(I first, S last, O out) noexcept -> ranges::copy_result<I, O>;
+  template<see below I, see below O>
+    constexpr auto bit_copy_n(I first, iter_difference_t<I> n, O out) noexcept -> ranges::copy_n_result<I, O>;
+  template<see below R, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_copy_if(R&& r, O out, Pred pred) -> ranges::copy_if_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_copy_if(I first, S last, O out, Pred pred) -> ranges::copy_if_result<I, O>;
   template<see below R, see below O>
     constexpr auto bit_copy_backward(R&& r, O out_last) noexcept
       -> ranges::copy_backward_result<ranges::borrowed_iterator_t<R>, O>;
@@ -89,6 +97,12 @@ namespace xstd::ranges {
     constexpr auto bit_move(R&& r, O out) noexcept -> ranges::move_result<ranges::borrowed_iterator_t<R>, O>;
   template<see below I, see below S, see below O>
     constexpr auto bit_move(I first, S last, O out) noexcept -> ranges::move_result<I, O>;
+  template<see below R, see below O>
+    constexpr auto bit_move_backward(R&& r, O out_last) noexcept
+      -> ranges::move_backward_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I1, see below S1, see below I2>
+    constexpr auto bit_move_backward(I1 first, S1 last, I2 out_last) noexcept
+      -> ranges::move_backward_result<I1, I2>;
 
   // [alg.swap], swap
   template<see below R1, see below R2>
@@ -111,11 +125,82 @@ namespace xstd::ranges {
     constexpr auto bit_transform(I1 first1, S1 last1, I2 first2, S2 last2, O out, F f)
       -> ranges::binary_transform_result<I1, I2, O>;
 
+  // [alg.replace], replace
+  template<see below R>
+    constexpr auto bit_replace(R&& r, bool old_value, bool new_value) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_replace(I first, S last, bool old_value, bool new_value) noexcept -> I;
+  template<see below R, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_replace_if(R&& r, Pred pred, bool new_value) -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_replace_if(I first, S last, Pred pred, bool new_value) -> I;
+  template<see below R, see below O>
+    constexpr auto bit_replace_copy(R&& r, O out, bool old_value, bool new_value) noexcept
+      -> ranges::replace_copy_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O>
+    constexpr auto bit_replace_copy(I first, S last, O out, bool old_value, bool new_value) noexcept
+      -> ranges::replace_copy_result<I, O>;
+  template<see below R, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_replace_copy_if(R&& r, O out, Pred pred, bool new_value)
+      -> ranges::replace_copy_if_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_replace_copy_if(I first, S last, O out, Pred pred, bool new_value)
+      -> ranges::replace_copy_if_result<I, O>;
+
   // [alg.fill], fill
   template<see below R>
     constexpr auto bit_fill(R&& r, bool value) noexcept -> ranges::borrowed_iterator_t<R>;
   template<see below O, see below S>
     constexpr auto bit_fill(O first, S last, bool value) noexcept -> O;
+  template<see below O>
+    constexpr auto bit_fill_n(O first, iter_difference_t<O> n, bool value) noexcept -> O;
+
+  // [alg.generate], generate
+  template<see below R, see below F>
+    constexpr auto bit_generate(R&& r, F gen) -> ranges::borrowed_iterator_t<R>;
+  template<see below O, see below S, see below F>
+    constexpr auto bit_generate(O first, S last, F gen) -> O;
+  template<see below O, see below F>
+    constexpr auto bit_generate_n(O first, iter_difference_t<O> n, F gen) -> O;
+
+  // [alg.remove], remove
+  template<see below R>
+    constexpr auto bit_remove(R&& r, bool value) noexcept -> ranges::borrowed_subrange_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_remove(I first, S last, bool value) noexcept -> ranges::subrange<I>;
+  template<see below R, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_remove_if(R&& r, Pred pred) -> ranges::borrowed_subrange_t<R>;
+  template<see below I, see below S, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_remove_if(I first, S last, Pred pred) -> ranges::subrange<I>;
+  template<see below R, see below O>
+    constexpr auto bit_remove_copy(R&& r, O out, bool value) noexcept
+      -> ranges::remove_copy_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O>
+    constexpr auto bit_remove_copy(I first, S last, O out, bool value) noexcept -> ranges::remove_copy_result<I, O>;
+  template<see below R, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_remove_copy_if(R&& r, O out, Pred pred)
+      -> ranges::remove_copy_if_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O, class Pred>
+      requires predicate<Pred&, bool>
+    constexpr auto bit_remove_copy_if(I first, S last, O out, Pred pred) -> ranges::remove_copy_if_result<I, O>;
+
+  // [alg.unique], unique
+  template<see below R>
+    constexpr auto bit_unique(R&& r) noexcept -> ranges::borrowed_subrange_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_unique(I first, S last) noexcept -> ranges::subrange<I>;
+  template<see below R, see below O>
+    constexpr auto bit_unique_copy(R&& r, O out) noexcept
+      -> ranges::unique_copy_result<ranges::borrowed_iterator_t<R>, O>;
+  template<see below I, see below S, see below O>
+    constexpr auto bit_unique_copy(I first, S last, O out) noexcept -> ranges::unique_copy_result<I, O>;
 
   // [alg.reverse], reverse
   template<see below R>
@@ -140,6 +225,22 @@ namespace xstd::ranges {
       -> ranges::rotate_copy_result<ranges::borrowed_iterator_t<R>, O>;
   template<see below I, see below S, see below O>
     constexpr auto bit_rotate_copy(I first, I middle, S last, O out) noexcept -> ranges::rotate_copy_result<I, O>;
+
+  // [alg.random.sample], sample
+  template<see below R, see below O, class Gen>
+      requires uniform_random_bit_generator<remove_reference_t<Gen>>
+    auto bit_sample(R&& r, O out, ranges::range_difference_t<R> n, Gen&& g) -> O;
+  template<see below I, see below S, see below O, class Gen>
+      requires uniform_random_bit_generator<remove_reference_t<Gen>>
+    auto bit_sample(I first, S last, O out, iter_difference_t<I> n, Gen&& g) -> O;
+
+  // [alg.random.shuffle], shuffle
+  template<see below R, class Gen>
+      requires uniform_random_bit_generator<remove_reference_t<Gen>>
+    auto bit_shuffle(R&& r, Gen&& g) -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S, class Gen>
+      requires uniform_random_bit_generator<remove_reference_t<Gen>>
+    auto bit_shuffle(I first, S last, Gen&& g) -> I;
 
   // [alg.shift], shift
   template<see below R>
@@ -228,17 +329,37 @@ namespace xstd {
   template<see below I1, see below I2>
     constexpr auto bit_equal(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool;
   template<see below I, see below O> constexpr auto bit_copy(I first, I last, O out) noexcept -> O;
+  template<see below I, see below O> constexpr auto bit_copy_n(I first, iter_difference_t<I> n, O out) noexcept -> O;
+  template<see below I, see below O, class Pred> constexpr auto bit_copy_if(I first, I last, O out, Pred pred) -> O;
   template<see below I1, see below I2> constexpr auto bit_copy_backward(I1 first, I1 last, I2 out_last) noexcept -> I2;
   template<see below I, see below O> constexpr auto bit_move(I first, I last, O out) noexcept -> O;
+  template<see below I1, see below I2> constexpr auto bit_move_backward(I1 first, I1 last, I2 out_last) noexcept -> I2;
   template<see below I1, see below I2> constexpr auto bit_swap_ranges(I1 first1, I1 last1, I2 first2) noexcept -> I2;
   template<see below I, see below O, see below F> constexpr auto bit_transform(I first, I last, O out, F f) -> O;
   template<see below I1, see below I2, see below O, see below F>
     constexpr auto bit_transform(I1 first1, I1 last1, I2 first2, O out, F f) -> O;
+  template<see below I> constexpr auto bit_replace(I first, I last, bool old_value, bool new_value) noexcept -> void;
+  template<see below I, class Pred> constexpr auto bit_replace_if(I first, I last, Pred pred, bool new_value) -> void;
+  template<see below I, see below O>
+    constexpr auto bit_replace_copy(I first, I last, O out, bool old_value, bool new_value) noexcept -> O;
+  template<see below I, see below O, class Pred>
+    constexpr auto bit_replace_copy_if(I first, I last, O out, Pred pred, bool new_value) -> O;
   template<see below O> constexpr auto bit_fill(O first, O last, bool value) noexcept -> void;
+  template<see below O> constexpr auto bit_fill_n(O first, iter_difference_t<O> n, bool value) noexcept -> O;
+  template<see below O, see below F> constexpr auto bit_generate(O first, O last, F gen) -> void;
+  template<see below O, see below F> constexpr auto bit_generate_n(O first, iter_difference_t<O> n, F gen) -> O;
+  template<see below I> constexpr auto bit_remove(I first, I last, bool value) noexcept -> I;
+  template<see below I, class Pred> constexpr auto bit_remove_if(I first, I last, Pred pred) -> I;
+  template<see below I, see below O> constexpr auto bit_remove_copy(I first, I last, O out, bool value) noexcept -> O;
+  template<see below I, see below O, class Pred> constexpr auto bit_remove_copy_if(I first, I last, O out, Pred pred) -> O;
+  template<see below I> constexpr auto bit_unique(I first, I last) noexcept -> I;
+  template<see below I, see below O> constexpr auto bit_unique_copy(I first, I last, O out) noexcept -> O;
   template<see below I> constexpr auto bit_reverse(I first, I last) noexcept -> void;
   template<see below I, see below O> constexpr auto bit_reverse_copy(I first, I last, O out) noexcept -> O;
   template<see below I> constexpr auto bit_rotate(I first, I middle, I last) noexcept -> I;
   template<see below I, see below O> constexpr auto bit_rotate_copy(I first, I middle, I last, O out) noexcept -> O;
+  template<see below I, see below O, class Gen> auto bit_sample(I first, I last, O out, iter_difference_t<I> n, Gen&& g) -> O;
+  template<see below I, class Gen> auto bit_shuffle(I first, I last, Gen&& g) -> void;
   template<see below I> constexpr auto bit_shift_left(I first, I last, iter_difference_t<I> n) noexcept -> I;
   template<see below I> constexpr auto bit_shift_right(I first, I last, iter_difference_t<I> n) noexcept -> I;
   template<see below I> constexpr auto bit_sort(I first, I last) noexcept -> void;
@@ -265,15 +386,33 @@ namespace xstd {
 | [`<xstd/bits/bit_algorithm/bit_mismatch.hpp>`](bit_mismatch.md) | `bit_mismatch` |
 | [`<xstd/bits/bit_algorithm/bit_equal.hpp>`](bit_equal.md) | `bit_equal` |
 | [`<xstd/bits/bit_algorithm/bit_copy.hpp>`](bit_copy.md) | `bit_copy` |
+| [`<xstd/bits/bit_algorithm/bit_copy_n.hpp>`](bit_copy.md) | `bit_copy_n` |
+| [`<xstd/bits/bit_algorithm/bit_copy_if.hpp>`](bit_copy.md) | `bit_copy_if` |
 | [`<xstd/bits/bit_algorithm/bit_copy_backward.hpp>`](bit_copy.md) | `bit_copy_backward` |
 | [`<xstd/bits/bit_algorithm/bit_move.hpp>`](bit_copy.md) | `bit_move` |
+| [`<xstd/bits/bit_algorithm/bit_move_backward.hpp>`](bit_copy.md) | `bit_move_backward` |
 | [`<xstd/bits/bit_algorithm/bit_swap_ranges.hpp>`](bit_swap_ranges.md) | `bit_swap_ranges` |
 | [`<xstd/bits/bit_algorithm/bit_transform.hpp>`](bit_transform.md) | `bit_transform` |
+| [`<xstd/bits/bit_algorithm/bit_replace.hpp>`](bit_replace.md) | `bit_replace` |
+| [`<xstd/bits/bit_algorithm/bit_replace_if.hpp>`](bit_replace.md) | `bit_replace_if` |
+| [`<xstd/bits/bit_algorithm/bit_replace_copy.hpp>`](bit_replace.md) | `bit_replace_copy` |
+| [`<xstd/bits/bit_algorithm/bit_replace_copy_if.hpp>`](bit_replace.md) | `bit_replace_copy_if` |
 | [`<xstd/bits/bit_algorithm/bit_fill.hpp>`](bit_fill.md) | `bit_fill` |
+| [`<xstd/bits/bit_algorithm/bit_fill_n.hpp>`](bit_fill.md) | `bit_fill_n` |
+| [`<xstd/bits/bit_algorithm/bit_generate.hpp>`](bit_generate.md) | `bit_generate` |
+| [`<xstd/bits/bit_algorithm/bit_generate_n.hpp>`](bit_generate.md) | `bit_generate_n` |
+| [`<xstd/bits/bit_algorithm/bit_remove.hpp>`](bit_remove.md) | `bit_remove` |
+| [`<xstd/bits/bit_algorithm/bit_remove_if.hpp>`](bit_remove.md) | `bit_remove_if` |
+| [`<xstd/bits/bit_algorithm/bit_remove_copy.hpp>`](bit_remove.md) | `bit_remove_copy` |
+| [`<xstd/bits/bit_algorithm/bit_remove_copy_if.hpp>`](bit_remove.md) | `bit_remove_copy_if` |
+| [`<xstd/bits/bit_algorithm/bit_unique.hpp>`](bit_unique.md) | `bit_unique` |
+| [`<xstd/bits/bit_algorithm/bit_unique_copy.hpp>`](bit_unique.md) | `bit_unique_copy` |
 | [`<xstd/bits/bit_algorithm/bit_reverse.hpp>`](bit_reverse.md) | `bit_reverse` |
 | [`<xstd/bits/bit_algorithm/bit_reverse_copy.hpp>`](bit_reverse_copy.md) | `bit_reverse_copy` |
 | [`<xstd/bits/bit_algorithm/bit_rotate.hpp>`](bit_rotate.md) | `bit_rotate` |
 | [`<xstd/bits/bit_algorithm/bit_rotate_copy.hpp>`](bit_rotate_copy.md) | `bit_rotate_copy` |
+| [`<xstd/bits/bit_algorithm/bit_sample.hpp>`](bit_sample.md) | `bit_sample` |
+| [`<xstd/bits/bit_algorithm/bit_shuffle.hpp>`](bit_sample.md) | `bit_shuffle` |
 | [`<xstd/bits/bit_algorithm/bit_shift_left.hpp>`](bit_shift_left.md) | `bit_shift_left` |
 | [`<xstd/bits/bit_algorithm/bit_shift_right.hpp>`](bit_shift_left.md) | `bit_shift_right` |
 | [`<xstd/bits/bit_algorithm/bit_sort.hpp>`](bit_sort.md) | `bit_sort` |
@@ -299,12 +438,14 @@ What every one of them changes is stated here once:
   iterator-sentinel overload `ranges::` gives it and, in `xstd`, the classic form `<algorithm>` gives it. Both are
   the range overload applied to the window over `[first, last)`, with its results as iterators of the caller's
   types at the same positions; the classic forms return what `<algorithm>`'s do, so `bit_copy` returns the output
-  iterator, `bit_fill`, `bit_reverse` and `bit_sort` return nothing, and `bit_mismatch` returns a `pair`. A
-  classic form given a second range's start alone takes as many positions from it as the first range has.
+  iterator, `bit_fill`, `bit_replace`, `bit_generate`, `bit_reverse`, `bit_shuffle` and `bit_sort` return nothing,
+  and `bit_mismatch` returns a `pair`. A classic form given a second range's start alone takes as many positions from
+  it as the first range has.
 - **No function object but the caller's.** None takes a projection. Where the counterpart takes a predicate it is
   `identity()`, so `bit_all_of(r)` is `ranges::all_of(r, identity())`; where it takes a comparison it is
-  `ranges::less`, so `bit_sort(r)` is `ranges::sort(r)`; a value searched, counted or filled is a `bool`. Only
-  `bit_for_each` and `bit_transform` take a function, and the set operations return a set where
+  `ranges::less`, so `bit_sort(r)` is `ranges::sort(r)`; a value searched, counted, filled or replaced is a `bool`.
+  Only the forms whose names say so take a predicate, as `bit_find_if` and `bit_copy_if` do, and only
+  `bit_for_each`, `bit_transform` and `bit_generate` a function; the set operations return a set where
   [[alg.set.operations]](https://eel.is/c++draft/alg.set.operations) writes through an output iterator.
 - **Ranges of ours alone.** The constraints admit the library's own owners, views and iterators, whose blocks the
   algorithm reads, and nothing else: `vector<bool>`, `set<size_t>` and their iterators are turned away, as is a
@@ -314,8 +455,9 @@ What every one of them changes is stated here once:
   is the size of the range, `D` the digits of its block, and O(`N`/`D`) means at most a constant times
   ⌈`N`/`D`⌉ + 1.
 - **The counterpart's results.** Each returns the type its counterpart returns, so the iterator into an rvalue owner
-  is `ranges::dangling`. Every algorithm that calls no function of the caller's is `noexcept`; `bit_for_each` and
-  `bit_transform` throw what their function throws, and a set operation is `noexcept` where its operator is.
+  is `ranges::dangling`. Every algorithm that calls no function of the caller's is `noexcept`; one that does throws
+  what that function throws, and a set operation is `noexcept` where its operator is. `bit_sample` and `bit_shuffle`
+  are not `constexpr`, as their counterparts are not.
 
 The constraints are exposition-only concepts in the code, written below as these phrases:
 

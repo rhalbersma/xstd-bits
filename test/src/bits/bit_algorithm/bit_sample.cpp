@@ -1,0 +1,134 @@
+//          Copyright Rein Halbersma 2014-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <test/algorithm/sequences.hpp>           // bools_of, for_each_sequence, offsets, patterned, sequences, striped_vector
+#include <test/for_each_type.hpp>                 // for_each_type
+#include <xstd/bits/bit_algorithm/bit_sample.hpp> // bit_sample
+#include <xstd/bits/bit_array.hpp>                // basic_bit_array, bit_array
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>    // bit_fixed_set
+#include <xstd/bits/bit_span/bit_span.hpp>        // bit_span
+#include <xstd/bits/bit_vector.hpp>               // bit_vector
+#include <boost/test/unit_test.hpp>               // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                              // count, includes, min
+#include <array>                                  // array
+#include <concepts>                               // same_as
+#include <cstddef>                                // ptrdiff_t, size_t
+#include <cstdint>                                // uint64_t, uint8_t
+#include <random>                                 // minstd_rand, mt19937
+#include <ranges>                                 // iterator_t, size
+#include <utility>                                // declval
+#include <vector>                                 // vector
+
+BOOST_AUTO_TEST_SUITE(BitSample)
+
+namespace {
+
+template<class I>
+concept sample_between = requires (I i, std::mt19937 g) { xstd::ranges::bit_sample(i, i, xstd::bit_vector().begin(), 1, g); xstd::bit_sample(i, i, xstd::bit_vector().begin(), 1, g); };
+
+template<class R, class O>
+concept sampleable = requires (R const& r, O out, std::mt19937 g) { xstd::ranges::bit_sample(r, out, 1, g); };
+
+// Whether sampling n of r into a striped destination over Block writes min(n, size) bools in order and no others.
+template<class Block, class R>
+[[nodiscard]] auto samples(R const& r, std::size_t offset, std::ptrdiff_t n, std::mt19937& g)
+        -> bool
+{
+        auto const source = test::algorithm::bools_of(r);
+        auto const k      = std::ranges::min(static_cast<std::size_t>(n), source.size());
+        auto dst          = test::algorithm::striped_vector<Block>(offset + k + 5UZ);
+        auto const before = test::algorithm::bools_of(dst);
+        auto const d      = static_cast<std::ptrdiff_t>(offset);
+        auto const out    = xstd::ranges::bit_sample(r, dst.begin() + d, n, g);
+        auto const after  = test::algorithm::bools_of(dst);
+        auto const drawn  = std::vector<bool>(after.begin() + d, after.begin() + d + static_cast<std::ptrdiff_t>(k));
+        auto const ones   = std::ranges::count(drawn, true);
+        auto const fits   = ones <= std::ranges::count(source, true) and std::ranges::ssize(drawn) - ones <= std::ranges::count(source, false);
+        auto const whole  = k < source.size() or drawn == source;
+        auto const kept   = std::vector<bool>(after.begin(), after.begin() + d) == std::vector<bool>(before.begin(), before.begin() + d) and std::vector<bool>(after.begin() + d + static_cast<std::ptrdiff_t>(k), after.end()) == std::vector<bool>(before.begin() + d + static_cast<std::ptrdiff_t>(k), before.end());
+        return out - dst.begin() == d + static_cast<std::ptrdiff_t>(k) and fits and whole and kept;
+}
+
+// None, one, half, all and more than all of r, into either block width at every offset.
+template<class R>
+[[nodiscard]] auto failures(R const& r, std::mt19937& g)
+        -> int
+{
+        auto const n = static_cast<std::ptrdiff_t>(std::ranges::size(r));
+        auto wrong   = 0;
+        for (auto const offset : test::algorithm::offsets) {
+                for (auto const count : {std::ptrdiff_t(0), std::ptrdiff_t(1), n / 2, n, n + 3}) {
+                        wrong += static_cast<int>(not samples<std::uint8_t>(r, offset, count, g)) + static_cast<int>(not samples<std::uint64_t>(r, offset, count, g));
+                }
+        }
+        return wrong;
+}
+
+} // namespace
+
+// Every input of every column of ours and the whole views over them: the count, the order and the bounds written.
+BOOST_AUTO_TEST_CASE(SamplesInOrderOverEveryColumn)
+{
+        auto g = std::mt19937();
+        test::for_each_type<test::algorithm::sequences>([&]<class X> -> void {
+                auto wrong = 0;
+                test::algorithm::for_each_sequence<X>([&](X const& x) -> void { wrong += failures(x, g) + failures(xstd::bit_span(x), g); });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
+}
+
+// Two of 0011 draw 00, 01 and 11 one, four and one times in six, as every pair of positions is equally likely.
+BOOST_AUTO_TEST_CASE(EveryPairOfPositionsIsEquallyLikely)
+{
+        auto a               = xstd::bit_array<4>();
+        a[2]                 = true;
+        a[3]                 = true;
+        auto g               = std::minstd_rand();
+        auto seen            = std::array<int, 4>();
+        constexpr auto draws = 6000;
+        for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
+                auto out = xstd::bit_array<2>();
+                static_cast<void>(xstd::ranges::bit_sample(a, out.begin(), 2, g));
+                ++seen[(out[0] ? 2UZ : 0UZ) + (out[1] ? 1UZ : 0UZ)];
+        }
+        BOOST_CHECK_EQUAL(seen[2], 0);
+        BOOST_CHECK(800 < seen[0] and seen[0] < 1200 and 800 < seen[3] and seen[3] < 1200 and 3700 < seen[1] and seen[1] < 4300);
+}
+
+// From any bools of ours into a mutable iterator of ours, with a generator taken by reference or as a temporary.
+BOOST_AUTO_TEST_CASE(SamplesBetweenOurSequencesAlone)
+{
+        using A  = xstd::bit_array<8>;
+        using It = std::ranges::iterator_t<A>;
+        static_assert(sampleable<A, std::ranges::iterator_t<xstd::bit_vector>> and not sampleable<A, std::ranges::iterator_t<A const>> and not sampleable<A, std::vector<bool>::iterator>);
+        static_assert(not sampleable<std::vector<bool>, It> and not sampleable<xstd::bit_fixed_set<8>, It>);
+        static_assert(std::same_as<decltype(xstd::ranges::bit_sample(A(), std::declval<It>(), 1, std::mt19937())), It>);
+        auto const a = test::algorithm::patterned(xstd::bit_array<70>());
+        auto b       = xstd::bit_array<70>();
+        BOOST_CHECK(xstd::ranges::bit_sample(a, b.begin(), 70, std::mt19937()) == b.end() and b == a);
+}
+
+// From two iterators, as std::ranges::sample and std::sample, as many as the window over the same positions samples.
+BOOST_AUTO_TEST_CASE(SamplesFromBetweenTwoIterators)
+{
+        auto const a = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>());
+        auto wrong   = 0;
+        for (auto const lo : std::views::iota(0UZ, a.size() + 1UZ)) {
+                for (auto const hi : std::views::iota(lo, a.size() + 1UZ)) {
+                        auto const first = a.begin() + static_cast<std::ptrdiff_t>(lo);
+                        auto const last  = a.begin() + static_cast<std::ptrdiff_t>(hi);
+                        auto all         = xstd::bit_vector(30UZ);
+                        auto some        = all;
+                        auto const n     = static_cast<std::ptrdiff_t>(hi - lo);
+                        auto const whole = xstd::ranges::bit_sample(first, last, all.begin(), n, std::mt19937());
+                        auto const half  = xstd::bit_sample(first, last, some.begin() + 1, n / 2, std::mt19937());
+                        wrong += static_cast<int>(whole - all.begin() != n or test::algorithm::bools_of(xstd::bit_span(all).first(hi - lo)) != test::algorithm::bools_of(xstd::bit_span(a).subspan(lo, hi - lo)) or half - some.begin() != 1 + n / 2);
+                }
+        }
+        BOOST_CHECK_EQUAL(wrong, 0);
+        static_assert(sample_between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not sample_between<std::vector<bool>::const_iterator>);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -4,6 +4,18 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+### The algorithms: `<xstd/bits/bit_algorithm.hpp>`
+
+- **[alg.modifying.operations] complete:** `bit_copy_n`, `bit_copy_if`, `bit_move_backward`, `bit_replace`,
+  `bit_replace_if`, `bit_replace_copy`, `bit_replace_copy_if`, `bit_fill_n`, `bit_generate`, `bit_generate_n`,
+  `bit_remove`, `bit_remove_if`, `bit_remove_copy`, `bit_remove_copy_if`, `bit_unique`, `bit_unique_copy`,
+  `bit_sample` and `bit_shuffle`, each in every shape the standard gives it (#535). A predicate is asked about each
+  `bool` once, and what remains of a removal or a `unique` is counted and written a block at a time. `bit_sample` and
+  `bit_shuffle` give every outcome the same chance, but not the draws `std::ranges::sample` and `std::ranges::shuffle`
+  make from the same generator.
+
 ## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There
