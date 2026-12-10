@@ -3153,10 +3153,14 @@ on older compilers. An enumerator meets a set through the set's own type: `|`, `
 side and an enumerator on the other, and `|=`, `&=`, `^=` and `-=` an enumerator on the right, the enumerator acting
 as the one-element set holding it. The value-returning forms are hidden friends of the set, so two enumerators
 never reach them, and nothing is declared on the enumeration: `E::a | E::b` does not compile, and two enumerators
-combine as `bit_enum_set<E>{E::a, E::b}`. Each is constrained to an enumeration `key_type` whose mapping is no mask
-mapping ([flag-types](#flag-types)), where a value is a set of keys rather than one, so a set of integers
-gains no mixed operator, and with `key_type` an enumeration nothing converts an `int` into one, so `insert(1)`,
-`contains(1)` and `find(1)` do not compile.
+combine as `bit_enum_set<E>{E::a, E::b}`. Each is constrained to a `key_type` that no `int` converts to and whose
+mapping is no mask mapping ([flag-types](#flag-types)), where a value is a set of keys rather than one. The first clause
+admits every enumeration and every strong index, a class that wraps a position behind an explicit constructor, as a
+board library's square index does, and turns away a set of integers, where `s |= 0b1010` would read to a `bitset` user
+as a mask and would mean the key 10; with `key_type` an enumeration nothing converts an `int` into one, so `insert(1)`,
+`contains(1)` and `find(1)` do not compile either. Two keys still never combine, whatever their type: the obvious use of
+a key-and-key `|` is a move's from and to squares, and a move that ends where it starts would lose its piece to
+`pieces ^= from | to`, where `pieces ^= from; pieces ^= to;` leaves it in place.
 
 `Compare` keeps `std::set`'s place, after the key's mapping and before the allocator, and is defaulted because it
 leaves every member signature as it is. Position order is structural, so a comparator can only choose a direction:

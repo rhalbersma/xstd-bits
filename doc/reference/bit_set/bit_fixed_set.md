@@ -49,9 +49,9 @@ As `basic_bit_set`, with:
   *Remarks:* Until it is assigned, the only valid operations on the set are assignment and destruction. See
   [`indeterminate`](../bit_utility/indeterminate.md).
 - `max_size` is a constant of the type, `N`; `size()` and `empty()` are functions that count the keys.
-- `insert`, `emplace` and the ranged forms throw `out_of_range` for a key whose position is `N` or more. An
-  enumerator's `|=`, `^=`, `-=` and `&=`, the non-members over them, and `operator[]` take a position below `N` as
-  their precondition, and are `noexcept`.
+- `insert`, `emplace` and the ranged forms throw `out_of_range` for a key whose position is `N` or more. The key
+  operands' `|=`, `^=`, `-=` and `&=`, the non-members over them, and `operator[]` take a position below `N` as their
+  precondition, and are `noexcept`.
 - `~x` complements every key below `N`. `<<= n` keeps the keys that land below `N`, and `>>= n` the keys at or
   above `n`; both are the native shifts, as an integer's are, with `n < N` as their precondition. `xstd::shl` and
   `xstd::shr` are the total forms, which empty the set where the count is `N` or more and shift the other way for a
