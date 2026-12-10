@@ -11,7 +11,7 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>      // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>          // bit_span
 #include <boost/test/unit_test.hpp>                 // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                                // count_if
+#include <algorithm>                                // count, count_if
 #include <cstddef>                                  // size_t
 #include <cstdint>                                  // uint8_t
 #include <functional>                               // logical_not
@@ -115,6 +115,9 @@ BOOST_AUTO_TEST_CASE(OverASequenceItAsksAboutEachBoolOnce)
         auto const a = test::algorithm::patterned(xstd::bit_array<130>());
         auto calls   = 0UZ;
         static_cast<void>(xstd::ranges::bit_count_if(a, [&](bool b) -> bool { ++calls; return b; }));
+        BOOST_CHECK_EQUAL(calls, 2UZ);
+        calls = 0UZ;
+        BOOST_CHECK_EQUAL(xstd::ranges::bit_count_if(a, [&](bool b) -> bool { ++calls; return not b; }), std::ranges::count(a, false));
         BOOST_CHECK_EQUAL(calls, 2UZ);
         calls = 0UZ;
         static_cast<void>(xstd::ranges::bit_count_if(xstd::bit_array<1>(), [&](bool b) -> bool { ++calls; return b; }));
