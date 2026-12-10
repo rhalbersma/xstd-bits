@@ -127,7 +127,7 @@ using inplace_blocks = std::inplace_vector<Block, K>;
 
 } // namespace xstd::bits::detail
 
-#elif __has_include(<boost/container/static_vector.hpp>)
+#else
 
 #include <boost/container/static_vector.hpp> // static_vector
 
@@ -142,10 +142,6 @@ template<class Block, std::size_t K, class Options>
 inline constexpr bool swaps_without_throwing_v<boost::container::static_vector<Block, K, Options>> = true;
 
 } // namespace xstd::bits::detail
-
-#else
-
-#error "The inplace bit containers need C++26's std::inplace_vector, or Boost.Container's static_vector below it."
 
 #endif
 

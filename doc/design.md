@@ -3604,7 +3604,7 @@ storage `inplace_blocks<Block, K>`: `std::inplace_vector<Block, K>` where `__cpp
 practice libstdc++ >= 16 at C++26, and `boost::container::static_vector<Block, K>` everywhere else -- MSVC,
 libc++, and every library at C++23. The fallback is opt-in, as hashing is: the target does not link Boost.Container,
 the umbrellas include the column only under `__cpp_lib_inplace_vector`, and below it a consumer includes the column's
-headers and links `Boost::container` itself, or meets an `#error` naming both storages. `bit_fixed_valarray` goes with
+headers and links `Boost::container` itself, or the compiler finds no `<boost/container/static_vector.hpp>`. `bit_fixed_valarray` goes with
 the column, since its gathers are inplace valarrays. Over `std::inplace_vector` the owners are constant-evaluable, and the header says so by defining
 `XSTD_BITS_HAS_CONSTEXPR_INPLACE` to 1; `static_vector`'s constructors are not `constexpr`, so over it the owners
 are run-time values only. Code that constant-evaluates an inplace owner tests `#ifdef XSTD_BITS_HAS_CONSTEXPR_INPLACE`,
