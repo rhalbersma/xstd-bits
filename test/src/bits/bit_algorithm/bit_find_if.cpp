@@ -3,8 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <test/algorithm/partner.hpp>              // partner_t
 #include <test/algorithm/sequences.hpp>            // agrees_through_iterators, for_each_sequence, for_each_window, patterned, sequences
-#include <test/algorithm/sets.hpp>                 // for_each_set, sets
+#include <test/algorithm/sets.hpp>                 // for_each_input_pair, for_each_set, for_each_window_pair, sets
 #include <test/for_each_type.hpp>                  // for_each_type
 #include <xstd/bits/bit_algorithm/bit_find_if.hpp> // bit_find_if
 #include <xstd/bits/bit_array.hpp>                 // basic_bit_array, bit_array
@@ -17,6 +18,7 @@
 #include <cstddef>                                 // size_t
 #include <cstdint>                                 // uint8_t
 #include <functional>                              // logical_not
+#include <iterator>                                // next
 #include <ranges>                                  // begin, dangling, end, iterator_t
 #include <set>                                     // set
 #include <vector>                                  // vector
@@ -153,6 +155,24 @@ BOOST_AUTO_TEST_CASE(FindsIfBetweenTwoIterators)
                 return agrees(a.begin() + 3, a.end() - 1, xstd::bit_span(a).subspan(3UZ, 9UZ));
         }());
         static_assert(find_if_between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not find_if_between<std::vector<bool>::const_iterator>);
+}
+
+// Windows of every set column of ours, searched in the order the set iterates.
+BOOST_AUTO_TEST_CASE(AgreesWithRangesFindIfOverWindowsOfSets)
+{
+        test::for_each_type<test::algorithm::sets>([]<class X> -> void {
+                using Y    = test::algorithm::partner_t<X>;
+                auto wrong = 0;
+                test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
+                        test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto, auto, auto const& k1, auto const&) -> void {
+                                auto const pred     = [](typename X::key_type key) -> bool { return static_cast<std::size_t>(key) % 3UZ == 1UZ; };
+                                auto const index    = std::ranges::find_if(k1, pred) - k1.begin();
+                                auto const expected = std::ranges::next(f1, index);
+                                wrong += static_cast<int>(xstd::ranges::bit_find_if(f1, l1, pred) != expected or xstd::bit_find_if(f1, l1, pred) != expected);
+                        });
+                });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

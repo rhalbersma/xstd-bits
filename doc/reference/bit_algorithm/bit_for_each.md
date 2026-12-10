@@ -17,3 +17,21 @@ As `ranges::for_each` in [[alg.foreach]](https://eel.is/c++draft/alg.foreach), w
 - A functor that takes the element as a non-`const` lvalue reference is turned away, and of a functor overloaded on
   value category the overload taking an rvalue is the one called.
 - A functor returning `bool` is called on every element, its answer ignored, as `ranges::for_each` calls it.
+
+### Over a range of keys
+
+```cpp
+template<see below I, see below S, class F>
+    requires invocable<F&, iter_value_t<I>>
+  constexpr auto ranges::bit_for_each(I first, S last, F f) -> ranges::for_each_result<I, F>;
+template<see below I, class F>
+    requires invocable<F&, iter_value_t<I>>
+  constexpr auto bit_for_each(I first, I last, F f) -> F;
+```
+
+- *Constraints:* `I` is the `const_iterator` of a set of ours, a view's included, and `S` is `I`: `[first, last)`
+  is a range of keys of one set.
+- *Effects:* Calls `f` with each key in `[first, last)` by value, in the order the set iterates.
+- *Returns:* `{last, std::move(f)}`, and `f` alone from the classic form.
+- *Complexity:* Exactly as many applications of `f` as there are keys, and O(`N`/64) reads, where `N` is the number of
+  positions the range spans.

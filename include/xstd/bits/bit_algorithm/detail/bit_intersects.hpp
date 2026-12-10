@@ -8,8 +8,8 @@
 
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp> // any_word, bounds_of, key_sentinel_for, same_key_iterators
 #include <xstd/bits/detail/block_intersects.hpp>         // block_intersects
+#include <xstd/bits/detail/comparable_readings.hpp>      // comparable_readings
 #include <xstd/bits/detail/iterator_concepts.hpp>        // key_iterator
-#include <xstd/bits/detail/key_order.hpp>                // same_keys
 #include <xstd/bits/detail/ownership.hpp>                // reads_keys, storage_access
 #include <algorithm>                                     // any_of
 #include <concepts>                                      // same_as
@@ -41,9 +41,9 @@ template<bits::detail::reads_keys S>
         }
 }
 
-// Whether std::ranges::set_intersection(s1, s2) would write a key, across storages, a word at a time.
+// Whether std::ranges::set_intersection(s1, s2) would write a key, across block types and storages of one width.
 template<bits::detail::reads_keys S1, bits::detail::reads_keys S2>
-        requires bits::detail::same_keys<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
+        requires bits::detail::comparable_readings<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
 [[nodiscard]] constexpr auto bit_intersects(S1 const& s1, S2 const& s2) noexcept
         -> bool
 {

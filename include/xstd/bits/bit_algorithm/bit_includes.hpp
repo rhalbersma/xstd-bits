@@ -8,8 +8,8 @@
 
 #include <xstd/bits/bit_algorithm/detail/block_includes.hpp> // block_includes
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp>     // any_word, bounds_of, key_sentinel_for, same_key_iterators
+#include <xstd/bits/detail/comparable_readings.hpp>          // comparable_readings
 #include <xstd/bits/detail/iterator_concepts.hpp>            // key_iterator
-#include <xstd/bits/detail/key_order.hpp>                    // same_keys
 #include <xstd/bits/detail/ownership.hpp>                    // reads_keys, storage_access
 #include <algorithm>                                         // all_of
 #include <concepts>                                          // same_as
@@ -48,9 +48,9 @@ template<bits::detail::reads_keys S>
         }
 }
 
-// std::ranges::includes(s1, s2) across storages, whose keys mean the same positions in the same order, a word at a time.
+// std::ranges::includes(s1, s2) across block types and storages of one width kind and width, a word at a time.
 template<bits::detail::reads_keys S1, bits::detail::reads_keys S2>
-        requires bits::detail::same_keys<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
+        requires bits::detail::comparable_readings<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
 [[nodiscard]] constexpr auto bit_includes(S1 const& s1, S2 const& s2) noexcept
         -> bool
 {

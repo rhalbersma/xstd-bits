@@ -3,6 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <test/algorithm/partner.hpp>                 // partner_t
+#include <test/algorithm/sets.hpp>                    // for_each_input_pair, for_each_window_pair, sets
+#include <test/for_each_type.hpp>                     // for_each_type
 #include <xstd/bits/bit_algorithm/bit_disjoint.hpp>   // bit_disjoint
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
 #include <xstd/bits/bit_array.hpp>                    // bit_array
@@ -111,6 +114,38 @@ BOOST_AUTO_TEST_CASE(WhatItAsks)
         BOOST_CHECK(not xstd::ranges::bit_intersects(perms(std::filesystem::perms::owner_all), std::filesystem::perms::others_read));
         static_assert(askable<xstd::bit_fixed_set<8>, xstd::bit_fixed_set<8>> and not askable<xstd::bit_fixed_set<8>, xstd::bit_fixed_set<9>>);
         static_assert(not askable<xstd::bit_array<8>, xstd::bit_array<8>> and not askable<std::set<int>, std::set<int>>);
+}
+
+// Windows of every set column of ours against windows of its kind over the other Block, in the order they share.
+BOOST_AUTO_TEST_CASE(AgreesWithRangesSetIntersectionOverWindowsOfSets)
+{
+        test::for_each_type<test::algorithm::sets>([]<class X> -> void {
+                using Y    = test::algorithm::partner_t<X>;
+                auto wrong = 0;
+                test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
+                        test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto f2, auto l2, auto const& k1, auto const& k2) -> void {
+                                auto common = std::vector<typename X::key_type>();
+                                std::ranges::set_intersection(k1, k2, std::back_inserter(common), x.key_comp());
+                                wrong += static_cast<int>(xstd::ranges::bit_intersects(f1, l1, f2, l2) == common.empty());
+                        });
+                });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
+}
+
+// Two sets of one width kind over different blocks or storages, a word at a time.
+BOOST_AUTO_TEST_CASE(AgreesWithRangesSetIntersectionAcrossBlockTypes)
+{
+        test::for_each_type<test::algorithm::sets>([]<class X> -> void {
+                using Y    = test::algorithm::partner_t<X>;
+                auto wrong = 0;
+                test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
+                        auto common = std::vector<typename X::key_type>();
+                        std::ranges::set_intersection(x, y, std::back_inserter(common), x.key_comp());
+                        wrong += static_cast<int>(xstd::ranges::bit_intersects(x, y) == common.empty());
+                });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

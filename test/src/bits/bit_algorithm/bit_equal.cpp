@@ -5,7 +5,7 @@
 
 #include <test/algorithm/partner.hpp>            // partner_t
 #include <test/algorithm/sequences.hpp>          // agrees_through_iterators, for_each_sequence, for_each_window, patterned, sequences
-#include <test/algorithm/sets.hpp>               // for_each_set, sets
+#include <test/algorithm/sets.hpp>               // for_each_input_pair, for_each_set, for_each_window_pair, sets
 #include <test/for_each_type.hpp>                // for_each_type
 #include <xstd/bits/bit_algorithm/bit_equal.hpp> // bit_equal
 #include <xstd/bits/bit_array.hpp>               // basic_bit_array, bit_array
@@ -162,6 +162,22 @@ BOOST_AUTO_TEST_CASE(EqualBetweenTwoPairsOfIterators)
                 return agrees(a.begin() + 3, a.end() - 1, xstd::bit_span(a).subspan(3UZ, 9UZ));
         }());
         static_assert(equal_between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not equal_between<std::vector<bool>::const_iterator>);
+}
+
+// Windows of every set column of ours against windows of its kind over the other Block, as their keys compare.
+BOOST_AUTO_TEST_CASE(AgreesWithRangesEqualOverWindowsOfSets)
+{
+        test::for_each_type<test::algorithm::sets>([]<class X> -> void {
+                using Y    = test::algorithm::partner_t<X>;
+                auto wrong = 0;
+                test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
+                        test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto f2, auto l2, auto const& k1, auto const& k2) -> void {
+                                auto const expected = std::ranges::equal(k1, k2);
+                                wrong += static_cast<int>(xstd::ranges::bit_equal(f1, l1, f2, l2) != expected or xstd::bit_equal(f1, l1, f2, l2) != expected);
+                        });
+                });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

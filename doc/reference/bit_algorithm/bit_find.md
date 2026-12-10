@@ -24,3 +24,21 @@ As `ranges::find`, `ranges::find_if` and `ranges::find_last` in [[alg.find]](htt
       alike, and then `bit_find` for the one value it accepts. A sequence of one element applies `pred` once.
 - `bit_find_if` hands `pred` each element by value. Over a set it is the early exit `bit_for_each` has none of, and
   walks the keys without the iterator, whose increment searches again from the position it holds.
+
+### `bit_find_if` over a range of keys
+
+```cpp
+template<see below I, see below S, class Pred>
+    requires predicate<Pred&, iter_value_t<I>>
+  constexpr auto ranges::bit_find_if(I first, S last, Pred pred) -> I;
+template<see below I, class Pred>
+    requires predicate<Pred&, iter_value_t<I>>
+  constexpr auto bit_find_if(I first, I last, Pred pred) -> I;
+```
+
+- *Constraints:* `I` is the `const_iterator` of a set of ours, a view's included, and `S` is `I`: `[first, last)`
+  is a range of keys of one set.
+- *Returns:* The iterator to the first key in `[first, last)`, in the order the set iterates, for which `pred`
+  returns `true`, or `last` where there is none.
+- *Complexity:* One application of `pred` per key up to the answer and to it, and O(`N`/64) reads, where `N` is the
+  number of positions the range spans.

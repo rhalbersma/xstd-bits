@@ -4,6 +4,19 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+### The algorithms: `<xstd/bits/bit_algorithm.hpp>`
+
+- `bit_for_each`, `bit_find_if`, `bit_equal`, `bit_lexicographical_compare_three_way`, `bit_includes`,
+  `bit_intersects` and `bit_disjoint` take ranges of a set's iterators, in the `ranges::` iterator-sentinel shape and
+  the classic one, read 64 positions at a time.
+- The four set operations write through an output iterator, as their counterparts do, over two ranges of keys or two
+  whole sets, returning `set_union_result` and its siblings, or the output iterator from the classic form. The forms
+  returning a set stay.
+- `bit_includes`, `bit_intersects` and `bit_disjoint` compare two sets over different blocks or storages, under the
+  rule `bit_equal` has.
+
 ## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There

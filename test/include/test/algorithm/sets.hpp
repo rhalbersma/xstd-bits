@@ -21,7 +21,7 @@
 #include <xstd/bits/bit_set/bit_set.hpp>         // basic_bit_set
 #include <algorithm>                             // min
 #include <array>                                 // array
-#include <cstddef>                               // size_t
+#include <cstddef>                               // ptrdiff_t, size_t
 #include <cstdint>                               // uint64_t, uint8_t
 #include <functional>                            // greater
 #include <ranges>                                // iota
@@ -128,6 +128,61 @@ auto for_each_set(F f)
         constexpr auto distinct = test::set::static_width<X> ? 1UZ : ns.size();
         for (auto const k : std::views::iota(0UZ, distinct)) {
                 for_each_key_pattern(ns[k], [&](auto pred) -> void { f(make_set<X>(ns[k], pred)); });
+        }
+}
+
+// The inputs of X the window pairs take: one width each over a static width, under every pattern.
+template<class X>
+[[nodiscard]] auto inputs_of()
+        -> std::vector<X>
+{
+        auto nrv = std::vector<X>();
+        for_each_set<X>([&](X const& x) -> void { nrv.push_back(x); });
+        return nrv;
+}
+
+// The keys from index i up to index j.
+template<class Key>
+[[nodiscard]] auto keys_between(std::vector<Key> const& keys, std::size_t i, std::size_t j)
+        -> std::vector<Key>
+{
+        return {keys.begin() + static_cast<std::ptrdiff_t>(i), keys.begin() + static_cast<std::ptrdiff_t>(j)};
+}
+
+// f(first1, last1, first2, last2, keys1, keys2) over windows of x and y, with the keys each spans in iteration order.
+template<class X, class Y, class F>
+auto for_each_window_pair(X const& x, Y const& y, F f)
+        -> void
+{
+        auto const ix = iterators_of(x);
+        auto const iy = iterators_of(y);
+        auto const kx = std::vector<typename X::key_type>(x.begin(), x.end());
+        auto const ky = std::vector<typename Y::key_type>(y.begin(), y.end());
+        auto const nx = kx.size();
+        auto const ny = ky.size();
+        for (auto const i : stops(nx)) {
+                for (auto const j : stops(nx)) {
+                        if (j < i) {
+                                continue;
+                        }
+                        for (auto const [k, l] : {std::array{0UZ, ny}, std::array{std::ranges::min(1UZ, ny), ny}, std::array{0UZ, ny / 2UZ}}) {
+                                f(ix[i], ix[j], iy[k], iy[l], keys_between(kx, i, j), keys_between(ky, k, l));
+                        }
+                }
+        }
+}
+
+// f(x, y) over inputs of X and of Y, each x against the y at its own index and at two others.
+template<class X, class Y, class F>
+auto for_each_input_pair(F f)
+        -> void
+{
+        auto const xs = inputs_of<X>();
+        auto const ys = inputs_of<Y>();
+        for (auto const a : std::views::iota(0UZ, xs.size())) {
+                for (auto const b : {a, a + 1UZ, a + 7UZ}) {
+                        f(xs[a], ys[b % ys.size()]);
+                }
         }
 }
 

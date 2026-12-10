@@ -8,8 +8,8 @@
 
 #include <xstd/bits/bit_algorithm/detail/bit_intersects.hpp> // bit_intersects
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp>     // key_sentinel_for, same_key_iterators
+#include <xstd/bits/detail/comparable_readings.hpp>          // comparable_readings
 #include <xstd/bits/detail/iterator_concepts.hpp>            // key_iterator
-#include <xstd/bits/detail/key_order.hpp>                    // same_keys
 #include <xstd/bits/detail/ownership.hpp>                    // reads_keys
 #include <concepts>                                          // same_as
 #include <type_traits>                                       // remove_cvref_t, type_identity_t
@@ -24,9 +24,9 @@ template<bits::detail::reads_keys S>
         return not xstd::ranges::bit_intersects(s1, s2);
 }
 
-// Whether std::ranges::set_intersection(s1, s2) would be empty, across storages, a word at a time.
+// Whether std::ranges::set_intersection(s1, s2) would be empty, across block types and storages of one width.
 template<bits::detail::reads_keys S1, bits::detail::reads_keys S2>
-        requires bits::detail::same_keys<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
+        requires bits::detail::comparable_readings<S1, S2> and (not std::same_as<std::remove_cvref_t<S1>, std::remove_cvref_t<S2>>)
 [[nodiscard]] constexpr auto bit_disjoint(S1 const& s1, S2 const& s2) noexcept
         -> bool
 {
