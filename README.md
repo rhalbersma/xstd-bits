@@ -191,7 +191,7 @@ apart; a volatile register is converted by one read instead, `xstd::bit_convert<
 
 The headers come at three levels:
 
-- `<xstd/bits.hpp>` includes the whole library, the Boost extensions aside.
+- `<xstd/bits.hpp>` includes the whole library, the Boost extensions aside, and the inplace column only where the standard library has `std::inplace_vector`.
 - An umbrella per standard header the library has counterparts for, named after it with a `bit_` prefix and
   sectioned by that header's synopsis: `<xstd/bits/bit_vector.hpp>` for `<vector>`, `<xstd/bits/bit_algorithm.hpp>`
   for `<algorithm>`, and so on. `<xstd/bits/bit.hpp>` extends `<bit>` itself, as xstd-ints' does.
@@ -406,19 +406,19 @@ The same spelling works for every other owner and set view, with `xstd::hash` in
 - CMake 3.30 or later when using the supplied CMake project
 - [xstd-ints](https://github.com/rhalbersma/xstd-ints) and [xstd-misc](https://github.com/rhalbersma/xstd-misc), fetched automatically via CMake `FetchContent` when not already installed
 - [Boost.Hash2](https://github.com/boostorg/hash2), only where a hash header is included: each family's `hash.hpp`, `bit_hash` or `bit_digest`, the `hash2` feature in `vcpkg.json`, and a `Boost::hash2` the consumer links itself
-- [Boost.Container](https://github.com/boostorg/container) for the inplace column's blocks where the standard library has no `std::inplace_vector`, and for the `ext/` column
+- [Boost.Container](https://github.com/boostorg/container), only where an inplace header is included on a standard library without `std::inplace_vector`, or an `ext/` column header: the `container` feature in `vcpkg.json`, and a `Boost::container` the consumer links itself
 - [Boost.DynamicBitset](https://github.com/boostorg/dynamic_bitset), only where `<xstd/bits/ext/boost/dynamic_bitset.hpp>` is included: the `dynamic-bitset` feature in `vcpkg.json`, and a `Boost::dynamic_bitset` the consumer links itself
 
-This library depends on the C++ Standard Library, on [xstd-ints](https://github.com/rhalbersma/xstd-ints) and [xstd-misc](https://github.com/rhalbersma/xstd-misc) (both fetched automatically via CMake `FetchContent` when not already installed), on [Boost.Container](https://github.com/boostorg/container) for the inplace column where the standard library has no `std::inplace_vector`; the opt-in hash headers depend on [Boost.Hash2](https://github.com/boostorg/hash2). It is continuously being tested with the following conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), we support the latest two stable releases of each compiler, plus its current development branch.
+This library depends on the C++ Standard Library, and on [xstd-ints](https://github.com/rhalbersma/xstd-ints) and [xstd-misc](https://github.com/rhalbersma/xstd-misc) (both fetched automatically via CMake `FetchContent` when not already installed); the opt-in hash headers depend on [Boost.Hash2](https://github.com/boostorg/hash2), and the inplace column where the standard library has no `std::inplace_vector` on [Boost.Container](https://github.com/boostorg/container). It is continuously being tested with the following conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), we support the latest two stable releases of each compiler, plus its current development branch.
 
-Two standards are in play and they answer different questions. **C++23 is what the library compiles as** — that is the language it requires, and the tests build at C++26 as well — on GCC 16, GCC 17-SVN and MinGW 16, the three rungs whose libstdc++ carries `<inplace_vector>`. The inplace column exists at either standard and on every standard library: its blocks are a `std::inplace_vector` where the library has one and a `boost::container::static_vector` everywhere else. Only over `std::inplace_vector` are the inplace owners usable in a constant expression, and `XSTD_BITS_HAS_CONSTEXPR_INPLACE` is defined exactly there, for code to test with `#ifdef`; over `static_vector` their copies are not `noexcept` either, as `static_vector`'s own are not, while their `swap` is `noexcept` over both, as `[inplace.vector.modifiers]` declares it. **The current [working draft](https://eel.is/c++draft/) is what the interfaces are measured against**, because a counterpart's synopsis is a moving target and the newest one is the one worth answering. So `std::bitset`'s `basic_string_view` constructor ([P2697R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2697r1.pdf)) and its `charT` Constraints ([LWG 4294](https://cplusplus.github.io/LWG/issue4294)) are here even though C++23 has neither, and the proxy carries the hidden-friend `swap`s of [P3612R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3612r1.html) and not the static `swap(reference, reference)` that paper moved to `[depr.vector.bool.swap]`.
+Two standards are in play and they answer different questions. **C++23 is what the library compiles as** — that is the language it requires, and the tests build at C++26 as well — on GCC 16, GCC 17-SVN and MinGW 16, the three rungs whose libstdc++ carries `<inplace_vector>`. The inplace column exists at either standard and on every standard library: its blocks are a `std::inplace_vector` where the library has one, and elsewhere a `boost::container::static_vector`, for which its headers, which the umbrellas then leave out, are included directly and `Boost::container` linked. Only over `std::inplace_vector` are the inplace owners usable in a constant expression, and `XSTD_BITS_HAS_CONSTEXPR_INPLACE` is defined exactly there, for code to test with `#ifdef`; over `static_vector` their copies are not `noexcept` either, as `static_vector`'s own are not, while their `swap` is `noexcept` over both, as `[inplace.vector.modifiers]` declares it. **The current [working draft](https://eel.is/c++draft/) is what the interfaces are measured against**, because a counterpart's synopsis is a moving target and the newest one is the one worth answering. So `std::bitset`'s `basic_string_view` constructor ([P2697R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2697r1.pdf)) and its `charT` Constraints ([LWG 4294](https://cplusplus.github.io/LWG/issue4294)) are here even though C++23 has neither, and the proxy carries the hidden-friend `swap`s of [P3612R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3612r1.html) and not the static `swap(reference, reference)` that paper moved to `[depr.vector.bool.swap]`.
 
 Note that the benchmarks and unit tests depend on [Boost](https://www.boost.io/), [Google Benchmark](https://github.com/google/benchmark) and [range-v3](https://github.com/ericniebler/range-v3). 
 
 ## Installation
 
 
-The library is header-only and its CMake target carries everything a consumer needs: the include directories, the `xstd-ints`, `xstd-misc` and `Boost::container` dependencies, and `cxx_std_23`. Link `xstd::bits` and you are done — there is no `target_include_directories` or `CMAKE_CXX_STANDARD` to set on your side.
+The library is header-only and its CMake target carries everything a consumer needs: the include directories, the `xstd-ints` and `xstd-misc` dependencies, and `cxx_std_23`. Link `xstd::bits` and you are done — there is no `target_include_directories` or `CMAKE_CXX_STANDARD` to set on your side.
 
 All three methods below are built by the [Consumption workflow](.github/workflows/consumption.yml), on every pull request, so what is written here is what is tested.
 
@@ -432,12 +432,12 @@ target_link_libraries(my_target PRIVATE xstd::bits)
 Installing needs no test dependencies:
 
 ```sh
-cmake --preset no-tests-vcpkg          # or --preset no-tests, if Boost.Container is already findable
+cmake --preset no-tests-vcpkg          # or --preset no-tests, which installs nothing through vcpkg
 cmake --build --preset no-tests-vcpkg
 cmake --install build/no-tests-vcpkg --prefix /where/you/want/it
 ```
 
-The installed package config calls `find_dependency` for `xstd-ints`, `xstd-misc` and `boost_container`, so those three have to be findable from the consuming project too. The version file is written `SameMinorVersion`, so `find_package(xstd-bits 0.1.0)` accepts 0.1.x and rejects 0.2.0.
+The installed package config calls `find_dependency` for `xstd-ints` and `xstd-misc`, so those two have to be findable from the consuming project too. The version file is written `SameMinorVersion`, so `find_package(xstd-bits 0.1.0)` accepts 0.1.x and rejects 0.2.0.
 
 ### `add_subdirectory`, against a vendored copy
 
@@ -461,11 +461,11 @@ FetchContent_MakeAvailable(xstd-bits)
 target_link_libraries(my_target PRIVATE xstd::bits)
 ```
 
-`xstd-ints` and `xstd-misc` are fetched in turn if they are not already installed, at the commits `CMakeLists.txt` pins. Boost.Container is not fetched — it is a `find_package(... REQUIRED)`, so it has to be installed, whether through vcpkg, your distribution, or a Boost tree you already have, and so does Boost.Hash2 where a hash header is included.
+`xstd-ints` and `xstd-misc` are fetched in turn if they are not already installed, at the commits `CMakeLists.txt` pins. Boost is not fetched: where an opt-in header needs Boost.Container or Boost.Hash2, it has to be installed, whether through vcpkg, your distribution, or a Boost tree you already have, and linked by your target.
 
 ### The vcpkg manifest
 
-[`vcpkg.json`](vcpkg.json) is this repository's own manifest, not a published port: it is what `VCPKG_ROOT`-based presets install from when you build **this** library. Its `test` feature — Boost.Test, Boost.Dynamic Bitset, Boost.Unordered, Google Benchmark and range-v3 — is a default feature because building the repository normally means building its tests. The `no-tests-vcpkg` preset turns that off with `VCPKG_MANIFEST_NO_DEFAULT_FEATURES`, so a packaging or install build pays for Boost.Container and nothing else. Consuming the library by any of the three methods above does not read this manifest at all.
+[`vcpkg.json`](vcpkg.json) is this repository's own manifest, not a published port: it is what `VCPKG_ROOT`-based presets install from when you build **this** library. Its `test` feature — Boost.Test, Boost.Dynamic Bitset, Boost.Unordered, Google Benchmark and range-v3 — is a default feature because building the repository normally means building its tests. The `no-tests-vcpkg` preset turns that off with `VCPKG_MANIFEST_NO_DEFAULT_FEATURES`, so a packaging or install build pays for nothing it does not ask for. Consuming the library by any of the three methods above does not read this manifest at all.
 
 ## Continuous Integration
 

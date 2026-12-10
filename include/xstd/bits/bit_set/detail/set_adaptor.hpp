@@ -28,7 +28,6 @@
 #include <xstd/bits/detail/throw.hpp>                   // throw_exception
 #include <xstd/misc/concepts/specialization_of.hpp>     // specialization_of
 #include <xstd/misc/type_traits/empty_base_type.hpp>    // empty_base_type
-#include <boost/container_hash/is_range.hpp>            // is_range
 #include <algorithm>                                    // min, partition_point
 #include <cassert>                                      // assert
 #include <compare>                                      // strong_ordering
@@ -42,7 +41,7 @@
 #include <source_location>                              // source_location
 #include <span>                                         // dynamic_extent
 #include <stdexcept>                                    // out_of_range
-#include <type_traits>                                  // conditional_t, false_type, integral_constant, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
+#include <type_traits>                                  // conditional_t, integral_constant, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t
 #include <utility>                                      // forward, in_place, move, pair
 #include <version>                                      // __cpp_lib_print
 
@@ -1480,15 +1479,6 @@ template<class Bits, storage Store, class Derived, class Key, class KeyMapping, 
 // NOLINTEND(readability-redundant-parentheses)
 
 } // namespace xstd::bits::detail
-
-namespace boost::container_hash {
-
-// Not a range to ContainerHash, so Hash2 takes the hook and not its range overload.
-template<class Bits, xstd::bits::detail::storage Store, class Derived, class Key, class KeyMapping, class Compare>
-struct is_range<xstd::bits::detail::set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>> : std::false_type
-{};
-
-} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 

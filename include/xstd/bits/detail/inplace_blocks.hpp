@@ -6,14 +6,15 @@
 #ifndef XSTD_BITS_DETAIL_INPLACE_BLOCKS_HPP
 #define XSTD_BITS_DETAIL_INPLACE_BLOCKS_HPP
 
-#include <xstd/bits/detail/bit_storage_rebind.hpp> // bit_storage_rebind
-#include <xstd/bits/detail/non_volatile.hpp>       // non_volatile
-#include <xstd/bits/detail/throw.hpp>              // throw_exception
-#include <cstddef>                                 // size_t
-#include <iterator>                                // input_iterator
-#include <new>                                     // bad_alloc
-#include <type_traits>                             // conditional_t, is_const_v, is_empty_v, remove_reference_t
-#include <version>                                 // IWYU pragma: keep; __cpp_lib_inplace_vector
+#include <xstd/bits/detail/bit_block_container.hpp> // swaps_without_throwing_v
+#include <xstd/bits/detail/bit_storage_rebind.hpp>  // bit_storage_rebind
+#include <xstd/bits/detail/non_volatile.hpp>        // non_volatile
+#include <xstd/bits/detail/throw.hpp>               // throw_exception
+#include <cstddef>                                  // size_t
+#include <iterator>                                 // input_iterator
+#include <new>                                      // bad_alloc
+#include <type_traits>                              // conditional_t, is_const_v, is_empty_v, remove_reference_t
+#include <version>                                  // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 namespace xstd::bits::detail {
 
@@ -126,7 +127,7 @@ using inplace_blocks = std::inplace_vector<Block, K>;
 
 } // namespace xstd::bits::detail
 
-#else
+#elif __has_include(<boost/container/static_vector.hpp>)
 
 #include <boost/container/static_vector.hpp> // static_vector
 
@@ -136,7 +137,15 @@ namespace xstd::bits::detail {
 template<class Block, std::size_t K>
 using inplace_blocks = boost::container::static_vector<Block, K>;
 
+// Unsigned blocks inline under one capacity on both sides: static_vector's swap moves them and allocates nothing.
+template<class Block, std::size_t K, class Options>
+inline constexpr bool swaps_without_throwing_v<boost::container::static_vector<Block, K, Options>> = true;
+
 } // namespace xstd::bits::detail
+
+#else
+
+#error "The inplace bit containers need C++26's std::inplace_vector, or Boost.Container's static_vector below it."
 
 #endif
 

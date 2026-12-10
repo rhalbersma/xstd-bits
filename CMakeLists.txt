@@ -50,8 +50,7 @@ endif()
 
 # Boost.Hash2 is no dependency of the target: the headers that hash, std::hash's, bit_hash's and bit_digest's, are opt-in, in no umbrella, and a consumer who includes one links Boost::hash2 itself.
 
-# Boost.Container is a public dependency of this library's headers: the ext/ column's small_vector, opt-in to include, and the inplace column's blocks where the standard library has no std::inplace_vector.
-find_package(boost_container CONFIG REQUIRED)
+# Boost.Container is no dependency of the target either: the ext/ column's small_vector, and below C++26's std::inplace_vector the inplace column's static_vector, are opt-in, and a consumer who includes one links Boost::container itself.
 
 add_library(
     ${PROJECT_NAME} INTERFACE
@@ -210,6 +209,7 @@ target_sources(
         include/xstd/bits/bit_span.hpp
         include/xstd/bits/bit_span/bit_span.hpp
         include/xstd/bits/bit_span/bit_subspan.hpp
+        include/xstd/bits/bit_span/container_hash.hpp
         include/xstd/bits/bit_type_traits.hpp
         include/xstd/bits/bit_type_traits/bit_align.hpp
         include/xstd/bits/bit_type_traits/bit_blocks_extent.hpp
@@ -281,12 +281,15 @@ target_sources(
         include/xstd/bits/detail/rebind.hpp
         include/xstd/bits/bit_algorithm/detail/bit_intersects.hpp
         include/xstd/bits/bit_array/detail/bit_array.hpp
+        include/xstd/bits/bit_array/detail/container_hash.hpp
         include/xstd/bits/bit_iterator/detail/bit_advance.hpp
         include/xstd/bits/bit_set/detail/bit_fixed_set.hpp
         include/xstd/bits/bit_set/detail/bit_flag_mapping.hpp
         include/xstd/bits/bit_set/detail/bit_key_mapping.hpp
         include/xstd/bits/bit_set/detail/bit_set.hpp
         include/xstd/bits/bit_set/detail/bit_set_view.hpp
+        include/xstd/bits/bit_set/detail/container_hash.hpp
+        include/xstd/bits/bit_span/detail/bit_span.hpp
         include/xstd/bits/bit_span/detail/bit_subspan.hpp
         include/xstd/bits/bit_type_traits/detail/bit_resize.hpp
         include/xstd/bits/bit_valarray/detail/bit_gslice.hpp
@@ -349,7 +352,6 @@ target_link_libraries(
     ${PROJECT_NAME} INTERFACE
     xstd::ints
     xstd::misc
-    Boost::container
 )
 
 target_compile_features(

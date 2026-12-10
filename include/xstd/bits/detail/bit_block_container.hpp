@@ -30,7 +30,6 @@
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <boost/container/container_fwd.hpp>                 // static_vector
 #include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, rotate, shift_left, shift_right
 #include <array>                                             // array
 #include <bit>                                               // has_single_bit
@@ -98,10 +97,6 @@ consteval auto admits_owner_extent() noexcept
 // Storage whose swap throws nothing without declaring it: its own spec is the answer where it is not listed here.
 template<class Blocks>
 inline constexpr bool swaps_without_throwing_v = false;
-
-// Unsigned blocks inline under one capacity on both sides: static_vector's swap moves them and allocates nothing.
-template<class Block, std::size_t K, class Options>
-inline constexpr bool swaps_without_throwing_v<boost::container::static_vector<Block, K, Options>> = true;
 
 // Whether a copy assignment hands the source's allocator over, which storage without an allocator never does.
 template<class Blocks>

@@ -7,6 +7,9 @@
 #define XSTD_BITS_HPP
 
 // The umbrella over every container but the ext column's, which stays out so boost::container::small_vector is opt-in.
+// The inplace column joins it with C++26's std::inplace_vector; below it, its headers opt in to Boost.Container.
+
+#include <version> // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 // Shared by both readings.
 #include <xstd/bits/bit_concepts.hpp>    // IWYU pragma: export; bit_blocks, bit_constructible_from, bit_convertible_to, bit_index_mapping, bit_mask_mapping, sized_bit_index_mapping
@@ -19,10 +22,12 @@
 #include <xstd/bits/bit_iterator.hpp>    // IWYU pragma: export; bit_advance, bit_distance, bit_next, bit_prev
 
 // The sequence reading.
-#include <xstd/bits/bit_array.hpp>          // IWYU pragma: export; bit_array
+#include <xstd/bits/bit_array.hpp> // IWYU pragma: export; bit_array
+#ifdef __cpp_lib_inplace_vector
 #include <xstd/bits/bit_inplace_vector.hpp> // IWYU pragma: export; bit_inplace_vector
-#include <xstd/bits/bit_vector.hpp>         // IWYU pragma: export; bit_vector
-#include <xstd/bits/bit_span.hpp>           // IWYU pragma: export; bit_span, bit_subspan
+#endif
+#include <xstd/bits/bit_vector.hpp> // IWYU pragma: export; bit_vector
+#include <xstd/bits/bit_span.hpp>   // IWYU pragma: export; bit_span, bit_subspan
 
 // The valarray reading.
 #include <xstd/bits/bit_valarray.hpp> // IWYU pragma: export; bit_fixed_valarray, bit_gslice, bit_gslice_array, bit_indirect_array, bit_inplace_valarray, bit_mask_array, bit_slice, bit_slice_array, bit_valarray

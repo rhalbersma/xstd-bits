@@ -3,11 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/bits/bit_set.hpp>    // bit_fixed_set, bit_inplace_set, bit_set, erase_if
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                // ranges::equal
-#include <cstddef>                  // size_t
-#include <set>                      // erase_if, set
+#include <xstd/bits/bit_set.hpp>                 // bit_fixed_set, bit_set, erase_if
+#include <xstd/bits/bit_set/bit_inplace_set.hpp> // bit_inplace_set
+#include <boost/test/unit_test.hpp>              // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                             // ranges::equal
+#include <cstddef>                               // size_t
+#include <set>                                   // erase_if, set
 
 BOOST_AUTO_TEST_SUITE(BitSetEraseIf)
 

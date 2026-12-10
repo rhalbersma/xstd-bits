@@ -4,13 +4,16 @@
   "description": "Bitwise extensions to the C++ Standard Library",
   "homepage": "https://github.com/rhalbersma/xstd-bits",
   "license": "BSL-1.0",
-  "dependencies": [
-    "boost-container"
-  ],
   "default-features": [
     "test"
   ],
   "features": {
+    "container": {
+      "description": "Hold the inplace column in Boost.Container's static_vector below C++26, and the ext/ column in its small_vector",
+      "dependencies": [
+        "boost-container"
+      ]
+    },
     "dynamic-bitset": {
       "description": "Interoperate with boost::dynamic_bitset through <xstd/bits/ext/boost/dynamic_bitset.hpp>",
       "dependencies": [
@@ -27,6 +30,7 @@
       "description": "Build the unit tests and benchmarks",
       "dependencies": [
         "boost-test",
+        "boost-container",
         "boost-dynamic-bitset",
         "boost-hash2",
         "boost-iterator",

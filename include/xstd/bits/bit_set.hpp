@@ -6,12 +6,16 @@
 #ifndef XSTD_BITS_BIT_SET_HPP
 #define XSTD_BITS_BIT_SET_HPP
 
+#include <version> // IWYU pragma: keep; __cpp_lib_inplace_vector
+
 // [set], class template set
 #include <xstd/bits/bit_set/bit_set.hpp> // IWYU pragma: export; basic_bit_set, bit_set
 
 // beside it: the fixed-width and inplace-capacity sets, which <set> has no counterpart for
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>   // IWYU pragma: export; basic_bit_fixed_set, bit_fixed_set
+#include <xstd/bits/bit_set/bit_fixed_set.hpp> // IWYU pragma: export; basic_bit_fixed_set, bit_fixed_set
+#ifdef __cpp_lib_inplace_vector
 #include <xstd/bits/bit_set/bit_inplace_set.hpp> // IWYU pragma: export; basic_bit_inplace_set, bit_inplace_set
+#endif
 
 // beside it: the set over borrowed blocks, which no standard header has
 #include <xstd/bits/bit_set/bit_set_view.hpp> // IWYU pragma: export; bit_set_view
@@ -26,8 +30,5 @@
 
 // [set.erasure], erasure
 #include <xstd/bits/bit_set/erase_if.hpp> // IWYU pragma: export; erase_if
-
-// Boost.ContainerHash's traits, https://www.boost.org/libs/container_hash
-#include <xstd/bits/bit_set/container_hash.hpp> // IWYU pragma: export; is_range, is_tuple_like
 
 #endif // XSTD_BITS_BIT_SET_HPP

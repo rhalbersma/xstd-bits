@@ -12,12 +12,10 @@
 #include <xstd/bits/detail/borrowed_bits.hpp>     // view_storage_t
 #include <xstd/bits/detail/ownership.hpp>         // storage, window
 #include <xstd/bits/detail/sequence_adaptor.hpp>  // sequence_adaptor
-#include <boost/container_hash/is_range.hpp>      // is_range
-#include <boost/container_hash/is_tuple_like.hpp> // is_tuple_like
 #include <cstddef>                                // size_t
 #include <ranges>                                 // enable_borrowed_range, enable_view
 #include <span>                                   // dynamic_extent
-#include <type_traits>                            // conditional_t, false_type, is_const_v
+#include <type_traits>                            // conditional_t, is_const_v
 
 namespace xstd {
 
@@ -38,18 +36,6 @@ public:
 };
 
 } // namespace xstd
-
-namespace boost::container_hash {
-
-template<class Blocks, std::size_t Extent, std::size_t N>
-struct is_range<xstd::bit_subspan<Blocks, Extent, N>> : std::false_type
-{};
-
-template<class Blocks, std::size_t Extent, std::size_t N>
-struct is_tuple_like<xstd::bit_subspan<Blocks, Extent, N>> : std::false_type
-{};
-
-} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [range.view] and [range.range] invite the opt-in.
 

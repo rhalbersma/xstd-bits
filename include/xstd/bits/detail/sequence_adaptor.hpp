@@ -24,8 +24,6 @@
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <xstd/misc/type_traits/empty_base_type.hpp>         // empty_base_type
-#include <boost/container_hash/is_range.hpp>                 // is_range
-#include <boost/container_hash/is_tuple_like.hpp>            // is_tuple_like
 #include <algorithm>                                         // copy, min
 #include <cassert>                                           // assert
 #include <compare>                                           // strong_ordering
@@ -42,7 +40,7 @@
 #include <span>                                              // dynamic_extent
 #include <stdexcept>                                         // out_of_range
 #include <tuple>                                             // tuple_element, tuple_size
-#include <type_traits>                                       // bool_constant, conditional_t, false_type, integral_constant, is_const_v, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t, remove_reference_t
+#include <type_traits>                                       // bool_constant, conditional_t, integral_constant, is_const_v, is_nothrow_constructible_v, is_nothrow_default_constructible_v, is_nothrow_move_constructible_v, remove_const_t, remove_cvref_t, remove_reference_t
 #include <utility>                                           // as_const, declval, forward, in_place, move
 #include <version>                                           // __cpp_lib_print
 
@@ -1523,19 +1521,6 @@ template<std::size_t I, class Bits, storage Store, window W, class Derived, std:
 }
 
 } // namespace xstd::bits::detail
-
-namespace boost::container_hash {
-
-// Not a range to ContainerHash and not tuple-like: Hash2 takes the hook, not its range or tuple overload.
-template<class Bits, xstd::bits::detail::storage Store, xstd::bits::detail::window W, class Derived, std::size_t E>
-struct is_range<xstd::bits::detail::sequence_adaptor<Bits, Store, W, Derived, E>> : std::false_type
-{};
-
-template<class Bits, xstd::bits::detail::storage Store, xstd::bits::detail::window W, class Derived, std::size_t E>
-struct is_tuple_like<xstd::bits::detail::sequence_adaptor<Bits, Store, W, Derived, E>> : std::false_type
-{};
-
-} // namespace boost::container_hash
 
 // NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 

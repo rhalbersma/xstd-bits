@@ -10,14 +10,17 @@
 #include <utility>                    // declval
 #include <valarray>                   // gslice, slice, valarray
 #include <vector>                     // vector
+#include <version>                    // __cpp_lib_inplace_vector
 
 BOOST_AUTO_TEST_SUITE(Valarray)
 
-// The umbrella reaches every valarray, both selectors and the four proxies the subscripts return in one include.
+// The umbrella reaches every valarray, fixed and inplace where std::inplace_vector holds them, and the proxies.
 BOOST_AUTO_TEST_CASE(TheUmbrellaReachesEveryValarrayAndProxy)
 {
+#ifdef __cpp_lib_inplace_vector
         static_assert(std::same_as<xstd::bit_fixed_valarray<8>, xstd::basic_bit_fixed_valarray<std::size_t, 8>>);
         static_assert(std::same_as<xstd::bit_inplace_valarray<8>, xstd::basic_bit_inplace_valarray<std::size_t, 8>>);
+#endif
         static_assert(std::same_as<xstd::bit_valarray, xstd::basic_bit_valarray<std::vector<std::size_t>>>);
         static_assert(std::same_as<decltype(std::declval<xstd::bit_valarray&>()[std::slice()]), xstd::bit_slice_array<std::size_t>>);
         static_assert(std::same_as<decltype(std::declval<xstd::bit_valarray&>()[std::gslice()]), xstd::bit_gslice_array<std::size_t>>);

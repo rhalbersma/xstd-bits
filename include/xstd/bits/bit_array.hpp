@@ -15,7 +15,4 @@
 // [array.tuple], tuple interface
 #include <xstd/bits/bit_array/tuple_element.hpp> // IWYU pragma: export; tuple_element, tuple_size
 
-// Boost.ContainerHash's traits, https://www.boost.org/libs/container_hash
-#include <xstd/bits/bit_array/container_hash.hpp> // IWYU pragma: export; is_range, is_tuple_like
-
 #endif // XSTD_BITS_BIT_ARRAY_HPP
