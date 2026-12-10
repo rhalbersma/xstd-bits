@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(AnswersAsRangesAdjacentFindDoes)
                 BOOST_CHECK(xstd::ranges::bit_adjacent_find(v) == v.end());
         }
         auto a = xstd::bit_array<130>();
-        for (auto i = 1UZ; i < a.size(); i += 2UZ) {
+        for (auto i = 1UZ; i < xstd::bit_array<130>::size(); i += 2UZ) {
                 a[i] = true;
         }
         BOOST_CHECK(xstd::ranges::bit_adjacent_find(a) == a.end());
