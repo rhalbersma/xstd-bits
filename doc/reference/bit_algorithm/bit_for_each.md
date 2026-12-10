@@ -1,4 +1,4 @@
-# `<xstd/bits/bit_algorithm/bit_for_each.hpp>`
+# `<xstd/bits/bit_algorithm/bit_for_each.hpp>`, `<xstd/bits/bit_algorithm/bit_for_each_n.hpp>`
 
 ## `bit_for_each`
 
@@ -17,3 +17,13 @@ As `ranges::for_each` in [[alg.foreach]](https://eel.is/c++draft/alg.foreach), w
 - A functor that takes the element as a non-`const` lvalue reference is turned away, and of a functor overloaded on
   value category the overload taking an rvalue is the one called.
 - A functor returning `bool` is called on every element, its answer ignored, as `ranges::for_each` calls it.
+
+## `bit_for_each_n`
+
+As `ranges::for_each_n` and `for_each_n` in [[alg.foreach]](https://eel.is/c++draft/alg.foreach), with:
+
+- *Constraints:* `I` is an iterator of a sequence of ours, and `invocable<F&, bool>` is modeled.
+- *Preconditions:* `n` is non-negative, and `[first, first + n)` is a range of positions.
+- *Effects:* Calls `f` with each of the `n` `bool`s from `first` by value, in order.
+- *Returns:* `{first + n, std::move(f)}` for `ranges::bit_for_each_n`, and `first + n` for `xstd::bit_for_each_n`.
+- *Complexity:* Exactly `n` applications of `f`, and one load per block.

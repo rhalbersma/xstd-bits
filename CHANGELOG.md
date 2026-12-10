@@ -4,6 +4,16 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+### The algorithms: `<xstd/bits/bit_algorithm.hpp>`
+
+- **[alg.nonmodifying] complete,** but the subrange searches: `bit_contains`, `bit_for_each_n`, `bit_find_if_not`,
+  `bit_find_last_if`, `bit_find_last_if_not`, `bit_find_first_of`, `bit_adjacent_find`, `bit_count_if`,
+  `bit_is_permutation`, `bit_starts_with`, `bit_ends_with` and the six folds, each in every shape the standard gives
+  it (#535). A predicate over a sequence is asked about each `bool` once and the answer found a block at a time;
+  over a set it, and a fold, take each key.
+
 ## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There

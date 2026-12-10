@@ -105,29 +105,46 @@ target_sources(
         include/xstd/bits/detail/bit_storage_rebind.hpp
         include/xstd/bits/detail/from_blocks.hpp
         include/xstd/bits/bit_algorithm.hpp
-        include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/blit.hpp
+        include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/count.hpp
         include/xstd/bits/bit_algorithm/detail/find.hpp
         include/xstd/bits/bit_algorithm/detail/find_if.hpp
+        include/xstd/bits/bit_algorithm/detail/fold.hpp
         include/xstd/bits/bit_algorithm/detail/iterator_window.hpp
         include/xstd/bits/bit_algorithm/detail/mismatch.hpp
         include/xstd/bits/bit_algorithm/detail/walk.hpp
+        include/xstd/bits/bit_algorithm/bit_adjacent_find.hpp
         include/xstd/bits/bit_algorithm/bit_all_of.hpp
         include/xstd/bits/bit_algorithm/bit_any_of.hpp
+        include/xstd/bits/bit_algorithm/bit_contains.hpp
         include/xstd/bits/bit_algorithm/bit_copy.hpp
         include/xstd/bits/bit_algorithm/bit_copy_backward.hpp
         include/xstd/bits/bit_algorithm/bit_count.hpp
+        include/xstd/bits/bit_algorithm/bit_count_if.hpp
         include/xstd/bits/bit_algorithm/bit_disjoint.hpp
+        include/xstd/bits/bit_algorithm/bit_ends_with.hpp
         include/xstd/bits/bit_algorithm/bit_equal.hpp
         include/xstd/bits/bit_algorithm/bit_fill.hpp
         include/xstd/bits/bit_algorithm/bit_find.hpp
+        include/xstd/bits/bit_algorithm/bit_find_first_of.hpp
         include/xstd/bits/bit_algorithm/bit_find_if.hpp
+        include/xstd/bits/bit_algorithm/bit_find_if_not.hpp
         include/xstd/bits/bit_algorithm/bit_find_last.hpp
+        include/xstd/bits/bit_algorithm/bit_find_last_if.hpp
+        include/xstd/bits/bit_algorithm/bit_find_last_if_not.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_first.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_first_with_iter.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_with_iter.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_right.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_right_last.hpp
         include/xstd/bits/bit_algorithm/bit_for_each.hpp
+        include/xstd/bits/bit_algorithm/bit_for_each_n.hpp
         include/xstd/bits/bit_algorithm/bit_includes.hpp
         include/xstd/bits/bit_algorithm/bit_intersects.hpp
         include/xstd/bits/bit_algorithm/bit_is_partitioned.hpp
+        include/xstd/bits/bit_algorithm/bit_is_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted.hpp
         include/xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp
         include/xstd/bits/bit_algorithm/bit_mismatch.hpp
@@ -146,6 +163,7 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_shift_left.hpp
         include/xstd/bits/bit_algorithm/bit_shift_right.hpp
         include/xstd/bits/bit_algorithm/bit_sort.hpp
+        include/xstd/bits/bit_algorithm/bit_starts_with.hpp
         include/xstd/bits/bit_algorithm/bit_swap_ranges.hpp
         include/xstd/bits/bit_algorithm/bit_transform.hpp
         include/xstd/bits/bit_array.hpp

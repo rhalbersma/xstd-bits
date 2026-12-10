@@ -36,21 +36,37 @@ nav:
       - shl.hpp: reference/bit/shl.md
     - bit_algorithm.hpp:
       - reference/bit_algorithm/index.md
+      - bit_adjacent_find.hpp: reference/bit_algorithm/bit_adjacent_find.md
       - bit_all_of.hpp: reference/bit_algorithm/bit_all_of.md
       - bit_any_of.hpp: /xstd-bits/reference/bit_algorithm/bit_all_of/
+      - bit_contains.hpp: reference/bit_algorithm/bit_contains.md
       - bit_copy.hpp: reference/bit_algorithm/bit_copy.md
       - bit_copy_backward.hpp: /xstd-bits/reference/bit_algorithm/bit_copy/
       - bit_count.hpp: reference/bit_algorithm/bit_count.md
+      - bit_count_if.hpp: /xstd-bits/reference/bit_algorithm/bit_count/
       - bit_disjoint.hpp: /xstd-bits/reference/bit_algorithm/bit_includes/
+      - bit_ends_with.hpp: /xstd-bits/reference/bit_algorithm/bit_starts_with/
       - bit_equal.hpp: reference/bit_algorithm/bit_equal.md
       - bit_fill.hpp: reference/bit_algorithm/bit_fill.md
       - bit_find.hpp: reference/bit_algorithm/bit_find.md
+      - bit_find_first_of.hpp: reference/bit_algorithm/bit_find_first_of.md
       - bit_find_if.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
+      - bit_find_if_not.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
       - bit_find_last.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
+      - bit_find_last_if.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
+      - bit_find_last_if_not.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
+      - bit_fold_left.hpp: reference/bit_algorithm/bit_fold_left.md
+      - bit_fold_left_first.hpp: /xstd-bits/reference/bit_algorithm/bit_fold_left/
+      - bit_fold_left_first_with_iter.hpp: /xstd-bits/reference/bit_algorithm/bit_fold_left/
+      - bit_fold_left_with_iter.hpp: /xstd-bits/reference/bit_algorithm/bit_fold_left/
+      - bit_fold_right.hpp: /xstd-bits/reference/bit_algorithm/bit_fold_left/
+      - bit_fold_right_last.hpp: /xstd-bits/reference/bit_algorithm/bit_fold_left/
       - bit_for_each.hpp: reference/bit_algorithm/bit_for_each.md
+      - bit_for_each_n.hpp: /xstd-bits/reference/bit_algorithm/bit_for_each/
       - bit_includes.hpp: reference/bit_algorithm/bit_includes.md
       - bit_intersects.hpp: /xstd-bits/reference/bit_algorithm/bit_includes/
       - bit_is_partitioned.hpp: /xstd-bits/reference/bit_algorithm/bit_is_sorted/
+      - bit_is_permutation.hpp: reference/bit_algorithm/bit_is_permutation.md
       - bit_is_sorted.hpp: reference/bit_algorithm/bit_is_sorted.md
       - bit_lexicographical_compare_three_way.hpp: reference/bit_algorithm/bit_lexicographical_compare_three_way.md
       - bit_mismatch.hpp: reference/bit_algorithm/bit_mismatch.md
@@ -69,6 +85,7 @@ nav:
       - bit_shift_left.hpp: reference/bit_algorithm/bit_shift_left.md
       - bit_shift_right.hpp: /xstd-bits/reference/bit_algorithm/bit_shift_left/
       - bit_sort.hpp: reference/bit_algorithm/bit_sort.md
+      - bit_starts_with.hpp: reference/bit_algorithm/bit_starts_with.md
       - bit_swap_ranges.hpp: reference/bit_algorithm/bit_swap_ranges.md
       - bit_transform.hpp: reference/bit_algorithm/bit_transform.md
     - bit_array.hpp:

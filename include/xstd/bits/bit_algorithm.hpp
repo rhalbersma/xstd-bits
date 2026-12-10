@@ -7,16 +7,33 @@
 #define XSTD_BITS_BIT_ALGORITHM_HPP
 
 // [alg.nonmodifying], non-modifying sequence operations
-#include <xstd/bits/bit_algorithm/bit_all_of.hpp>    // IWYU pragma: export; bit_all_of
-#include <xstd/bits/bit_algorithm/bit_any_of.hpp>    // IWYU pragma: export; bit_any_of
-#include <xstd/bits/bit_algorithm/bit_none_of.hpp>   // IWYU pragma: export; bit_none_of
-#include <xstd/bits/bit_algorithm/bit_for_each.hpp>  // IWYU pragma: export; bit_for_each
-#include <xstd/bits/bit_algorithm/bit_find.hpp>      // IWYU pragma: export; bit_find
-#include <xstd/bits/bit_algorithm/bit_find_if.hpp>   // IWYU pragma: export; bit_find_if
-#include <xstd/bits/bit_algorithm/bit_find_last.hpp> // IWYU pragma: export; bit_find_last
-#include <xstd/bits/bit_algorithm/bit_count.hpp>     // IWYU pragma: export; bit_count
-#include <xstd/bits/bit_algorithm/bit_mismatch.hpp>  // IWYU pragma: export; bit_mismatch
-#include <xstd/bits/bit_algorithm/bit_equal.hpp>     // IWYU pragma: export; bit_equal
+#include <xstd/bits/bit_algorithm/bit_all_of.hpp>                    // IWYU pragma: export; bit_all_of
+#include <xstd/bits/bit_algorithm/bit_any_of.hpp>                    // IWYU pragma: export; bit_any_of
+#include <xstd/bits/bit_algorithm/bit_none_of.hpp>                   // IWYU pragma: export; bit_none_of
+#include <xstd/bits/bit_algorithm/bit_contains.hpp>                  // IWYU pragma: export; bit_contains
+#include <xstd/bits/bit_algorithm/bit_for_each.hpp>                  // IWYU pragma: export; bit_for_each
+#include <xstd/bits/bit_algorithm/bit_for_each_n.hpp>                // IWYU pragma: export; bit_for_each_n
+#include <xstd/bits/bit_algorithm/bit_find.hpp>                      // IWYU pragma: export; bit_find
+#include <xstd/bits/bit_algorithm/bit_find_if.hpp>                   // IWYU pragma: export; bit_find_if
+#include <xstd/bits/bit_algorithm/bit_find_if_not.hpp>               // IWYU pragma: export; bit_find_if_not
+#include <xstd/bits/bit_algorithm/bit_find_last.hpp>                 // IWYU pragma: export; bit_find_last
+#include <xstd/bits/bit_algorithm/bit_find_last_if.hpp>              // IWYU pragma: export; bit_find_last_if
+#include <xstd/bits/bit_algorithm/bit_find_last_if_not.hpp>          // IWYU pragma: export; bit_find_last_if_not
+#include <xstd/bits/bit_algorithm/bit_find_first_of.hpp>             // IWYU pragma: export; bit_find_first_of
+#include <xstd/bits/bit_algorithm/bit_adjacent_find.hpp>             // IWYU pragma: export; bit_adjacent_find
+#include <xstd/bits/bit_algorithm/bit_count.hpp>                     // IWYU pragma: export; bit_count
+#include <xstd/bits/bit_algorithm/bit_count_if.hpp>                  // IWYU pragma: export; bit_count_if
+#include <xstd/bits/bit_algorithm/bit_mismatch.hpp>                  // IWYU pragma: export; bit_mismatch
+#include <xstd/bits/bit_algorithm/bit_equal.hpp>                     // IWYU pragma: export; bit_equal
+#include <xstd/bits/bit_algorithm/bit_is_permutation.hpp>            // IWYU pragma: export; bit_is_permutation
+#include <xstd/bits/bit_algorithm/bit_starts_with.hpp>               // IWYU pragma: export; bit_starts_with
+#include <xstd/bits/bit_algorithm/bit_ends_with.hpp>                 // IWYU pragma: export; bit_ends_with
+#include <xstd/bits/bit_algorithm/bit_fold_left.hpp>                 // IWYU pragma: export; bit_fold_left
+#include <xstd/bits/bit_algorithm/bit_fold_left_first.hpp>           // IWYU pragma: export; bit_fold_left_first
+#include <xstd/bits/bit_algorithm/bit_fold_right.hpp>                // IWYU pragma: export; bit_fold_right
+#include <xstd/bits/bit_algorithm/bit_fold_right_last.hpp>           // IWYU pragma: export; bit_fold_right_last
+#include <xstd/bits/bit_algorithm/bit_fold_left_with_iter.hpp>       // IWYU pragma: export; bit_fold_left_with_iter
+#include <xstd/bits/bit_algorithm/bit_fold_left_first_with_iter.hpp> // IWYU pragma: export; bit_fold_left_first_with_iter
 
 // [alg.modifying.operations], mutating sequence operations
 #include <xstd/bits/bit_algorithm/bit_copy.hpp>          // IWYU pragma: export; bit_copy
