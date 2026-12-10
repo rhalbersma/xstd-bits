@@ -16,7 +16,7 @@
 #include <ranges>                   // bidirectional_range, random_access_range
 #include <span>                     // dynamic_extent
 #include <vector>                   // vector
-#include <version>                  // __cpp_lib_inplace_vector
+#include <version>                  // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 namespace {
 

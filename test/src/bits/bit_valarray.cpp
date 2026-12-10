@@ -10,7 +10,7 @@
 #include <utility>                    // declval
 #include <valarray>                   // gslice, slice, valarray
 #include <vector>                     // vector
-#include <version>                    // __cpp_lib_inplace_vector
+#include <version>                    // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 BOOST_AUTO_TEST_SUITE(Valarray)
 

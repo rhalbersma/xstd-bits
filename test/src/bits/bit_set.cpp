@@ -9,7 +9,7 @@
 #include <bitset>                   // bitset
 #include <ranges>                   // bidirectional_range
 #include <type_traits>              // is_base_of_v
-#include <version>                  // __cpp_lib_inplace_vector
+#include <version>                  // IWYU pragma: keep; __cpp_lib_inplace_vector
 
 BOOST_AUTO_TEST_SUITE(Set)
 
