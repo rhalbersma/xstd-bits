@@ -20,7 +20,7 @@ template<class I>
 concept callable = requires (I i) { xstd::ranges::bit_for_each_n(i, 0, [](bool) -> void {}); xstd::bit_for_each_n(i, 0, [](bool) -> void {}); };
 
 // The bools from first, n of them, read into an integer in the order the walk visits them.
-constexpr auto reader = [](unsigned long long& out) { return [&out](bool b) -> void { out = (out * 3ULL) + (b ? 2ULL : 1ULL); }; };
+constexpr auto reader = [](unsigned long long& out) -> auto { return [&out](bool b) -> void { out = (out * 3ULL) + (b ? 2ULL : 1ULL); }; };
 
 } // namespace
 
