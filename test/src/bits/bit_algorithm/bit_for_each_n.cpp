@@ -3,10 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <test/algorithm/sequences.hpp>               // agrees_through_iterators, for_each_sequence, for_each_window, patterned, sequences
+#include <test/algorithm/sequences.hpp>               // agrees_through_iterators, patterned
 #include <xstd/bits/bit_algorithm/bit_for_each_n.hpp> // bit_for_each_n
 #include <xstd/bits/bit_array.hpp>                    // basic_bit_array, bit_array
-#include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL
 #include <algorithm>                                  // for_each_n
 #include <cstdint>                                    // uint8_t
 #include <ranges>                                     // iterator_t
@@ -43,15 +43,12 @@ BOOST_AUTO_TEST_CASE(VisitsAsRangesForEachNDoes)
 // The function object comes back as it stands after the walk, and only iterators of ours are taken.
 BOOST_AUTO_TEST_CASE(HandsBackTheFunctionObject)
 {
-        auto const a = test::algorithm::patterned(xstd::bit_array<130>());
-        auto count   = 0;
-        auto const r = xstd::ranges::bit_for_each_n(a.begin(), 100, [count](bool b) mutable -> int { return count += static_cast<int>(b); });
-        static_cast<void>(r);
-        auto ones = 0;
-        xstd::ranges::bit_for_each_n(a.begin(), 100, [&](bool b) -> void { ones += static_cast<int>(b); });
-        auto want = 0;
-        std::ranges::for_each_n(a.begin(), 100, [&](bool b) -> void { want += static_cast<int>(b); });
-        BOOST_CHECK_EQUAL(ones, want);
+        auto const a     = test::algorithm::patterned(xstd::bit_array<130>());
+        auto const fold  = xstd::ranges::bit_for_each_n(a.begin(), 100, [ones = 0](bool b) mutable -> int { return ones += static_cast<int>(b); });
+        auto const model = std::ranges::for_each_n(a.begin(), 100, [ones = 0](bool b) mutable -> int { return ones += static_cast<int>(b); });
+        auto f           = fold.fun;
+        auto g           = model.fun;
+        BOOST_CHECK_EQUAL(f(true), g(true));
         static_assert(callable<std::ranges::iterator_t<xstd::bit_array<8> const>> and not callable<std::vector<bool>::const_iterator>);
 }
 
