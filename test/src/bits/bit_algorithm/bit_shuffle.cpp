@@ -14,7 +14,7 @@
 #include <array>                                   // array
 #include <bit>                                     // popcount
 #include <concepts>                                // same_as
-#include <cstddef>                                 // ptrdiff_t, size_t
+#include <cstddef>                                 // ptrdiff_t
 #include <cstdint>                                 // uint8_t
 #include <random>                                  // minstd_rand, mt19937
 #include <ranges>                                  // dangling, end, iota, iterator_t

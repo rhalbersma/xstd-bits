@@ -6,7 +6,7 @@
 #include <test/algorithm/sequences.hpp>           // bools_of, in_pattern, offsets, patterned, striped_vector
 #include <xstd/bits/bit_algorithm/bit_copy_n.hpp> // bit_copy_n
 #include <xstd/bits/bit_array.hpp>                // bit_array
-#include <xstd/bits/bit_vector.hpp>               // basic_bit_vector, bit_vector
+#include <xstd/bits/bit_vector.hpp>               // bit_vector
 #include <boost/test/unit_test.hpp>               // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                              // copy_n, copy_n_result
 #include <array>                                  // array

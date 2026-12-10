@@ -12,7 +12,7 @@
 #include <boost/test/unit_test.hpp>                  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                                 // equal, remove_if
 #include <concepts>                                  // same_as
-#include <cstddef>                                   // ptrdiff_t, size_t
+#include <cstddef>                                   // ptrdiff_t
 #include <cstdint>                                   // uint8_t
 #include <functional>                                // identity, logical_not
 #include <ranges>                                    // begin, dangling, drop, end, iota, iterator_t, take
