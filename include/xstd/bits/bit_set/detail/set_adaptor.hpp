@@ -887,7 +887,13 @@ public:
         {
                 auto const pos = KeyMapping::to_index(x);
                 self.require_key(pos);
-                static_cast<void>(self.bits().growing_insert(pos));
+                if constexpr (not has_static_width) {
+                        if (pos >= self.bits().size()) {
+                                static_cast<void>(self.bits().growing_insert(pos));
+                                return self;
+                        }
+                }
+                self.bits().set(pos);
                 return self;
         }
 
@@ -901,16 +907,16 @@ public:
 
         constexpr auto operator-=(this non_volatile auto&& self, key_type x) noexcept
                 -> auto&
-                requires value_is_one_key and requires { self.bits().erase(KeyMapping::to_index(x)); }
+                requires value_is_one_key and requires { self.bits().reset(KeyMapping::to_index(x)); }
         {
                 auto const pos = KeyMapping::to_index(x);
                 if constexpr (has_static_width) {
                         XSTD_BITS_ASSERT(pos < self.bits().size());
-                        static_cast<void>(self.bits().erase(pos));
+                        self.bits().reset(pos);
                 } else {
                         XSTD_BITS_ASSERT(pos < self.max_size());
                         if (pos < self.bits().size()) {
-                                static_cast<void>(self.bits().erase(pos));
+                                self.bits().reset(pos);
                         }
                 }
                 return self;
