@@ -11,15 +11,24 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>        // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>            // bit_span
 #include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                                  // fold_right
+#include <algorithm>                                  // fold_left
 #include <cstddef>                                    // size_t
 #include <cstdint>                                    // uint8_t
-#include <ranges>                                     // iterator_t
+#include <functional>                                 // invoke
+#include <ranges>                                     // iterator_t, reverse
+#include <utility>                                    // move
 #include <vector>                                     // vector
 
 BOOST_AUTO_TEST_SUITE(BitFoldRight)
 
 namespace {
+
+// The standard's specification over r, from std::ranges::fold_left alone: libc++ 22 has no other fold.
+template<class R, class T, class F>
+[[nodiscard]] constexpr auto model_right(R const& r, T init, F f)
+{
+        return std::ranges::fold_left(std::views::reverse(r), std::move(init), [&f](auto acc, auto x) { return std::invoke(f, x, std::move(acc)); });
+}
 
 template<class I>
 concept between = requires (I i) { xstd::ranges::bit_fold_right(i, i, 0ULL, [](bool x, unsigned long long acc) -> unsigned long long { return (acc * 3ULL) + (x ? 2ULL : 1ULL); }); };
@@ -35,7 +44,7 @@ template<class R, class F>
 [[nodiscard]] constexpr auto agrees_with(R const& r, F f)
         -> bool
 {
-        return xstd::ranges::bit_fold_right(r, 0ULL, f) == std::ranges::fold_right(r, 0ULL, f);
+        return xstd::ranges::bit_fold_right(r, 0ULL, f) == model_right(r, 0ULL, f);
 }
 
 template<class R>

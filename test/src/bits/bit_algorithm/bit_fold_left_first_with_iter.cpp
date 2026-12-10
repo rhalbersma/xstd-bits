@@ -11,15 +11,32 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>                       // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>                           // bit_span
 #include <boost/test/unit_test.hpp>                                  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                                                 // fold_left_first
+#include <algorithm>                                                 // fold_left
 #include <cstddef>                                                   // size_t
 #include <cstdint>                                                   // uint8_t
-#include <ranges>                                                    // iterator_t
+#include <functional>                                                // invoke
+#include <optional>                                                  // optional
+#include <ranges>                                                    // begin, end, iterator_t, next, range_value_t, reverse
+#include <type_traits>                                               // decay_t, invoke_result_t
+#include <utility>                                                   // move
 #include <vector>                                                    // vector
 
 BOOST_AUTO_TEST_SUITE(BitFoldLeftFirstWithIter)
 
 namespace {
+
+// The standard's specification over r, from std::ranges::fold_left alone: libc++ 22 has no other fold.
+template<class R, class F>
+[[nodiscard]] constexpr auto model_left_first(R const& r, F f)
+{
+        using U    = std::decay_t<std::invoke_result_t<F&, std::ranges::range_value_t<R>, std::ranges::range_value_t<R>>>;
+        auto first = std::ranges::begin(r);
+        if (first == std::ranges::end(r)) {
+                return std::optional<U>();
+        }
+        auto const init = U(*first);
+        return std::optional<U>(std::ranges::fold_left(std::ranges::next(first), std::ranges::end(r), init, f));
+}
 
 template<class I>
 concept between = requires (I i) { xstd::ranges::bit_fold_left_first_with_iter(i, i, [](bool x, bool y) -> bool { return x != y; }); };
@@ -35,7 +52,7 @@ template<class R, class F>
 [[nodiscard]] constexpr auto agrees_with(R const& r, F f)
         -> bool
 {
-        return xstd::ranges::bit_fold_left_first_with_iter(r, f).value == std::ranges::fold_left_first(r, f);
+        return xstd::ranges::bit_fold_left_first_with_iter(r, f).value == model_left_first(r, f);
 }
 
 template<class R>
