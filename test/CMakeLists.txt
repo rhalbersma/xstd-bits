@@ -13,6 +13,9 @@ find_package(range-v3 CONFIG REQUIRED)
 # The opt-in hash headers' one dependency, which the tests link as a consumer of those headers would.
 find_package(boost_hash2 CONFIG REQUIRED)
 
+# The inplace column's storage below C++26, which a test outside Boost.Test links as a consumer of that column would.
+find_package(boost_container CONFIG REQUIRED)
+
 set(cxx_compile_definitions
     BOOST_ALL_NO_LIB
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
@@ -349,6 +352,7 @@ if(${project_option_prefix}_BUILD_NO_EXCEPTIONS_TESTS)
     target_link_libraries(
         test.no_exceptions PRIVATE
         xstd::bits
+        Boost::container
     )
 
     target_compile_definitions(
