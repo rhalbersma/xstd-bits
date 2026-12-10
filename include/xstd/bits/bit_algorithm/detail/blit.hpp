@@ -128,6 +128,16 @@ template<class Block, class F>
         };
 }
 
+// The len bools of src from position s, each through f, written to dst from position d a block at a time.
+template<class Dst, class Src, class F>
+constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::size_t len, F& f)
+        -> void
+{
+        using block_type = std::remove_cvref_t<Dst>::block_type;
+        auto const op    = unary_table<block_type>(f);
+        write_up(dst, d, len, [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); });
+}
+
 // A function of two bools as a block expression: its truth table, asked once at each of the four pairs.
 template<class Block, class F>
 [[nodiscard]] constexpr auto binary_table(F& f)
