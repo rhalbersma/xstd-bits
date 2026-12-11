@@ -5,6 +5,7 @@
 
 #include <test/bit_exchange.hpp>                   // converts_between, exchanges_from_bits
 #include <test/block_types.hpp>                    // graded_extents
+#include <test/compound_assignment.hpp>            // IWYU pragma: keep; TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
 #include <test/endian.hpp>                         // IWYU pragma: keep; TEST_BYTES_ARE_POSITIONS
 #include <test/set/ascending.hpp>                  // yields_ascending_keys
 #include <test/set/strong_index.hpp>               // agrees_with_std_set_of_strong_indices, offset_mapping, strong_index
@@ -426,8 +427,7 @@ BOOST_AUTO_TEST_CASE(AStrongIndexMeetsTheSetAsOneKey)
 // An integer key could pass for a mask, as a std::bitset user writes one, so a set of integers meets no key as a set.
 BOOST_AUTO_TEST_CASE(AnIntegerKeyMeetsNoSetAsOneKey)
 {
-#if not (defined(__ANDROID__) and defined(__clang__) and __clang_major__ < 22)
-        // NDK r30's clang 21 crashes rejecting a compound assignment of an integer to an integer-keyed set.
+#ifndef TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, std::size_t>);
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, int>);
 #endif

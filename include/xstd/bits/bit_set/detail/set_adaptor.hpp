@@ -21,7 +21,7 @@
 #include <xstd/bits/detail/input_iterator_pair.hpp>     // input_iterator_pair
 #include <xstd/bits/detail/non_volatile.hpp>            // non_volatile
 #include <xstd/bits/detail/owner_members.hpp>           // owner_members
-#include <xstd/bits/detail/ownership.hpp>               // owned_storage, owner_of, owns, set_reading_tag, storage, storage_access
+#include <xstd/bits/detail/ownership.hpp>               // owned_storage, owner_of, owns, reads_keys, set_reading_tag, storage, storage_access
 #include <xstd/bits/detail/refusal_message.hpp>         // refusal_message
 #include <xstd/bits/detail/sized_bit_index_mapping.hpp> // sized_bit_index_mapping
 #include <xstd/bits/detail/storage_ptr.hpp>             // storage_ptr_t, storage_ref_t
@@ -61,6 +61,10 @@ concept key_direction = std::same_as<Compare, std::less<Key>> or std::same_as<Co
 // A comparator that lets a key of another type in, as [associative.reqmts.general]/180 has it.
 template<class Compare>
 concept transparent = requires { typename Compare::is_transparent; };
+
+// Another set over keys, block-wise; asked of no other range, as NDK r30's clang 21 crashes rejecting |= of a vector.
+template<class Self, class R>
+concept unites_blockwise = reads_keys<R> and requires (Self&& self, R&& rg) { self |= rg; };
 
 } // namespace set
 
@@ -680,7 +684,7 @@ public:
                 -> void
                 requires std::constructible_from<value_type, std::ranges::range_reference_t<R>> and requires { self.bits().growing_insert(KeyMapping::to_index(static_cast<value_type>(*std::ranges::begin(rg)))); }
         {
-                if constexpr (requires { self |= rg; }) {
+                if constexpr (set::unites_blockwise<decltype(self), R>) {
                         // Tier one: another set over the same storage, which is a union done block-wise.
                         self |= rg;
                 } else if constexpr (xstd::specialization_of<std::remove_cvref_t<R>, std::ranges::iota_view> and std::same_as<KeyMapping, bit_key_mapping<std::size_t>> and requires (std::size_t pos, std::size_t len) { self.bits().set(pos, len, true); }) {

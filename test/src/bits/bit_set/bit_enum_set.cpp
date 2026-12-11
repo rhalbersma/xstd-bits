@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <test/compound_assignment.hpp>             // IWYU pragma: keep; TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
 #include <test/set/enums.hpp>                       // chessman, listed_enums, nine, perm, piece, undeclared, wind
 #include <test/set/lookup.hpp>                      // lookup_mismatches
 #include <xstd/bits/bit_algorithm/bit_disjoint.hpp> // bit_disjoint
@@ -433,8 +434,7 @@ BOOST_AUTO_TEST_CASE(NeitherTwoEnumeratorsNorAnIntegerCombine)
         static_assert(not takes_as_key<xstd::bit_enum_set<perm>, test::set::piece>);
         static_assert(takes_as_key<xstd::bit_enum_set<perm>, perm>);
         static_assert(meets_a_key<xstd::bit_enum_set<perm>, perm>);
-#if not (defined(__ANDROID__) and defined(__clang__) and __clang_major__ < 22)
-        // NDK r30's clang 21 crashes rejecting a compound assignment of an integer to an integer-keyed set.
+#ifndef TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
         static_assert(not meets_a_key<xstd::bit_enum_set<perm>, int>);
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, std::size_t>);
 #endif
