@@ -116,6 +116,24 @@ BOOST_AUTO_TEST_CASE(AViewCombinesWithAnySetOverItsStorage)
         BOOST_CHECK(g.contains(1UZ) and g.contains(100UZ));
 }
 
+// A view writes through when const or temporary, as span's elements and slice_array's compound assignments do.
+BOOST_AUTO_TEST_CASE(AConstOrTemporaryViewWritesThrough)
+{
+        auto s          = xstd::bit_fixed_set<8>{1, 2};
+        auto const view = xstd::bit_set_view(s);
+        static_assert(std::same_as<decltype(s |= s), xstd::bit_fixed_set<8>&>);
+        static_assert(std::same_as<decltype(view |= s), decltype(view)&>);
+
+        view |= xstd::bit_fixed_set<8>{3};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{1, 2, 3}));
+        view -= xstd::bit_fixed_set<8>{1};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{2, 3}));
+        xstd::bit_set_view(s) ^= xstd::bit_fixed_set<8>{3, 4};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{2, 4}));
+        xstd::bit_set_view(s) &= xstd::bit_fixed_set<8>{4, 5};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{4}));
+}
+
 // Viewing an owner is implicit, viewing raw storage is not: the first claims nothing the owner does not carry.
 BOOST_AUTO_TEST_CASE(ViewingAnOwnerIsImplicit)
 {

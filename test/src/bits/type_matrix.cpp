@@ -4,7 +4,6 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <test/block_types.hpp>                            // all_block_types
-#include <test/compound_assignment.hpp>                    // crashes_rejecting_compound_assignment, TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
 #include <xstd/bits/bit_array.hpp>                         // basic_bit_array
 #include <xstd/bits/bit_array/hash.hpp>                    // IWYU pragma: keep; hash
 #include <xstd/bits/bit_concepts/bit_convertible_to.hpp>   // bit_convertible_to
@@ -104,13 +103,8 @@ template<class Block, class T>
                 requires { typename xstd::bit_resize<8, U>; },
                 requires (T& t, std::vector<bool> const& r) { t.append_range(r); },
                 requires (T& t, std::vector<typename U::value_type> const& r) { t.insert_range(r); },
-#ifndef TEST_CRASHES_REJECTING_COMPOUND_ASSIGNMENT
                 requires (T& t, U const& u) { t &= u; t |= u; t ^= u; },
                 requires (T& t, other const& u) { t &= u; },
-#else
-                false,
-                false,
-#endif
                 std::equality_comparable<T>,
                 std::three_way_comparable<T>,
                 requires (T const& t) { std::hash<U>{}(t); },
@@ -129,9 +123,6 @@ auto check_row(std::string_view name, std::string_view expected)
         constexpr auto actual = capabilities<Block, T>();
         BOOST_CHECK_MESSAGE(std::size(expected) == std::size(actual), name << ": the row spells " << std::size(expected) << " columns");
         for (auto const i : std::views::iota(0UZ, std::ranges::min(std::size(expected), std::size(actual)))) {
-                if (test::crashes_rejecting_compound_assignment and column_names[i].contains("=")) {
-                        continue;
-                }
                 BOOST_CHECK_MESSAGE((expected[i] == '1') == actual[i], name << ": " << column_names[i] << (actual[i] ? " is there" : " is missing"));
         }
 }

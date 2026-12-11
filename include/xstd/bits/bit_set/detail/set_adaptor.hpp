@@ -21,7 +21,7 @@
 #include <xstd/bits/detail/input_iterator_pair.hpp>     // input_iterator_pair
 #include <xstd/bits/detail/non_volatile.hpp>            // non_volatile
 #include <xstd/bits/detail/owner_members.hpp>           // owner_members
-#include <xstd/bits/detail/ownership.hpp>               // owned_storage, owner_of, owns, reads_keys, set_reading_tag, storage, storage_access
+#include <xstd/bits/detail/ownership.hpp>               // owned_storage, owner_of, owns, set_reading_tag, storage, storage_access
 #include <xstd/bits/detail/refusal_message.hpp>         // refusal_message
 #include <xstd/bits/detail/sized_bit_index_mapping.hpp> // sized_bit_index_mapping
 #include <xstd/bits/detail/storage_ptr.hpp>             // storage_ptr_t, storage_ref_t
@@ -61,10 +61,6 @@ concept key_direction = std::same_as<Compare, std::less<Key>> or std::same_as<Co
 // A comparator that lets a key of another type in, as [associative.reqmts.general]/180 has it.
 template<class Compare>
 concept transparent = requires { typename Compare::is_transparent; };
-
-// Another set over keys, block-wise; asked of no other range, as NDK r30's clang 21 crashes rejecting |= of a vector.
-template<class Self, class R>
-concept unites_blockwise = reads_keys<R> and requires (Self&& self, R&& rg) { self |= rg; };
 
 } // namespace set
 
@@ -684,7 +680,7 @@ public:
                 -> void
                 requires std::constructible_from<value_type, std::ranges::range_reference_t<R>> and requires { self.bits().growing_insert(KeyMapping::to_index(static_cast<value_type>(*std::ranges::begin(rg)))); }
         {
-                if constexpr (set::unites_blockwise<decltype(self), R>) {
+                if constexpr (requires { self |= rg; }) {
                         // Tier one: another set over the same storage, which is a union done block-wise.
                         self |= rg;
                 } else if constexpr (xstd::specialization_of<std::remove_cvref_t<R>, std::ranges::iota_view> and std::same_as<KeyMapping, bit_key_mapping<std::size_t>> and requires (std::size_t pos, std::size_t len) { self.bits().set(pos, len, true); }) {
@@ -788,142 +784,178 @@ public:
         }
 
         // Bulk on the storage's spelling; union and symmetric difference grow, the other two do not.
-        constexpr auto operator&=(this non_volatile auto&& self, set_adaptor const& other) noexcept
-                -> auto&
-                requires requires { self.bits() &= other.bits(); }
+        constexpr auto operator&=(set_adaptor const& other) noexcept
+                -> derived_type&
+                requires is_owner and requires { bits() &= other.bits(); }
         {
-                self.bits() &= other.bits();
-                return self;
+                bits() &= other.bits();
+                return self();
         }
 
-        constexpr auto operator|=(this non_volatile auto&& self, set_adaptor const& other) noexcept(has_static_width)
-                -> auto&
-                requires requires { self.bits().grow_to_admit(other.bits()); self.bits() |= other.bits(); }
+        // A view's are const, as std::span's element access is: they write through the view, not to it.
+        constexpr auto operator&=(set_adaptor const& other) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and requires { bits() &= other.bits(); }
         {
-                self.bits().grow_to_admit(other.bits());
-                self.bits() |= other.bits();
-                return self;
+                bits() &= other.bits();
+                return self();
         }
 
-        constexpr auto operator^=(this non_volatile auto&& self, set_adaptor const& other) noexcept(has_static_width)
-                -> auto&
-                requires requires { self.bits().grow_to_admit(other.bits()); self.bits() ^= other.bits(); }
+        constexpr auto operator|=(set_adaptor const& other) noexcept(has_static_width)
+                -> derived_type&
+                requires is_owner and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
         {
-                self.bits().grow_to_admit(other.bits());
-                self.bits() ^= other.bits();
-                return self;
+                bits().grow_to_admit(other.bits());
+                bits() |= other.bits();
+                return self();
         }
 
-        constexpr auto operator-=(this non_volatile auto&& self, set_adaptor const& other) noexcept
-                -> auto&
-                requires requires { self.bits() -= other.bits(); }
+        constexpr auto operator|=(set_adaptor const& other) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
         {
-                self.bits() -= other.bits();
-                return self;
+                bits().grow_to_admit(other.bits());
+                bits() |= other.bits();
+                return self();
+        }
+
+        constexpr auto operator^=(set_adaptor const& other) noexcept(has_static_width)
+                -> derived_type&
+                requires is_owner and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
+        {
+                bits().grow_to_admit(other.bits());
+                bits() ^= other.bits();
+                return self();
+        }
+
+        constexpr auto operator^=(set_adaptor const& other) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
+        {
+                bits().grow_to_admit(other.bits());
+                bits() ^= other.bits();
+                return self();
+        }
+
+        constexpr auto operator-=(set_adaptor const& other) noexcept
+                -> derived_type&
+                requires is_owner and requires { bits() -= other.bits(); }
+        {
+                bits() -= other.bits();
+                return self();
+        }
+
+        constexpr auto operator-=(set_adaptor const& other) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and requires { bits() -= other.bits(); }
+        {
+                bits() -= other.bits();
+                return self();
         }
 
         // A view of ours takes any other set over this storage and keys, owner or view, by the storage's spelling.
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        constexpr auto operator&=(this non_volatile auto&& self, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
-                -> auto&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { self.bits() &= other.bits(); }
+        constexpr auto operator&=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits() &= other.bits(); }
         {
-                self.bits() &= other.bits();
-                return self;
+                bits() &= other.bits();
+                return self();
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        constexpr auto operator|=(this non_volatile auto&& self, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
-                -> auto&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { self.bits().grow_to_admit(other.bits()); self.bits() |= other.bits(); }
+        constexpr auto operator|=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
         {
-                self.bits().grow_to_admit(other.bits());
-                self.bits() |= other.bits();
-                return self;
+                bits().grow_to_admit(other.bits());
+                bits() |= other.bits();
+                return self();
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        constexpr auto operator^=(this non_volatile auto&& self, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
-                -> auto&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { self.bits().grow_to_admit(other.bits()); self.bits() ^= other.bits(); }
+        constexpr auto operator^=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
         {
-                self.bits().grow_to_admit(other.bits());
-                self.bits() ^= other.bits();
-                return self;
+                bits().grow_to_admit(other.bits());
+                bits() ^= other.bits();
+                return self();
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        constexpr auto operator-=(this non_volatile auto&& self, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
-                -> auto&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { self.bits() -= other.bits(); }
+        constexpr auto operator-=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits() -= other.bits(); }
         {
-                self.bits() -= other.bits();
-                return self;
+                bits() -= other.bits();
+                return self();
         }
 
         // A key is the one-element set holding it, so it meets a set without an operator on the key's type.
-        constexpr auto operator&=(this non_volatile auto&& self, key_type x) noexcept
-                -> auto&
-                requires value_is_one_key and requires { self.clear(); self.bits().assign(KeyMapping::to_index(x), true); }
+        constexpr auto operator&=(key_type x) noexcept
+                -> derived_type&
+                requires is_owner and value_is_one_key and requires { clear(); bits().assign(KeyMapping::to_index(x), true); }
         {
-                auto const pos = KeyMapping::to_index(x);
-                if constexpr (has_static_width and std::default_initializable<bits_type>) {
-                        // The storage's own &= with the one-position mask: a test and an assign fold to a cmov instead.
-                        XSTD_BITS_ASSERT(pos < self.bits().size());
-                        auto mask = bits_type();
-                        mask.reset().set(pos);
-                        self.bits() &= mask;
-                } else {
-                        XSTD_BITS_ASSERT(pos < self.max_size());
-                        auto const kept = pos < self.bits().size() and self.bits().test(pos);
-                        self.clear();
-                        if (kept) {
-                                self.bits().assign(pos, true);
-                        }
-                }
-                return self;
+                intersect_key(*this, x);
+                return self();
+        }
+
+        constexpr auto operator&=(key_type x) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and value_is_one_key and requires { clear(); bits().assign(KeyMapping::to_index(x), true); }
+        {
+                intersect_key(*this, x);
+                return self();
         }
 
         // The operators with a key are the unchecked doors, as std::bitset's operator[] is beside set(pos).
-        constexpr auto operator|=(this non_volatile auto&& self, key_type x) noexcept(has_static_width)
-                -> auto&
-                requires value_is_one_key and requires { self.bits().growing_insert(KeyMapping::to_index(x)); }
+        constexpr auto operator|=(key_type x) noexcept(has_static_width)
+                -> derived_type&
+                requires is_owner and value_is_one_key and requires { bits().growing_insert(KeyMapping::to_index(x)); }
         {
-                auto const pos = KeyMapping::to_index(x);
-                self.require_key(pos);
-                if constexpr (not has_static_width) {
-                        if (pos >= self.bits().size()) {
-                                static_cast<void>(self.bits().growing_insert(pos));
-                                return self;
-                        }
-                }
-                self.bits().set(pos);
-                return self;
+                unite_key(*this, x);
+                return self();
         }
 
-        constexpr auto operator^=(this non_volatile auto&& self, key_type x) noexcept(has_static_width)
-                -> auto&
-                requires value_is_one_key and requires { self.complement(x); }
+        constexpr auto operator|=(key_type x) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and value_is_one_key and requires { bits().growing_insert(KeyMapping::to_index(x)); }
         {
-                self.complement(x);
-                return self;
+                unite_key(*this, x);
+                return self();
         }
 
-        constexpr auto operator-=(this non_volatile auto&& self, key_type x) noexcept
-                -> auto&
-                requires value_is_one_key and requires { self.bits().reset(KeyMapping::to_index(x)); }
+        constexpr auto operator^=(key_type x) noexcept(has_static_width)
+                -> derived_type&
+                requires is_owner and value_is_one_key and requires { bits().assign(KeyMapping::to_index(x), true); }
         {
-                auto const pos = KeyMapping::to_index(x);
-                if constexpr (has_static_width) {
-                        XSTD_BITS_ASSERT(pos < self.bits().size());
-                        self.bits().reset(pos);
-                } else {
-                        XSTD_BITS_ASSERT(pos < self.max_size());
-                        if (pos < self.bits().size()) {
-                                self.bits().reset(pos);
-                        }
-                }
-                return self;
+                complement(x);
+                return self();
+        }
+
+        constexpr auto operator^=(key_type x) const noexcept(has_static_width)
+                -> derived_type const&
+                requires (not is_owner) and value_is_one_key and requires { bits().assign(KeyMapping::to_index(x), true); }
+        {
+                complement(x);
+                return self();
+        }
+
+        constexpr auto operator-=(key_type x) noexcept
+                -> derived_type&
+                requires is_owner and value_is_one_key and requires { bits().reset(KeyMapping::to_index(x)); }
+        {
+                subtract_key(*this, x);
+                return self();
+        }
+
+        constexpr auto operator-=(key_type x) const noexcept
+                -> derived_type const&
+                requires (not is_owner) and value_is_one_key and requires { bits().reset(KeyMapping::to_index(x)); }
+        {
+                subtract_key(*this, x);
+                return self();
         }
 
         // Hidden friends, so two keys never reach them; they copy, and so are the owner's alone.
@@ -1288,6 +1320,62 @@ private:
                 -> derived_type&
         {
                 return static_cast<derived_type&>(*this);
+        }
+
+        [[nodiscard]] constexpr auto self() const noexcept
+                -> derived_type const&
+        {
+                return static_cast<derived_type const&>(*this);
+        }
+
+        // The key operators' bodies, shared by an owner and its views.
+        static constexpr auto intersect_key(auto& self, key_type x) noexcept
+                -> void
+        {
+                auto const pos = KeyMapping::to_index(x);
+                if constexpr (has_static_width and std::default_initializable<bits_type>) {
+                        // The storage's own &= with the one-position mask: a test and an assign fold to a cmov instead.
+                        XSTD_BITS_ASSERT(pos < self.bits().size());
+                        auto mask = bits_type();
+                        mask.reset().set(pos);
+                        self.bits() &= mask;
+                } else {
+                        XSTD_BITS_ASSERT(pos < self.max_size());
+                        auto const kept = pos < self.bits().size() and self.bits().test(pos);
+                        self.clear();
+                        if (kept) {
+                                self.bits().assign(pos, true);
+                        }
+                }
+        }
+
+        static constexpr auto unite_key(auto& self, key_type x) noexcept(has_static_width)
+                -> void
+        {
+                auto const pos = KeyMapping::to_index(x);
+                self.require_key(pos);
+                if constexpr (not has_static_width) {
+                        if (pos >= self.bits().size()) {
+                                static_cast<void>(self.bits().growing_insert(pos));
+                                return;
+                        }
+                }
+                self.bits().set(pos);
+        }
+
+        static constexpr auto subtract_key(auto& self, key_type x) noexcept
+                -> void
+        {
+                auto const pos = KeyMapping::to_index(x);
+                if constexpr (has_static_width) {
+                        XSTD_BITS_ASSERT(pos < self.bits().size());
+                        self.bits().reset(pos);
+                } else {
+                        XSTD_BITS_ASSERT(pos < self.max_size());
+                        if (pos < self.bits().size()) {
+                                self.bits().reset(pos);
+                        }
+                }
         }
 
         // Where a named write refuses a key: past a closed universe at any width, and past what storage can hold.

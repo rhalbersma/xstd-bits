@@ -42,7 +42,8 @@ The set reading of bits another object owns, as `basic_bit_set` over `size_t` ke
 - It has no default constructor, owns nothing, and is a `ranges::view` and a borrowed range.
 - Its modifiers write the bits it refers to, and exist only where those bits are not `const`. `insert` over a
   run-time width grows the owner's storage. The compound operators take any set over the same storage and keys,
-  owner or view; the non-member operators, which copy, are the owner's alone.
+  owner or view, and are `const`, as `slice_array`'s are: a `const` or temporary view writes the bits it refers to,
+  and returns itself as `const&`. The non-member operators, which copy, are the owner's alone.
 - `==` and `<=>` compare it with whatever converts to it, its owner and lent blocks included, as `string_view`
   compares.
 - It hashes what it presents: `hash<bit_set_view<Blocks, N>>` and the Hash2 hook answer as for its owner.
