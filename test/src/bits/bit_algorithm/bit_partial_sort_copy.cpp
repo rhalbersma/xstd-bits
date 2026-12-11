@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <test/algorithm/sequences.hpp>                      // agrees_through_iterators, bools_of, for_each_sequence, for_each_window, patterned, sequences, striped_vector
+#include <test/algorithm/sequences.hpp>                      // agrees_through_iterators, bools_of, for_each_sequence, for_each_window, patterned, sequences, sorted, striped_vector
 #include <test/for_each_type.hpp>                            // for_each_type
 #include <xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp> // bit_partial_sort_copy
 #include <xstd/bits/bit_array.hpp>                           // basic_bit_array, bit_array
@@ -82,10 +82,9 @@ BOOST_AUTO_TEST_CASE(CopiesBetweenOurSequencesAlone)
 {
         static_assert([] -> bool {
                 auto const a = test::algorithm::sorted(xstd::bit_array<70>(), 30UZ);
-                auto b       = xstd::bit_array<40>();
-                b.set();
+                auto b       = test::algorithm::sorted(xstd::bit_array<40>(), 0UZ);
                 auto const r = xstd::ranges::bit_partial_sort_copy(a, b);
-                return r.out == b.end() and b.none();
+                return r.out == b.end() and b == test::algorithm::sorted(xstd::bit_array<40>(), 30UZ);
         }());
         using A = xstd::bit_array<8>;
         static_assert(copyable<A, xstd::bit_vector&> and copyable<A, A&> and copyable<A, decltype(xstd::bit_span(std::declval<A&>()).subspan(1UZ, 3UZ))>);
@@ -102,10 +101,11 @@ BOOST_AUTO_TEST_CASE(CopiesFromBetweenTwoIterators)
                 auto want               = xstd::bit_vector(140UZ);
                 auto got                = want;
                 auto classic            = want;
-                auto const range_result = xstd::ranges::bit_partial_sort_copy(w, xstd::bit_span(want).subspan(67UZ, 10UZ));
+                auto const result       = xstd::bit_span(want).subspan(67UZ, 10UZ);
+                auto const range_result = xstd::ranges::bit_partial_sort_copy(w, result);
                 auto const iter_result  = xstd::ranges::bit_partial_sort_copy(first, last, got.begin() + 67, got.begin() + 77);
                 auto const classic_end  = xstd::bit_partial_sort_copy(first, last, classic.begin() + 67, classic.begin() + 77);
-                auto const written      = range_result.out - (xstd::bit_span(want).begin() + 67);
+                auto const written      = range_result.out - result.begin();
                 return got == want and classic == want and iter_result.in == last and iter_result.out - (got.begin() + 67) == written and classic_end - (classic.begin() + 67) == written;
         };
         BOOST_CHECK_EQUAL(test::algorithm::agrees_through_iterators(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), agrees), 0);
