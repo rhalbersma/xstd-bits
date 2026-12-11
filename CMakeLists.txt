@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(
     xstd-bits
-    VERSION 0.1.0
+    VERSION 0.1.1
     DESCRIPTION "Bitwise extensions to the C++ Standard Library"
     # Spelled out: project()'s own arguments expand before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL https://github.com/rhalbersma/xstd-bits
@@ -42,8 +42,8 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        # Pinned to the commit xstd-misc's v0.2.1 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG 701485a1e4e952a5a27b190994894a17504c2a7c
+        # Pinned to the commit xstd-misc's v0.2.2 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG 0406b1081adae62bf18f8e09e3d6c6599be33d7c
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()

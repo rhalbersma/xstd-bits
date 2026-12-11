@@ -20,11 +20,11 @@ on:
 jobs:
   # The last stub to arrive: the shared workflow could not express this library before cpp-ci v0.4.1.
   consumption:
-    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       # The consumer opts in to the inplace and ext/ columns, so it find_package()s boost_container from vcpkg.
       vcpkg: true
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree, so installed dependencies are required.
       dependency_repos: |
         https://github.com/rhalbersma/xstd-ints.git a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
-        https://github.com/rhalbersma/xstd-misc.git 701485a1e4e952a5a27b190994894a17504c2a7c
+        https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c

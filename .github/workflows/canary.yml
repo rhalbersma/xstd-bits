@@ -16,6 +16,13 @@ on:
     - cron: '37 3 * * *'
   workflow_dispatch:
 
+# The workflows the dispatch job starts and the report job reads back.
+# codeql.yml is absent: it runs on a schedule of its own.
+env:
+  NIGHTLY: >-
+    gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml
+    emscripten.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml codegen.yml
+
 jobs:
   # Dispatched rather than called: a dispatched run is the workflow's own run on main, which its README badge shows,
   # where a called one is filed under this workflow and leaves the badge on whatever main last ran. Nightly, as the
@@ -33,8 +40,17 @@ jobs:
           REF: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          # codeql.yml is absent: it runs on a schedule of its own.
-          for workflow in gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml \
-                          emscripten.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml codegen.yml; do
+          for workflow in $NIGHTLY; do
             gh workflow run "$workflow" --repo "$REPO" --ref "$REF"
           done
+
+  # How last night's dispatched runs ended, kept in one issue labelled canary while any of them fails.
+  report:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+        with:
+          workflows: ${{ env.NIGHTLY }}

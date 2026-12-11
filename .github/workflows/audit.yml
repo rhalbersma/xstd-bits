@@ -36,6 +36,6 @@ jobs:
         run: python3 tools/qualified_ranges.py
 
       - name: Check that the headers are layered and no container family includes another
-        uses: rhalbersma/cpp-ci/.github/actions/layering@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+        uses: rhalbersma/cpp-ci/.github/actions/layering@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
         with:
           config: tools/layering.toml

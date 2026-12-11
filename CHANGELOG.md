@@ -4,6 +4,19 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.1.1 (2026-12-11)
+
+- **Boost.Container and ContainerHash are opt-in,** as Boost.Hash2 is (#549). The target links neither. Below C++26,
+  the inplace column holds its blocks in Boost's `static_vector` only for a consumer who includes its headers and links
+  `Boost::container`, and the umbrellas include the column under `__cpp_lib_inplace_vector`. The ContainerHash traits
+  move into each family's opt-in `container_hash.hpp`.
+- **A set's one-key operators take any key no integer passes for,** such as a strong index over a position, not
+  enumerations alone (#548). Integer keys still meet no key as a set.
+- The supplied project fetches xstd-ints and xstd-misc at their v0.2.4 and v0.2.2 tags (#550).
+- The nightly canary reports how its dispatched runs ended, in one issue labelled `canary` kept open while any of them
+  fails (#550).
+- CI runs on rhalbersma/cpp-ci v0.18.0 (#550).
+
 ## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There
