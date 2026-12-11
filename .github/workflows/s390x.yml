@@ -1,0 +1,24 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: s390x
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No pull_request: the tests run under QEMU, several times slower than on a native leg, so this leg runs weekly alone.
+on:
+  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  workflow_dispatch:
+
+jobs:
+  # Big-endian: the one leg where an integer's first byte is its highest, so a byte copy or a known-answer digest that
+  # assumes otherwise fails here and passes everywhere else.
+  s390x:
+    uses: rhalbersma/cpp-ci/.github/workflows/s390x.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0

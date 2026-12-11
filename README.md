@@ -483,8 +483,15 @@ libraries) in both Debug and Release mode:
 | Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/xstd-bits/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/clang-cl.yml) |
 | Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/xstd-bits/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/msvc.yml) |
 | Web | Emscripten | libc++ | 6.0.12 | — | — | [![Emscripten](https://github.com/rhalbersma/xstd-bits/actions/workflows/emscripten.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/emscripten.yml) |
+| s390x | GCC | libstdc++ | 15 | — | — | [![s390x](https://github.com/rhalbersma/xstd-bits/actions/workflows/s390x.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/s390x.yml) |
+| Android | Clang | libc++ | NDK r30: API 35, 36, 37 | — | — | [![Android](https://github.com/rhalbersma/xstd-bits/actions/workflows/android.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/android.yml) |
+| iOS | Apple Clang | libc++ | Xcode 26.3, 26.6, 27: iOS 18, 26, 27 | — | — | [![iOS](https://github.com/rhalbersma/xstd-bits/actions/workflows/ios.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/ios.yml) |
 
 The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node, where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow adds the other 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no `__int128`.
+
+The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so the weekly canary dispatches it, and no pull request runs it.
+
+The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at `-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request, and the weekly canary dispatches them on `main`.
 
 `Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that leg tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run. The `Linux | GCC` row keeps its `17-SVN` — that ladder is unaffected.
 

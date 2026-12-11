@@ -15,10 +15,16 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # canary.yml dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
+  # Whether this pull request can reach what the ladder builds; see changes.yml.
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   # wasm32 under node: a 32-bit size_t like i686, but 8-byte alignment for 64-bit integers and a native __int128, so it catches what i686 cannot.
   wasm32:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0

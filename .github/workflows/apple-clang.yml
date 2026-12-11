@@ -15,7 +15,7 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # canary.yml dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
     uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
-      # the nightly canary covers it, building every rung and build type on main.
+      # the weekly canary covers it, building every rung and build type on main.
       reduce_on_pr: true
 
   # The name branch protection requires: green when the ladder passed, or when the pull request changes nothing it builds.
