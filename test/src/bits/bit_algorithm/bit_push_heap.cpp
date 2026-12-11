@@ -50,7 +50,9 @@ template<class X>
 {
         auto y     = heaped_but_last(x);
         auto model = test::algorithm::bools_of(y);
-        std::ranges::push_heap(model);
+        if (not model.empty()) {
+                std::ranges::push_heap(model); // std requires a non-empty range, where the algorithm leaves an empty one as it is
+        }
         auto const ends  = [](auto&& r) -> bool { return xstd::ranges::bit_push_heap(r) == std::ranges::end(r); };
         auto const ended = through_view ? ends(xstd::bit_span(y)) : ends(y);
         return ended and test::algorithm::bools_of(y) == model;
@@ -83,7 +85,9 @@ BOOST_AUTO_TEST_CASE(AWindowPushesIntoItsOwnHeap)
                                         b[i] = model[i];
                                 }
                         }
-                        std::ranges::push_heap(model.begin() + static_cast<std::ptrdiff_t>(lo), model.begin() + static_cast<std::ptrdiff_t>(hi));
+                        if (hi > lo) {
+                                std::ranges::push_heap(model.begin() + static_cast<std::ptrdiff_t>(lo), model.begin() + static_cast<std::ptrdiff_t>(hi));
+                        }
                         static_cast<void>(xstd::ranges::bit_push_heap(xstd::bit_span(b).subspan(lo, hi - lo)));
                         wrong += static_cast<int>(test::algorithm::bools_of(b) != model);
                 }
