@@ -21,6 +21,7 @@ set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
     BOOST_TEST_MAIN
     BOOST_CONTAINER_DISABLE_FORCEINLINE   # a forced inline puts static_vector's asserting operator[] branch on the library's own line under coverage
+    META_NO_STD_FORWARD_DECLARATIONS      # range-v3's forward declarations of the std containers spell libc++'s _LIBCPP_TEMPLATE_VIS, which Xcode 27 drops
     $<$<CXX_COMPILER_ID:MSVC>:
         _SCL_SECURE_NO_WARNINGS
     >
