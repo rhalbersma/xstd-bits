@@ -24,14 +24,14 @@ on:
 jobs:
   # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5% fails.
   compile_budget:
-    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       glob: xstd/**/*.hpp
       # The headers users include; a detail header is costed through the public ones that include it.
       exclude: "*/detail/*"
       # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
-        https://github.com/rhalbersma/xstd-misc.git 701485a1e4e952a5a27b190994894a17504c2a7c
+        https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
+        https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
       # One pass of the 126 headers takes about four minutes, and the time it reports never gates.
       repeat: 1
