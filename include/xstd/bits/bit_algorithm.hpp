@@ -45,6 +45,18 @@
 #include <xstd/bits/bit_algorithm/bit_set_intersection.hpp>                  // IWYU pragma: export; bit_set_intersection
 #include <xstd/bits/bit_algorithm/bit_set_difference.hpp>                    // IWYU pragma: export; bit_set_difference
 #include <xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp>          // IWYU pragma: export; bit_set_symmetric_difference
+#include <xstd/bits/bit_algorithm/bit_push_heap.hpp>                         // IWYU pragma: export; bit_push_heap
+#include <xstd/bits/bit_algorithm/bit_pop_heap.hpp>                          // IWYU pragma: export; bit_pop_heap
+#include <xstd/bits/bit_algorithm/bit_is_heap.hpp>                           // IWYU pragma: export; bit_is_heap
+#include <xstd/bits/bit_algorithm/bit_is_heap_until.hpp>                     // IWYU pragma: export; bit_is_heap_until
+#include <xstd/bits/bit_algorithm/bit_min.hpp>                               // IWYU pragma: export; bit_min
+#include <xstd/bits/bit_algorithm/bit_max.hpp>                               // IWYU pragma: export; bit_max
+#include <xstd/bits/bit_algorithm/bit_minmax.hpp>                            // IWYU pragma: export; bit_minmax
+#include <xstd/bits/bit_algorithm/bit_min_element.hpp>                       // IWYU pragma: export; bit_min_element
+#include <xstd/bits/bit_algorithm/bit_max_element.hpp>                       // IWYU pragma: export; bit_max_element
+#include <xstd/bits/bit_algorithm/bit_minmax_element.hpp>                    // IWYU pragma: export; bit_minmax_element
 #include <xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp> // IWYU pragma: export; bit_lexicographical_compare_three_way
+#include <xstd/bits/bit_algorithm/bit_next_permutation.hpp>                  // IWYU pragma: export; bit_next_permutation
+#include <xstd/bits/bit_algorithm/bit_prev_permutation.hpp>                  // IWYU pragma: export; bit_prev_permutation
 
 #endif // XSTD_BITS_BIT_ALGORITHM_HPP

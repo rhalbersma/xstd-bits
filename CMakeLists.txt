@@ -110,8 +110,10 @@ target_sources(
         include/xstd/bits/bit_algorithm/detail/count.hpp
         include/xstd/bits/bit_algorithm/detail/find.hpp
         include/xstd/bits/bit_algorithm/detail/find_if.hpp
+        include/xstd/bits/bit_algorithm/detail/heap.hpp
         include/xstd/bits/bit_algorithm/detail/iterator_window.hpp
         include/xstd/bits/bit_algorithm/detail/mismatch.hpp
+        include/xstd/bits/bit_algorithm/detail/permutation.hpp
         include/xstd/bits/bit_algorithm/detail/walk.hpp
         include/xstd/bits/bit_algorithm/bit_all_of.hpp
         include/xstd/bits/bit_algorithm/bit_any_of.hpp
@@ -127,14 +129,26 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_for_each.hpp
         include/xstd/bits/bit_algorithm/bit_includes.hpp
         include/xstd/bits/bit_algorithm/bit_intersects.hpp
+        include/xstd/bits/bit_algorithm/bit_is_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_is_heap_until.hpp
         include/xstd/bits/bit_algorithm/bit_is_partitioned.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted.hpp
         include/xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp
+        include/xstd/bits/bit_algorithm/bit_max.hpp
+        include/xstd/bits/bit_algorithm/bit_max_element.hpp
+        include/xstd/bits/bit_algorithm/bit_min.hpp
+        include/xstd/bits/bit_algorithm/bit_min_element.hpp
+        include/xstd/bits/bit_algorithm/bit_minmax.hpp
+        include/xstd/bits/bit_algorithm/bit_minmax_element.hpp
         include/xstd/bits/bit_algorithm/bit_mismatch.hpp
         include/xstd/bits/bit_algorithm/bit_move.hpp
+        include/xstd/bits/bit_algorithm/bit_next_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_none_of.hpp
         include/xstd/bits/bit_algorithm/bit_partition.hpp
         include/xstd/bits/bit_algorithm/bit_partition_point.hpp
+        include/xstd/bits/bit_algorithm/bit_pop_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_prev_permutation.hpp
+        include/xstd/bits/bit_algorithm/bit_push_heap.hpp
         include/xstd/bits/bit_algorithm/bit_reverse.hpp
         include/xstd/bits/bit_algorithm/bit_reverse_copy.hpp
         include/xstd/bits/bit_algorithm/bit_rotate.hpp
