@@ -25,6 +25,7 @@
 #include <ranges>                                   // borrowed_range, range, range_value_t, view
 #include <set>                                      // set
 #include <tuple>                                    // tuple
+#include <type_traits>                              // remove_const_t
 #include <utility>                                  // as_const, declval
 #include <vector>                                   // vector
 
@@ -122,7 +123,7 @@ BOOST_AUTO_TEST_CASE(AConstOrTemporaryViewWritesThrough)
         auto s          = xstd::bit_fixed_set<8>{1, 2};
         auto const view = xstd::bit_set_view(s);
         static_assert(std::same_as<decltype(s |= s), xstd::bit_fixed_set<8>&>);
-        static_assert(std::same_as<decltype(view |= s), decltype(view)&>);
+        static_assert(std::same_as<decltype(view |= s), std::remove_const_t<decltype(view)>>);
 
         view |= xstd::bit_fixed_set<8>{3};
         BOOST_CHECK((s == xstd::bit_fixed_set<8>{1, 2, 3}));

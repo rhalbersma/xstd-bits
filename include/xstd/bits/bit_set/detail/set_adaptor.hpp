@@ -792,9 +792,9 @@ public:
                 return self();
         }
 
-        // A view's take the view by const&, as std::span's element access does: they write through it, not to it.
-        friend constexpr auto operator&=(std::same_as<derived_type> auto const& view, set_adaptor const& other) noexcept
-                -> derived_type const&
+        // A view's take and return the view by value, as std::span is passed: they write through it, not to it.
+        friend constexpr auto operator&=(std::same_as<derived_type> auto view, set_adaptor const& other) noexcept
+                -> derived_type
                 requires (not is_owner) and requires (Bits& b, bits_type const& o) { b &= o; }
         {
                 view.bits() &= other.bits();
@@ -810,8 +810,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator|=(std::same_as<derived_type> auto const& view, set_adaptor const& other) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator|=(std::same_as<derived_type> auto view, set_adaptor const& other) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
                 view.bits().grow_to_admit(other.bits());
@@ -828,8 +828,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator^=(std::same_as<derived_type> auto const& view, set_adaptor const& other) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator^=(std::same_as<derived_type> auto view, set_adaptor const& other) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
                 view.bits().grow_to_admit(other.bits());
@@ -845,8 +845,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator-=(std::same_as<derived_type> auto const& view, set_adaptor const& other) noexcept
-                -> derived_type const&
+        friend constexpr auto operator-=(std::same_as<derived_type> auto view, set_adaptor const& other) noexcept
+                -> derived_type
                 requires (not is_owner) and requires (Bits& b, bits_type const& o) { b -= o; }
         {
                 view.bits() -= other.bits();
@@ -855,8 +855,8 @@ public:
 
         // A view of ours takes any other set over this storage and keys, owner or view, by the storage's spelling.
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        friend constexpr auto operator&=(std::same_as<derived_type> auto const& view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
-                -> derived_type const&
+        friend constexpr auto operator&=(std::same_as<derived_type> auto view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
+                -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b &= o; }
         {
                 view.bits() &= other.bits();
@@ -864,8 +864,8 @@ public:
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        friend constexpr auto operator|=(std::same_as<derived_type> auto const& view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator|=(std::same_as<derived_type> auto view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
                 view.bits().grow_to_admit(other.bits());
@@ -874,8 +874,8 @@ public:
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        friend constexpr auto operator^=(std::same_as<derived_type> auto const& view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator^=(std::same_as<derived_type> auto view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
                 view.bits().grow_to_admit(other.bits());
@@ -884,8 +884,8 @@ public:
         }
 
         template<class OtherBits, storage OtherStore, class OtherDerived>
-        friend constexpr auto operator-=(std::same_as<derived_type> auto const& view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
-                -> derived_type const&
+        friend constexpr auto operator-=(std::same_as<derived_type> auto view, set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) noexcept
+                -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b -= o; }
         {
                 view.bits() -= other.bits();
@@ -901,8 +901,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator&=(std::same_as<derived_type> auto const& view, key_type x) noexcept
-                -> derived_type const&
+        friend constexpr auto operator&=(std::same_as<derived_type> auto view, key_type x) noexcept
+                -> derived_type
                 requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.fill(false); b.assign(KeyMapping::to_index(x), true); }
         {
                 intersect_key(view, x);
@@ -918,8 +918,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator|=(std::same_as<derived_type> auto const& view, key_type x) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator|=(std::same_as<derived_type> auto view, key_type x) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.growing_insert(KeyMapping::to_index(x)); }
         {
                 unite_key(view, x);
@@ -934,8 +934,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator^=(std::same_as<derived_type> auto const& view, key_type x) noexcept(has_static_width)
-                -> derived_type const&
+        friend constexpr auto operator^=(std::same_as<derived_type> auto view, key_type x) noexcept(has_static_width)
+                -> derived_type
                 requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.assign(KeyMapping::to_index(x), true); }
         {
                 view.complement(x);
@@ -950,8 +950,8 @@ public:
                 return self();
         }
 
-        friend constexpr auto operator-=(std::same_as<derived_type> auto const& view, key_type x) noexcept
-                -> derived_type const&
+        friend constexpr auto operator-=(std::same_as<derived_type> auto view, key_type x) noexcept
+                -> derived_type
                 requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.reset(KeyMapping::to_index(x)); }
         {
                 subtract_key(view, x);
