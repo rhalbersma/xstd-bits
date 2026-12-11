@@ -786,7 +786,7 @@ public:
         // Bulk on the storage's spelling; union and symmetric difference grow, the other two do not.
         constexpr auto operator&=(set_adaptor const& other) noexcept
                 -> derived_type&
-                requires is_owner and requires { bits() &= other.bits(); }
+                requires is_owner and requires (Bits& b, bits_type const& o) { b &= o; }
         {
                 bits() &= other.bits();
                 return self();
@@ -795,7 +795,7 @@ public:
         // A view's are const, as std::span's element access is: they write through the view, not to it.
         constexpr auto operator&=(set_adaptor const& other) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and requires { bits() &= other.bits(); }
+                requires (not is_owner) and requires (Bits& b, bits_type const& o) { b &= o; }
         {
                 bits() &= other.bits();
                 return self();
@@ -803,7 +803,7 @@ public:
 
         constexpr auto operator|=(set_adaptor const& other) noexcept(has_static_width)
                 -> derived_type&
-                requires is_owner and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
+                requires is_owner and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() |= other.bits();
@@ -812,7 +812,7 @@ public:
 
         constexpr auto operator|=(set_adaptor const& other) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
+                requires (not is_owner) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() |= other.bits();
@@ -821,7 +821,7 @@ public:
 
         constexpr auto operator^=(set_adaptor const& other) noexcept(has_static_width)
                 -> derived_type&
-                requires is_owner and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
+                requires is_owner and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() ^= other.bits();
@@ -830,7 +830,7 @@ public:
 
         constexpr auto operator^=(set_adaptor const& other) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
+                requires (not is_owner) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() ^= other.bits();
@@ -839,7 +839,7 @@ public:
 
         constexpr auto operator-=(set_adaptor const& other) noexcept
                 -> derived_type&
-                requires is_owner and requires { bits() -= other.bits(); }
+                requires is_owner and requires (Bits& b, bits_type const& o) { b -= o; }
         {
                 bits() -= other.bits();
                 return self();
@@ -847,7 +847,7 @@ public:
 
         constexpr auto operator-=(set_adaptor const& other) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and requires { bits() -= other.bits(); }
+                requires (not is_owner) and requires (Bits& b, bits_type const& o) { b -= o; }
         {
                 bits() -= other.bits();
                 return self();
@@ -857,7 +857,7 @@ public:
         template<class OtherBits, storage OtherStore, class OtherDerived>
         constexpr auto operator&=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits() &= other.bits(); }
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b &= o; }
         {
                 bits() &= other.bits();
                 return self();
@@ -866,7 +866,7 @@ public:
         template<class OtherBits, storage OtherStore, class OtherDerived>
         constexpr auto operator|=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits().grow_to_admit(other.bits()); bits() |= other.bits(); }
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() |= other.bits();
@@ -876,7 +876,7 @@ public:
         template<class OtherBits, storage OtherStore, class OtherDerived>
         constexpr auto operator^=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits().grow_to_admit(other.bits()); bits() ^= other.bits(); }
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
                 bits().grow_to_admit(other.bits());
                 bits() ^= other.bits();
@@ -886,7 +886,7 @@ public:
         template<class OtherBits, storage OtherStore, class OtherDerived>
         constexpr auto operator-=(set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare> const& other) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires { bits() -= other.bits(); }
+                requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b -= o; }
         {
                 bits() -= other.bits();
                 return self();
@@ -895,7 +895,7 @@ public:
         // A key is the one-element set holding it, so it meets a set without an operator on the key's type.
         constexpr auto operator&=(key_type x) noexcept
                 -> derived_type&
-                requires is_owner and value_is_one_key and requires { clear(); bits().assign(KeyMapping::to_index(x), true); }
+                requires is_owner and value_is_one_key and requires (Bits& b) { b.fill(false); b.assign(KeyMapping::to_index(x), true); }
         {
                 intersect_key(*this, x);
                 return self();
@@ -903,7 +903,7 @@ public:
 
         constexpr auto operator&=(key_type x) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and value_is_one_key and requires { clear(); bits().assign(KeyMapping::to_index(x), true); }
+                requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.fill(false); b.assign(KeyMapping::to_index(x), true); }
         {
                 intersect_key(*this, x);
                 return self();
@@ -912,7 +912,7 @@ public:
         // The operators with a key are the unchecked doors, as std::bitset's operator[] is beside set(pos).
         constexpr auto operator|=(key_type x) noexcept(has_static_width)
                 -> derived_type&
-                requires is_owner and value_is_one_key and requires { bits().growing_insert(KeyMapping::to_index(x)); }
+                requires is_owner and value_is_one_key and requires (Bits& b) { b.growing_insert(KeyMapping::to_index(x)); }
         {
                 unite_key(*this, x);
                 return self();
@@ -920,7 +920,7 @@ public:
 
         constexpr auto operator|=(key_type x) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and value_is_one_key and requires { bits().growing_insert(KeyMapping::to_index(x)); }
+                requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.growing_insert(KeyMapping::to_index(x)); }
         {
                 unite_key(*this, x);
                 return self();
@@ -928,7 +928,7 @@ public:
 
         constexpr auto operator^=(key_type x) noexcept(has_static_width)
                 -> derived_type&
-                requires is_owner and value_is_one_key and requires { bits().assign(KeyMapping::to_index(x), true); }
+                requires is_owner and value_is_one_key and requires (Bits& b) { b.assign(KeyMapping::to_index(x), true); }
         {
                 complement(x);
                 return self();
@@ -936,7 +936,7 @@ public:
 
         constexpr auto operator^=(key_type x) const noexcept(has_static_width)
                 -> derived_type const&
-                requires (not is_owner) and value_is_one_key and requires { bits().assign(KeyMapping::to_index(x), true); }
+                requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.assign(KeyMapping::to_index(x), true); }
         {
                 complement(x);
                 return self();
@@ -944,7 +944,7 @@ public:
 
         constexpr auto operator-=(key_type x) noexcept
                 -> derived_type&
-                requires is_owner and value_is_one_key and requires { bits().reset(KeyMapping::to_index(x)); }
+                requires is_owner and value_is_one_key and requires (Bits& b) { b.reset(KeyMapping::to_index(x)); }
         {
                 subtract_key(*this, x);
                 return self();
@@ -952,7 +952,7 @@ public:
 
         constexpr auto operator-=(key_type x) const noexcept
                 -> derived_type const&
-                requires (not is_owner) and value_is_one_key and requires { bits().reset(KeyMapping::to_index(x)); }
+                requires (not is_owner) and value_is_one_key and requires (Bits& b) { b.reset(KeyMapping::to_index(x)); }
         {
                 subtract_key(*this, x);
                 return self();
