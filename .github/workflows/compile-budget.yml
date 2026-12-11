@@ -31,7 +31,7 @@ jobs:
       exclude: "*/detail/*"
       # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git a3c8d92b4bed76f6c903f84cb6f0f61ce531e3d2
+        https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
         https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
       # One pass of the 126 headers takes about four minutes, and the time it reports never gates.
       repeat: 1
