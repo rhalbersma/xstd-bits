@@ -14,7 +14,7 @@ concurrency:
 
 on:
   schedule:
-    - cron: '43 2 * * *'
+    - cron: '43 2 * * 4'
   workflow_dispatch:
 
 jobs:
