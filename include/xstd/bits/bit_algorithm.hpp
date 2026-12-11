@@ -34,10 +34,18 @@
 
 // [alg.sorting], sorting and related operations, with intersects and disjoint beside includes
 #include <xstd/bits/bit_algorithm/bit_sort.hpp>                              // IWYU pragma: export; bit_sort
+#include <xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp>                 // IWYU pragma: export; bit_partial_sort_copy
 #include <xstd/bits/bit_algorithm/bit_is_sorted.hpp>                         // IWYU pragma: export; bit_is_sorted
+#include <xstd/bits/bit_algorithm/bit_is_sorted_until.hpp>                   // IWYU pragma: export; bit_is_sorted_until
+#include <xstd/bits/bit_algorithm/bit_lower_bound.hpp>                       // IWYU pragma: export; bit_lower_bound
+#include <xstd/bits/bit_algorithm/bit_upper_bound.hpp>                       // IWYU pragma: export; bit_upper_bound
+#include <xstd/bits/bit_algorithm/bit_equal_range.hpp>                       // IWYU pragma: export; bit_equal_range
+#include <xstd/bits/bit_algorithm/bit_binary_search.hpp>                     // IWYU pragma: export; bit_binary_search
 #include <xstd/bits/bit_algorithm/bit_is_partitioned.hpp>                    // IWYU pragma: export; bit_is_partitioned
 #include <xstd/bits/bit_algorithm/bit_partition.hpp>                         // IWYU pragma: export; bit_partition
+#include <xstd/bits/bit_algorithm/bit_partition_copy.hpp>                    // IWYU pragma: export; bit_partition_copy
 #include <xstd/bits/bit_algorithm/bit_partition_point.hpp>                   // IWYU pragma: export; bit_partition_point
+#include <xstd/bits/bit_algorithm/bit_merge.hpp>                             // IWYU pragma: export; bit_merge
 #include <xstd/bits/bit_algorithm/bit_includes.hpp>                          // IWYU pragma: export; bit_includes
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp>                        // IWYU pragma: export; bit_intersects
 #include <xstd/bits/bit_algorithm/bit_disjoint.hpp>                          // IWYU pragma: export; bit_disjoint

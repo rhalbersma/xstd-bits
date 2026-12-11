@@ -108,6 +108,7 @@ target_sources(
         include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/blit.hpp
         include/xstd/bits/bit_algorithm/detail/count.hpp
+        include/xstd/bits/bit_algorithm/detail/fill_out.hpp
         include/xstd/bits/bit_algorithm/detail/find.hpp
         include/xstd/bits/bit_algorithm/detail/find_if.hpp
         include/xstd/bits/bit_algorithm/detail/iterator_window.hpp
@@ -115,11 +116,13 @@ target_sources(
         include/xstd/bits/bit_algorithm/detail/walk.hpp
         include/xstd/bits/bit_algorithm/bit_all_of.hpp
         include/xstd/bits/bit_algorithm/bit_any_of.hpp
+        include/xstd/bits/bit_algorithm/bit_binary_search.hpp
         include/xstd/bits/bit_algorithm/bit_copy.hpp
         include/xstd/bits/bit_algorithm/bit_copy_backward.hpp
         include/xstd/bits/bit_algorithm/bit_count.hpp
         include/xstd/bits/bit_algorithm/bit_disjoint.hpp
         include/xstd/bits/bit_algorithm/bit_equal.hpp
+        include/xstd/bits/bit_algorithm/bit_equal_range.hpp
         include/xstd/bits/bit_algorithm/bit_fill.hpp
         include/xstd/bits/bit_algorithm/bit_find.hpp
         include/xstd/bits/bit_algorithm/bit_find_if.hpp
@@ -129,11 +132,16 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_intersects.hpp
         include/xstd/bits/bit_algorithm/bit_is_partitioned.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted.hpp
+        include/xstd/bits/bit_algorithm/bit_is_sorted_until.hpp
         include/xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp
+        include/xstd/bits/bit_algorithm/bit_lower_bound.hpp
+        include/xstd/bits/bit_algorithm/bit_merge.hpp
         include/xstd/bits/bit_algorithm/bit_mismatch.hpp
         include/xstd/bits/bit_algorithm/bit_move.hpp
         include/xstd/bits/bit_algorithm/bit_none_of.hpp
+        include/xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp
         include/xstd/bits/bit_algorithm/bit_partition.hpp
+        include/xstd/bits/bit_algorithm/bit_partition_copy.hpp
         include/xstd/bits/bit_algorithm/bit_partition_point.hpp
         include/xstd/bits/bit_algorithm/bit_reverse.hpp
         include/xstd/bits/bit_algorithm/bit_reverse_copy.hpp
@@ -148,6 +156,7 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_sort.hpp
         include/xstd/bits/bit_algorithm/bit_swap_ranges.hpp
         include/xstd/bits/bit_algorithm/bit_transform.hpp
+        include/xstd/bits/bit_algorithm/bit_upper_bound.hpp
         include/xstd/bits/bit_array.hpp
         include/xstd/bits/bit_array/bit_array.hpp
         include/xstd/bits/bit_array/to_array.hpp
