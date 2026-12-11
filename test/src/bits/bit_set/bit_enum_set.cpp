@@ -433,8 +433,11 @@ BOOST_AUTO_TEST_CASE(NeitherTwoEnumeratorsNorAnIntegerCombine)
         static_assert(not takes_as_key<xstd::bit_enum_set<perm>, test::set::piece>);
         static_assert(takes_as_key<xstd::bit_enum_set<perm>, perm>);
         static_assert(meets_a_key<xstd::bit_enum_set<perm>, perm>);
+#if not (defined(__ANDROID__) and defined(__clang__) and __clang_major__ < 22)
+        // NDK r30's clang 21 crashes rejecting a compound assignment of an integer to an integer-keyed set.
         static_assert(not meets_a_key<xstd::bit_enum_set<perm>, int>);
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, std::size_t>);
+#endif
 
         BOOST_CHECK(true);
 }

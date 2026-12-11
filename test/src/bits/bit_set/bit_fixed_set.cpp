@@ -426,8 +426,11 @@ BOOST_AUTO_TEST_CASE(AStrongIndexMeetsTheSetAsOneKey)
 // An integer key could pass for a mask, as a std::bitset user writes one, so a set of integers meets no key as a set.
 BOOST_AUTO_TEST_CASE(AnIntegerKeyMeetsNoSetAsOneKey)
 {
+#if not (defined(__ANDROID__) and defined(__clang__) and __clang_major__ < 22)
+        // NDK r30's clang 21 crashes rejecting a compound assignment of an integer to an integer-keyed set.
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, std::size_t>);
         static_assert(not meets_a_key<xstd::bit_fixed_set<8>, int>);
+#endif
         static_assert(meets_a_key<xstd::basic_bit_fixed_set<test::set::strong_index, std::uint8_t, 20UZ, test::set::offset_mapping<10UZ, 20UZ>>, test::set::strong_index>);
         BOOST_CHECK(true);
 }
