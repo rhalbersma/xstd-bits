@@ -859,7 +859,7 @@ public:
                 -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b &= o; }
         {
-                view.bits() &= other.bits();
+                view.bits() &= storage_access::bits(other);
                 return view;
         }
 
@@ -868,8 +868,8 @@ public:
                 -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b |= o; }
         {
-                view.bits().grow_to_admit(other.bits());
-                view.bits() |= other.bits();
+                view.bits().grow_to_admit(storage_access::bits(other));
+                view.bits() |= storage_access::bits(other);
                 return view;
         }
 
@@ -878,8 +878,8 @@ public:
                 -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b.grow_to_admit(o); b ^= o; }
         {
-                view.bits().grow_to_admit(other.bits());
-                view.bits() ^= other.bits();
+                view.bits().grow_to_admit(storage_access::bits(other));
+                view.bits() ^= storage_access::bits(other);
                 return view;
         }
 
@@ -888,7 +888,7 @@ public:
                 -> derived_type
                 requires (not is_owner) and std::same_as<std::remove_const_t<OtherBits>, std::remove_const_t<Bits>> and (not std::same_as<set_adaptor<OtherBits, OtherStore, OtherDerived, Key, KeyMapping, Compare>, set_adaptor>) and requires (Bits& b, bits_type const& o) { b -= o; }
         {
-                view.bits() -= other.bits();
+                view.bits() -= storage_access::bits(other);
                 return view;
         }
 
