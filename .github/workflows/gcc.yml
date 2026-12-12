@@ -15,7 +15,7 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # canary.yml dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
     with:
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
       # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
-      # the nightly canary covers it, building every rung and build type on main.
+      # the weekly canary covers it, building every rung and build type on main.
       reduce_on_pr: true
 
   # The inplace column over std::inplace_vector: __cpp_lib_inplace_vector is C++26, so at the standard every other

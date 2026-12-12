@@ -11,41 +11,46 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Weekly: the first schedule dispatches, and the second reads back six hours later, by when the longest leg has finished.
 on:
   schedule:
-    - cron: '37 3 * * *'
+    - cron: '37 3 * * 4'
+    - cron: '37 9 * * 4'
   workflow_dispatch:
 
 # The workflows the dispatch job starts and the report job reads back.
-# codeql.yml is absent: it runs on a schedule of its own.
+# codeql.yml and coverage.yml are absent: each runs on a schedule of its own.
 env:
-  NIGHTLY: >-
+  WORKFLOWS: >-
     gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml
-    emscripten.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml codegen.yml
+    emscripten.yml android.yml ios.yml s390x.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml
+    codegen.yml
 
 jobs:
   # Dispatched rather than called: a dispatched run is the workflow's own run on main, which its README badge shows,
-  # where a called one is filed under this workflow and leaves the badge on whatever main last ran. Nightly, as the
+  # where a called one is filed under this workflow and leaves the badge on whatever main last ran. Weekly, as the
   # one run of every rung and build type: a pull request builds each ladder's floor and ceiling in Debug alone, and
   # dynamic development toolchains and mutable runner images are checked even without a pull request.
   dispatch:
+    if: github.event.schedule != '37 9 * * 4'
     runs-on: ubuntu-24.04
     permissions:
       actions: write
     steps:
-      - name: Dispatch the compiler ladders, the analyses and the consumption check
+      - name: Dispatch every workflow the canary covers
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          for workflow in $NIGHTLY; do
+          for workflow in $WORKFLOWS; do
             gh workflow run "$workflow" --repo "$REPO" --ref "$REF"
           done
 
-  # How last night's dispatched runs ended, kept in one issue labelled canary while any of them fails.
+  # How the dispatched runs last ended, kept in one issue labelled canary while any of them fails.
   report:
+    if: github.event.schedule != '37 3 * * 4'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -53,4 +58,4 @@ jobs:
     steps:
       - uses: rhalbersma/cpp-ci/.github/actions/canary-report@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
         with:
-          workflows: ${{ env.NIGHTLY }}
+          workflows: ${{ env.WORKFLOWS }}

@@ -17,8 +17,8 @@
 # leg's build tree, some 3 GB, is removed once the leg passes, and kept when it fails; CI_LOCAL_KEEP=1 keeps it either
 # way.
 #
-# Not here, having no Linux equivalent: MSVC, clang-cl, MinGW, Apple Clang and Emscripten. Nor the sanitizer,
-# CodeQL, consumption, fuzzing and mutation jobs, whose own commands CONTRIBUTING.md gives.
+# Not here, having no Linux equivalent: MSVC, clang-cl, MinGW, Apple Clang, Emscripten, s390x, Android and iOS. Nor
+# the sanitizer, CodeQL, consumption, fuzzing and mutation jobs, whose own commands CONTRIBUTING.md gives.
 
 set -uo pipefail
 
