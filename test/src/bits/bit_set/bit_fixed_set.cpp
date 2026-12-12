@@ -387,9 +387,9 @@ BOOST_AUTO_TEST_CASE(AStrongIndexWithItsOwnMappingKeysItAsStdSetIsKeyed)
         test::set::agrees_with_std_set_of_strong_indices<X>({10UZ, 17UZ, 18UZ, 29UZ}, 10UZ, 30UZ);
         test::set::agrees_with_std_set_of_strong_indices<X>({10UZ, 11UZ, 12UZ, 13UZ, 14UZ, 15UZ, 16UZ, 17UZ, 18UZ, 19UZ, 20UZ, 21UZ, 22UZ, 23UZ, 24UZ, 25UZ, 26UZ, 27UZ, 28UZ, 29UZ}, 10UZ, 30UZ);
 
+#ifdef TEST_BYTES_ARE_POSITIONS
         // The positions are the keys less 10, which is what the blocks hold.
         auto const x = X({test::set::strong_index{.value = 10UZ}, test::set::strong_index{.value = 19UZ}});
-#ifdef TEST_BYTES_ARE_POSITIONS
         BOOST_CHECK(xstd::bit_convert<std::bitset<20>>(x) == std::bitset<20>(0x201ULL));
 #endif
         BOOST_CHECK_THROW(static_cast<void>(X({test::set::strong_index{.value = 30UZ}})), std::out_of_range);
