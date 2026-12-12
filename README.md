@@ -489,7 +489,7 @@ libraries) in both Debug and Release mode:
 
 The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node, where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow adds the other 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no `__int128`.
 
-The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so the weekly canary dispatches it, and no pull request runs it.
+The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so it is the slowest leg a pull request runs, and the weekly canary dispatches it on `main`.
 
 The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at `-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request, and the weekly canary dispatches them on `main`.
 
