@@ -307,6 +307,10 @@ foreach(t ${targets})
     # MSVC in Debug, Boost.Test has the CRT report every one of them at exit, several lines each, and the 2026 runner
     # image writes a line in about 4 ms, so three tests ran out their 1500 s. ASan and LSan look for leaks on Linux.
     add_test(NAME ${target_id} COMMAND ${target_id} --detect_memory_leaks=0)
+    # Android's libc++ falls back to /data/local/tmp without TMPDIR, a device's path that a qemu-user run on a Linux host lacks.
+    if(ANDROID)
+        set_tests_properties(${target_id} PROPERTIES ENVIRONMENT "TMPDIR=${CMAKE_CURRENT_BINARY_DIR}")
+    endif()
 endforeach()
 
 if(${project_option_prefix}_BUILD_HARDENED_TESTS)
