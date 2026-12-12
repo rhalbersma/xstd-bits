@@ -311,6 +311,14 @@ foreach(t ${targets})
     if(ANDROID)
         set_tests_properties(${target_id} PROPERTIES ENVIRONMENT "TMPDIR=${CMAKE_CURRENT_BINARY_DIR}")
     endif()
+    # Clang 23's SLP vectorizer miscompiles this test's std::vector<bool> model on an AVX2 target (#554); 22 and 24 do not.
+    if(target_id STREQUAL "test.bits.bit_algorithm.bit_find_last"
+        AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+        AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+        AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 23
+        AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24)
+        target_compile_options(${target_id} PRIVATE -fno-slp-vectorize)
+    endif()
 endforeach()
 
 if(${project_option_prefix}_BUILD_HARDENED_TESTS)
