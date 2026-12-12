@@ -321,7 +321,7 @@ possible, and the work relies on them rather than on whatever happens to be inst
 Never build with whatever `g++` or `clang++` happen to resolve to. Ubuntu 24.04 ships GCC 13, which rejects
 `-std=c++2c` outright, so the default compiler cannot build this library at all, and a check that quietly falls
 back to a cut-down reproduction proves less than it appears to. What `ci-local.sh` cannot cover, MSVC, clang-cl,
-MinGW, Apple Clang and Emscripten, is CI's alone; say so rather than claim it was checked.
+MinGW, Apple Clang, Emscripten, s390x, Android and iOS, is CI's alone; say so rather than claim it was checked.
 
 MSVC is the one CI's alone that can still be asked first. [`tools/msvc-check.py`](tools/msvc-check.py) compiles test
 sources on Compiler Explorer's MSVC, VS 2022 and the newest, with the ladder's flags: `--changed` takes the tests a
@@ -341,7 +341,7 @@ change is meant to be comment-only, and that every marker still sits on the line
 ## Pull requests and CI
 
 A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs none of them, as the nightly canary runs the full matrix there. Pull requests whose
+in Debug; a merge into `main` runs none of them, as the weekly canary runs the full matrix there. Pull requests whose
 CI runs side by side finish no sooner for it: each waits longer for its first result, and every merge makes the
 others' runs stale. CI is therefore a queue, one pull request long, across xstd-ints, xstd-bits, xstd-misc and cpp-ci,
 which draw on one account's runners.

@@ -17,9 +17,9 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # The Codecov CLI only queues an upload, so the daily re-upload self-heals a report dropped on their side.
+  # The Codecov CLI only queues an upload, so the weekly re-upload self-heals a report dropped on their side.
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 * * 4'
   workflow_dispatch:
 
 jobs:
