@@ -4,6 +4,18 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- **The rest of `[alg.sorting]` over a sequence,** a block at a time where the work allows, each in the range, the
+  iterator-sentinel and the classic shape:
+  - `bit_partial_sort_copy`, `bit_is_sorted_until`, `bit_partition_copy` and `bit_merge`;
+  - the binary searches `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_binary_search`, each a
+    search for the first `true`;
+  - the heap operations `bit_push_heap`, `bit_pop_heap`, `bit_is_heap` and `bit_is_heap_until`;
+  - `bit_min_element`, `bit_max_element` and `bit_minmax_element`, and `bit_min`, `bit_max` and `bit_minmax`, which
+    take a range alone;
+  - `bit_next_permutation` and `bit_prev_permutation`.
+
 ## 0.1.1 (2026-12-11)
 
 - **Boost.Container and ContainerHash are opt-in,** as Boost.Hash2 is (#549). The target links neither. Below C++26,

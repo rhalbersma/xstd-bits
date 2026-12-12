@@ -18,7 +18,7 @@
 #include <functional>                                     // identity
 #include <iterator>                                       // back_insert_iterator
 #include <ranges>                                         // dangling, end, iterator_t, size
-#include <utility>                                        // declval, pair
+#include <utility>                                        // declval
 #include <vector>                                         // vector
 
 BOOST_AUTO_TEST_SUITE(BitPartitionCopy)

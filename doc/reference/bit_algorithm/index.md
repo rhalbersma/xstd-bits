@@ -160,10 +160,38 @@ namespace xstd::ranges {
     constexpr auto bit_sort(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
   template<see below I, see below S>
     constexpr auto bit_sort(I first, S last) noexcept -> I;
+  template<see below R1, see below R2>
+    constexpr auto bit_partial_sort_copy(R1&& r, R2&& result) noexcept
+      -> ranges::partial_sort_copy_result<ranges::borrowed_iterator_t<R1>, ranges::borrowed_iterator_t<R2>>;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_partial_sort_copy(I1 first, S1 last, I2 result_first, S2 result_last) noexcept
+      -> ranges::partial_sort_copy_result<I1, I2>;
   template<see below R>
     constexpr auto bit_is_sorted(const R& r) noexcept -> bool;
   template<see below I, see below S>
     constexpr auto bit_is_sorted(I first, S last) noexcept -> bool;
+  template<see below R>
+    constexpr auto bit_is_sorted_until(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_is_sorted_until(I first, S last) noexcept -> I;
+
+  // [alg.binary.search], binary search
+  template<see below R>
+    constexpr auto bit_lower_bound(R&& r, bool value) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_lower_bound(I first, S last, bool value) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_upper_bound(R&& r, bool value) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_upper_bound(I first, S last, bool value) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_equal_range(R&& r, bool value) noexcept -> ranges::borrowed_subrange_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_equal_range(I first, S last, bool value) noexcept -> ranges::subrange<I>;
+  template<see below R>
+    constexpr auto bit_binary_search(const R& r, bool value) noexcept -> bool;
+  template<see below I, see below S>
+    constexpr auto bit_binary_search(I first, S last, bool value) noexcept -> bool;
 
   // [alg.partitions], partitions
   template<see below R>
@@ -174,10 +202,24 @@ namespace xstd::ranges {
     constexpr auto bit_partition(R&& r) noexcept -> ranges::borrowed_subrange_t<R>;
   template<see below I, see below S>
     constexpr auto bit_partition(I first, S last) noexcept -> ranges::subrange<I>;
+  template<see below R, see below O1, see below O2>
+    constexpr auto bit_partition_copy(R&& r, O1 out_true, O2 out_false) noexcept
+      -> ranges::partition_copy_result<ranges::borrowed_iterator_t<R>, O1, O2>;
+  template<see below I, see below S, see below O1, see below O2>
+    constexpr auto bit_partition_copy(I first, S last, O1 out_true, O2 out_false) noexcept
+      -> ranges::partition_copy_result<I, O1, O2>;
   template<see below R>
     constexpr auto bit_partition_point(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
   template<see below I, see below S>
     constexpr auto bit_partition_point(I first, S last) noexcept -> I;
+
+  // [alg.merge], merge
+  template<see below R1, see below R2, see below O>
+    constexpr auto bit_merge(R1&& r1, R2&& r2, O out) noexcept
+      -> ranges::merge_result<ranges::borrowed_iterator_t<R1>, ranges::borrowed_iterator_t<R2>, O>;
+  template<see below I1, see below S1, see below I2, see below S2, see below O>
+    constexpr auto bit_merge(I1 first1, S1 last1, I2 first2, S2 last2, O out) noexcept
+      -> ranges::merge_result<I1, I2, O>;
 
   // [includes], includes, with intersects and disjoint beside it
   template<see below S>
@@ -201,6 +243,45 @@ namespace xstd::ranges {
       requires requires (const S& s) { { s ^ s } -> same_as<S>; }
     constexpr auto bit_set_symmetric_difference(const S& s1, const type_identity_t<S>& s2) noexcept(see below) -> S;
 
+  // [alg.heap.operations], heap operations
+  template<see below R>
+    constexpr auto bit_push_heap(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_push_heap(I first, S last) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_pop_heap(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_pop_heap(I first, S last) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_is_heap(const R& r) noexcept -> bool;
+  template<see below I, see below S>
+    constexpr auto bit_is_heap(I first, S last) noexcept -> bool;
+  template<see below R>
+    constexpr auto bit_is_heap_until(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_is_heap_until(I first, S last) noexcept -> I;
+
+  // [alg.min.max], minimum and maximum
+  template<see below R>
+    constexpr auto bit_min(const R& r) noexcept -> bool;
+  template<see below R>
+    constexpr auto bit_max(const R& r) noexcept -> bool;
+  template<see below R>
+    constexpr auto bit_minmax(const R& r) noexcept -> ranges::minmax_result<bool>;
+  template<see below R>
+    constexpr auto bit_min_element(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_min_element(I first, S last) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_max_element(R&& r) noexcept -> ranges::borrowed_iterator_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_max_element(I first, S last) noexcept -> I;
+  template<see below R>
+    constexpr auto bit_minmax_element(R&& r) noexcept
+      -> ranges::minmax_element_result<ranges::borrowed_iterator_t<R>>;
+  template<see below I, see below S>
+    constexpr auto bit_minmax_element(I first, S last) noexcept -> ranges::minmax_element_result<I>;
+
   // [alg.three.way], three-way comparison algorithms
   template<class R1, class R2>
       requires see below
@@ -208,6 +289,18 @@ namespace xstd::ranges {
   template<see below I1, see below S1, see below I2, see below S2>
     constexpr auto bit_lexicographical_compare_three_way(I1 first1, S1 last1, I2 first2, S2 last2) noexcept
       -> strong_ordering;
+
+  // [alg.permutation.generators], permutations
+  template<see below R>
+    constexpr auto bit_next_permutation(R&& r) noexcept
+      -> ranges::next_permutation_result<ranges::borrowed_iterator_t<R>>;
+  template<see below I, see below S>
+    constexpr auto bit_next_permutation(I first, S last) noexcept -> ranges::next_permutation_result<I>;
+  template<see below R>
+    constexpr auto bit_prev_permutation(R&& r) noexcept
+      -> ranges::prev_permutation_result<ranges::borrowed_iterator_t<R>>;
+  template<see below I, see below S>
+    constexpr auto bit_prev_permutation(I first, S last) noexcept -> ranges::prev_permutation_result<I>;
 }
 
 namespace xstd {
@@ -242,13 +335,33 @@ namespace xstd {
   template<see below I> constexpr auto bit_shift_left(I first, I last, iter_difference_t<I> n) noexcept -> I;
   template<see below I> constexpr auto bit_shift_right(I first, I last, iter_difference_t<I> n) noexcept -> I;
   template<see below I> constexpr auto bit_sort(I first, I last) noexcept -> void;
+  template<see below I1, see below I2>
+    constexpr auto bit_partial_sort_copy(I1 first, I1 last, I2 result_first, I2 result_last) noexcept -> I2;
   template<see below I> constexpr auto bit_is_sorted(I first, I last) noexcept -> bool;
+  template<see below I> constexpr auto bit_is_sorted_until(I first, I last) noexcept -> I;
+  template<see below I> constexpr auto bit_lower_bound(I first, I last, bool value) noexcept -> I;
+  template<see below I> constexpr auto bit_upper_bound(I first, I last, bool value) noexcept -> I;
+  template<see below I> constexpr auto bit_equal_range(I first, I last, bool value) noexcept -> pair<I, I>;
+  template<see below I> constexpr auto bit_binary_search(I first, I last, bool value) noexcept -> bool;
   template<see below I> constexpr auto bit_is_partitioned(I first, I last) noexcept -> bool;
   template<see below I> constexpr auto bit_partition(I first, I last) noexcept -> I;
+  template<see below I, see below O1, see below O2>
+    constexpr auto bit_partition_copy(I first, I last, O1 out_true, O2 out_false) noexcept -> pair<O1, O2>;
   template<see below I> constexpr auto bit_partition_point(I first, I last) noexcept -> I;
+  template<see below I1, see below I2, see below O>
+    constexpr auto bit_merge(I1 first1, I1 last1, I2 first2, I2 last2, O out) noexcept -> O;
+  template<see below I> constexpr auto bit_push_heap(I first, I last) noexcept -> void;
+  template<see below I> constexpr auto bit_pop_heap(I first, I last) noexcept -> void;
+  template<see below I> constexpr auto bit_is_heap(I first, I last) noexcept -> bool;
+  template<see below I> constexpr auto bit_is_heap_until(I first, I last) noexcept -> I;
+  template<see below I> constexpr auto bit_min_element(I first, I last) noexcept -> I;
+  template<see below I> constexpr auto bit_max_element(I first, I last) noexcept -> I;
+  template<see below I> constexpr auto bit_minmax_element(I first, I last) noexcept -> pair<I, I>;
   template<see below I1, see below I2>
     constexpr auto bit_lexicographical_compare_three_way(I1 first1, I1 last1, I2 first2, I2 last2) noexcept
       -> strong_ordering;
+  template<see below I> constexpr auto bit_next_permutation(I first, I last) noexcept -> bool;
+  template<see below I> constexpr auto bit_prev_permutation(I first, I last) noexcept -> bool;
 }
 ```
 
@@ -277,10 +390,18 @@ namespace xstd {
 | [`<xstd/bits/bit_algorithm/bit_shift_left.hpp>`](bit_shift_left.md) | `bit_shift_left` |
 | [`<xstd/bits/bit_algorithm/bit_shift_right.hpp>`](bit_shift_left.md) | `bit_shift_right` |
 | [`<xstd/bits/bit_algorithm/bit_sort.hpp>`](bit_sort.md) | `bit_sort` |
+| [`<xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp>`](bit_sort.md) | `bit_partial_sort_copy` |
 | [`<xstd/bits/bit_algorithm/bit_is_sorted.hpp>`](bit_is_sorted.md) | `bit_is_sorted` |
+| [`<xstd/bits/bit_algorithm/bit_is_sorted_until.hpp>`](bit_is_sorted.md) | `bit_is_sorted_until` |
+| [`<xstd/bits/bit_algorithm/bit_lower_bound.hpp>`](bit_lower_bound.md) | `bit_lower_bound` |
+| [`<xstd/bits/bit_algorithm/bit_upper_bound.hpp>`](bit_lower_bound.md) | `bit_upper_bound` |
+| [`<xstd/bits/bit_algorithm/bit_equal_range.hpp>`](bit_lower_bound.md) | `bit_equal_range` |
+| [`<xstd/bits/bit_algorithm/bit_binary_search.hpp>`](bit_lower_bound.md) | `bit_binary_search` |
 | [`<xstd/bits/bit_algorithm/bit_is_partitioned.hpp>`](bit_is_sorted.md) | `bit_is_partitioned` |
 | [`<xstd/bits/bit_algorithm/bit_partition.hpp>`](bit_partition.md) | `bit_partition` |
+| [`<xstd/bits/bit_algorithm/bit_partition_copy.hpp>`](bit_partition.md) | `bit_partition_copy` |
 | [`<xstd/bits/bit_algorithm/bit_partition_point.hpp>`](bit_partition_point.md) | `bit_partition_point` |
+| [`<xstd/bits/bit_algorithm/bit_merge.hpp>`](bit_merge.md) | `bit_merge` |
 | [`<xstd/bits/bit_algorithm/bit_includes.hpp>`](bit_includes.md) | `bit_includes` |
 | [`<xstd/bits/bit_algorithm/bit_intersects.hpp>`](bit_includes.md) | `bit_intersects` |
 | [`<xstd/bits/bit_algorithm/bit_disjoint.hpp>`](bit_includes.md) | `bit_disjoint` |
@@ -288,7 +409,19 @@ namespace xstd {
 | [`<xstd/bits/bit_algorithm/bit_set_intersection.hpp>`](bit_set_union.md) | `bit_set_intersection` |
 | [`<xstd/bits/bit_algorithm/bit_set_difference.hpp>`](bit_set_union.md) | `bit_set_difference` |
 | [`<xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp>`](bit_set_union.md) | `bit_set_symmetric_difference` |
+| [`<xstd/bits/bit_algorithm/bit_push_heap.hpp>`](bit_push_heap.md) | `bit_push_heap` |
+| [`<xstd/bits/bit_algorithm/bit_pop_heap.hpp>`](bit_push_heap.md) | `bit_pop_heap` |
+| [`<xstd/bits/bit_algorithm/bit_is_heap.hpp>`](bit_push_heap.md) | `bit_is_heap` |
+| [`<xstd/bits/bit_algorithm/bit_is_heap_until.hpp>`](bit_push_heap.md) | `bit_is_heap_until` |
+| [`<xstd/bits/bit_algorithm/bit_min.hpp>`](bit_min.md) | `bit_min` |
+| [`<xstd/bits/bit_algorithm/bit_max.hpp>`](bit_min.md) | `bit_max` |
+| [`<xstd/bits/bit_algorithm/bit_minmax.hpp>`](bit_min.md) | `bit_minmax` |
+| [`<xstd/bits/bit_algorithm/bit_min_element.hpp>`](bit_min.md) | `bit_min_element` |
+| [`<xstd/bits/bit_algorithm/bit_max_element.hpp>`](bit_min.md) | `bit_max_element` |
+| [`<xstd/bits/bit_algorithm/bit_minmax_element.hpp>`](bit_min.md) | `bit_minmax_element` |
 | [`<xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp>`](bit_lexicographical_compare_three_way.md) | `bit_lexicographical_compare_three_way` |
+| [`<xstd/bits/bit_algorithm/bit_next_permutation.hpp>`](bit_next_permutation.md) | `bit_next_permutation` |
+| [`<xstd/bits/bit_algorithm/bit_prev_permutation.hpp>`](bit_next_permutation.md) | `bit_prev_permutation` |
 
 Each algorithm has a header of its own under `<xstd/bits/bit_algorithm/>`, named after it, and the umbrella exports
 them in the order `<algorithm>` gives their counterparts, `bit_intersects` and `bit_disjoint` beside
@@ -301,6 +434,8 @@ What every one of them changes is stated here once:
   types at the same positions; the classic forms return what `<algorithm>`'s do, so `bit_copy` returns the output
   iterator, `bit_fill`, `bit_reverse` and `bit_sort` return nothing, and `bit_mismatch` returns a `pair`. A
   classic form given a second range's start alone takes as many positions from it as the first range has.
+  `bit_min`, `bit_max` and `bit_minmax` have the range overload alone, as `<algorithm>` gives their counterparts no
+  iterator form.
 - **No function object but the caller's.** None takes a projection. Where the counterpart takes a predicate it is
   `identity()`, so `bit_all_of(r)` is `ranges::all_of(r, identity())`; where it takes a comparison it is
   `ranges::less`, so `bit_sort(r)` is `ranges::sort(r)`; a value searched, counted or filled is a `bool`. Only

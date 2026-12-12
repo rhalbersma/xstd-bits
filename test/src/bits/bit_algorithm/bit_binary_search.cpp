@@ -11,10 +11,8 @@
 #include <xstd/bits/bit_span/bit_span.hpp>               // bit_span
 #include <boost/test/unit_test.hpp>                      // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                                     // binary_search, is_sorted
-#include <concepts>                                      // same_as
 #include <cstdint>                                       // uint8_t
-#include <ranges>                                        // begin, dangling, end, iterator_t
-#include <utility>                                       // declval, pair
+#include <ranges>                                        // begin, end, iterator_t
 #include <vector>                                        // vector
 
 BOOST_AUTO_TEST_SUITE(BitBinarySearch)

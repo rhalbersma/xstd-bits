@@ -38,11 +38,13 @@ nav:
       - reference/bit_algorithm/index.md
       - bit_all_of.hpp: reference/bit_algorithm/bit_all_of.md
       - bit_any_of.hpp: /xstd-bits/reference/bit_algorithm/bit_all_of/
+      - bit_binary_search.hpp: /xstd-bits/reference/bit_algorithm/bit_lower_bound/
       - bit_copy.hpp: reference/bit_algorithm/bit_copy.md
       - bit_copy_backward.hpp: /xstd-bits/reference/bit_algorithm/bit_copy/
       - bit_count.hpp: reference/bit_algorithm/bit_count.md
       - bit_disjoint.hpp: /xstd-bits/reference/bit_algorithm/bit_includes/
       - bit_equal.hpp: reference/bit_algorithm/bit_equal.md
+      - bit_equal_range.hpp: /xstd-bits/reference/bit_algorithm/bit_lower_bound/
       - bit_fill.hpp: reference/bit_algorithm/bit_fill.md
       - bit_find.hpp: reference/bit_algorithm/bit_find.md
       - bit_find_if.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
@@ -50,14 +52,31 @@ nav:
       - bit_for_each.hpp: reference/bit_algorithm/bit_for_each.md
       - bit_includes.hpp: reference/bit_algorithm/bit_includes.md
       - bit_intersects.hpp: /xstd-bits/reference/bit_algorithm/bit_includes/
+      - bit_is_heap.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
+      - bit_is_heap_until.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
       - bit_is_partitioned.hpp: /xstd-bits/reference/bit_algorithm/bit_is_sorted/
       - bit_is_sorted.hpp: reference/bit_algorithm/bit_is_sorted.md
+      - bit_is_sorted_until.hpp: /xstd-bits/reference/bit_algorithm/bit_is_sorted/
       - bit_lexicographical_compare_three_way.hpp: reference/bit_algorithm/bit_lexicographical_compare_three_way.md
+      - bit_lower_bound.hpp: reference/bit_algorithm/bit_lower_bound.md
+      - bit_max.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
+      - bit_max_element.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
+      - bit_merge.hpp: reference/bit_algorithm/bit_merge.md
+      - bit_min.hpp: reference/bit_algorithm/bit_min.md
+      - bit_min_element.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
+      - bit_minmax.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
+      - bit_minmax_element.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
       - bit_mismatch.hpp: reference/bit_algorithm/bit_mismatch.md
       - bit_move.hpp: /xstd-bits/reference/bit_algorithm/bit_copy/
+      - bit_next_permutation.hpp: reference/bit_algorithm/bit_next_permutation.md
       - bit_none_of.hpp: /xstd-bits/reference/bit_algorithm/bit_all_of/
+      - bit_partial_sort_copy.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
       - bit_partition.hpp: reference/bit_algorithm/bit_partition.md
+      - bit_partition_copy.hpp: /xstd-bits/reference/bit_algorithm/bit_partition/
       - bit_partition_point.hpp: reference/bit_algorithm/bit_partition_point.md
+      - bit_pop_heap.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
+      - bit_prev_permutation.hpp: /xstd-bits/reference/bit_algorithm/bit_next_permutation/
+      - bit_push_heap.hpp: reference/bit_algorithm/bit_push_heap.md
       - bit_reverse.hpp: reference/bit_algorithm/bit_reverse.md
       - bit_reverse_copy.hpp: reference/bit_algorithm/bit_reverse_copy.md
       - bit_rotate.hpp: reference/bit_algorithm/bit_rotate.md
@@ -71,6 +90,7 @@ nav:
       - bit_sort.hpp: reference/bit_algorithm/bit_sort.md
       - bit_swap_ranges.hpp: reference/bit_algorithm/bit_swap_ranges.md
       - bit_transform.hpp: reference/bit_algorithm/bit_transform.md
+      - bit_upper_bound.hpp: /xstd-bits/reference/bit_algorithm/bit_lower_bound/
     - bit_array.hpp:
       - reference/bit_array/index.md
       - bit_array.hpp: reference/bit_array/bit_array.md

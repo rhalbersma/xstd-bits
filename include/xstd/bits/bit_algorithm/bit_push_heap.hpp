@@ -9,7 +9,7 @@
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, iterator_window_t, rebased
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/sequence_storage.hpp>              // writable_bools
-#include <cstddef>                                            // ptrdiff_t
+#include <cstddef>                                            // ptrdiff_t, size_t
 #include <ranges>                                             // begin, borrowed_iterator_t, end, size
 
 namespace xstd::ranges {

@@ -14,7 +14,6 @@
 #include <concepts>                                    // same_as
 #include <cstdint>                                     // uint8_t
 #include <ranges>                                      // begin, dangling, end, iterator_t
-#include <utility>                                     // declval, pair
 #include <vector>                                      // vector
 
 BOOST_AUTO_TEST_SUITE(BitLowerBound)
