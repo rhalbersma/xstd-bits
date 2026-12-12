@@ -299,7 +299,9 @@ BOOST_AUTO_TEST_CASE(AFixedWidthWidensZeroExtended)
         BOOST_CHECK((xstd::bit_convert<std::array<std::uint64_t, 2>>(board) == std::bit_cast<std::array<std::uint64_t, 2>>(board)));
 #ifdef XSTD_HAS_INT128
         static_assert(xstd::bit_convert<xstd::uint128>(board) == ((xstd::uint128{1} << 99U) | (xstd::uint128{1} << 64U) | (xstd::uint128{1} << 63U) | xstd::uint128{1}));
-        BOOST_CHECK(xstd::bit_convert<xstd::uint128>(board) == std::bit_cast<xstd::uint128>(board));
+        auto const blocks = std::bit_cast<std::array<std::uint64_t, 2>>(board);
+        auto const halves = test::bytes_are_positions ? blocks : std::array<std::uint64_t, 2>{blocks[1], blocks[0]}; // a big-endian word stores its high half first
+        BOOST_CHECK(xstd::bit_convert<xstd::uint128>(board) == std::bit_cast<xstd::uint128>(halves));
 #endif
 
         // Into and out of a std::bitset, a block, a whole view and another block width.
