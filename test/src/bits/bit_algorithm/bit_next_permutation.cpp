@@ -42,13 +42,14 @@ template<class X>
         return stepped and test::algorithm::bools_of(x) == model;
 }
 
-// Every arrangement of a width-9 owner visited in std's order, from all false round to all false again.
+// All 126 arrangements of four trues in nine visited in std's order, from falses then trues round to it again.
 [[nodiscard]] constexpr auto cycles_as_std()
         -> bool
 {
-        auto x     = xstd::bit_array<9>();
+        auto x = xstd::bit_array<9>();
+        x[5UZ] = x[6UZ] = x[7UZ] = x[8UZ] = true;
         auto model = test::algorithm::bools_of(x);
-        for ([[maybe_unused]] auto const i : std::views::iota(0, 600)) {
+        for ([[maybe_unused]] auto const i : std::views::iota(0, 127)) {
                 if (xstd::ranges::bit_next_permutation(x).found != std::ranges::next_permutation(model).found or test::algorithm::bools_of(x) != model) {
                         return false;
                 }
