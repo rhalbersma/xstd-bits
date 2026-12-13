@@ -16,6 +16,16 @@ find_package(boost_hash2 CONFIG REQUIRED)
 # The inplace column's storage below C++26, which a test outside Boost.Test links as a consumer of that column would.
 find_package(boost_container CONFIG REQUIRED)
 
+# Temporary diagnostic: MSVC's AddressSanitizer over the tests, which /RTC refuses to share a build with.
+option(XSTD_BITS_TEST_MSVC_ASAN "Build the tests with MSVC's AddressSanitizer" OFF)
+if(MSVC AND XSTD_BITS_TEST_MSVC_ASAN)
+    string(REGEX REPLACE "/RTC[1csu]+" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+    add_compile_options(/fsanitize=address)
+    # Boost.Test comes from vcpkg without the sanitizer, so the STL's container annotations must not demand it.
+    add_compile_definitions(_DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
+    add_link_options(/INCREMENTAL:NO)
+endif()
+
 set(cxx_compile_definitions
     BOOST_ALL_NO_LIB
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
@@ -24,10 +34,6 @@ set(cxx_compile_definitions
     META_NO_STD_FORWARD_DECLARATIONS      # range-v3's forward declarations of the std containers spell libc++'s _LIBCPP_TEMPLATE_VIS, which Xcode 27 drops
     $<$<CXX_COMPILER_ID:MSVC>:
         _SCL_SECURE_NO_WARNINGS
-    >
-    # 32-bit MSVC aligns an __int64 member to 8 but a stack frame to 4, which small_vector's address assertion rejects.
-    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<EQUAL:${CMAKE_SIZEOF_VOID_P},4>>:
-        BOOST_DISABLE_ASSERTS
     >
 )
 
@@ -395,4 +401,11 @@ if(${project_option_prefix}_BUILD_NO_EXCEPTIONS_TESTS)
         # Each run ends in one abort within milliseconds, so a run still going after a minute is a hang to fail.
         set_tests_properties(test.no_exceptions.${refusal} PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "${message}")
     endforeach()
+endif()
+
+# The sanitizer's runtime sits beside the compiler, which a test's PATH does not otherwise reach.
+if(MSVC AND XSTD_BITS_TEST_MSVC_ASAN)
+    cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH asan_runtime_dir)
+    get_property(asan_tests DIRECTORY PROPERTY TESTS)
+    set_tests_properties(${asan_tests} PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${asan_runtime_dir}")
 endif()
