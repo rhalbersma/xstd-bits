@@ -55,8 +55,7 @@ jobs:
     with:
       arch: x86
       tiers: qualification
-      build_types: Debug
-      cmake_args: -DXSTD_BITS_TEST_MSVC_ASAN=ON
+      build_types: Release,Debug
 
   # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
