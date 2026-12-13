@@ -56,12 +56,6 @@ main desktop platforms, with MinGW, Apple Clang and Clang-CL filling out the rem
 
 `Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that row tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run.
 
-The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
-where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
-adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
-`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where `size_t` is
-32 bits, 64-bit members keep their 8-byte alignment, and the MSVC STL's 128-bit integer is its portable class.
-
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
 it is the slowest leg a pull request runs, and the weekly canary dispatches it on `main`.
@@ -72,6 +66,12 @@ user-mode emulator rather than on a device. The `iOS` row builds for the iOS Sim
 iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
 carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
 and the weekly canary dispatches them on `main`.
+
+The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
+where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
+adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
+`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where `size_t` is
+32 bits, 64-bit members keep their 8-byte alignment, and the MSVC STL's 128-bit integer is its portable class.
 
 Three kinds of leg run beside the ladders' rungs. The C++26 legs, GCC 16 and 17-SVN in the GCC workflow and MinGW 16
 in the MinGW one, build the tests at `-DXSTD_BITS_CXX_STANDARD=26`, the one standard at which libstdc++ carries
@@ -288,7 +288,7 @@ tools/ci-local.sh                  # every leg
 tools/ci-local.sh gcc-17 tidy-24   # the ones a change is likeliest to break
 ```
 
-MSVC, clang-cl, MinGW, Apple Clang, Emscripten, s390x, Android and iOS have no Linux equivalent, and libc++ 23 and
+MinGW, s390x, Android, Emscripten, Apple Clang, iOS, clang-cl and MSVC have no Linux equivalent, and libc++ 23 and
 24-SVN would each need the libc++ swap above. The sanitizer, CodeQL, consumption, fuzzing and mutation jobs are not in
 it either; the fuzzing and mutation commands are in the sections below, and actionlint is a separate binary that setup does not
 install.
