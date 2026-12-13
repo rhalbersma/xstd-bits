@@ -23,12 +23,7 @@ jobs:
   # The stubs render from the manifest, every name an include comment lists is used, every ranges:: names its namespace,
   # and the headers are layered.
   audit:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: rhalbersma/cpp-ci/.github/actions/audit@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
-        with:
-          run: python3 -I tools/audit.py
+    uses: rhalbersma/cpp-ci/.github/workflows/audit.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      cpp_ci_ref: 5ed8dcf8d578f90b858f245f5aedb9dece9cfa00
+      run: python3 -I tools/audit.py
