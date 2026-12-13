@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: Clang-Tidy
 
@@ -15,29 +17,31 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
+  # Every rung the shared workflow resolves.
   clang_tidy_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: rhalbersma/cpp-ci/.github/workflows/clang-tidy.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
-      # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths. They are the one tree that cannot be named as a directory: they live in the build tree, under a path only this project's CMake knows.
+      # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
       self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
       test_dir: test/src
-      # The per-header pass compiles standalone, so xstd-ints and xstd-misc (FetchContent) and Boost (vcpkg) must be named. FetchContent derives _deps/<name>-src from the declared name, so this path moves whenever that name does; an absent candidate is skipped silently, which turns a stale path into a file-not-found in the header pass.
+      # The per-header pass compiles standalone, so xstd-ints and xstd-misc (FetchContent) and Boost (vcpkg) are named.
       adapted_dirs: >-
         build/_deps/xstd-ints-src/include
         build/_deps/xstd-misc-src/include
         vcpkg_installed/x64-linux/include
         build/vcpkg_installed/x64-linux/include
 
-  # The name branch protection requires: green when the ladder passed, or when the pull request changes nothing it builds.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: clang_tidy / all
     needs: [ changes, clang_tidy_ladder ]
@@ -47,5 +51,5 @@ jobs:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.clang_tidy_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

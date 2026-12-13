@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: Actionlint
 
@@ -18,6 +20,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # New here; with almost every workflow a "uses" stub, a typo in an input name is most of what can go wrong.
+  # Every workflow here is valid, and every shell step passes shellcheck.
   actionlint:
     uses: rhalbersma/cpp-ci/.github/workflows/actionlint.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0

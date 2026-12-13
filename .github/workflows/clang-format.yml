@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Clang-Format
 
 permissions:
@@ -18,8 +20,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Its own tier, deliberately left at stable: a formatter release reformats
-  # the code base, which is not something a compiler bump should decide.
+  # Its own tier, held at stable: a formatter release reformats the code base, which no compiler bump should decide.
   clang_format:
     uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:

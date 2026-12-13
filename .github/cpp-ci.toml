@@ -1,0 +1,147 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every xstd library shares, from this repository's own values.
+# Edit this, then run cpp-ci's stubs.py --write at the pin, as tools/ci-local.sh stubs does; the Audit workflow fails
+# on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "XSTD_BITS"
+copyright = "2014-2026"
+pin = "5ed8dcf8d578f90b858f245f5aedb9dece9cfa00"
+release = "v0.18.0"
+
+[schedule]
+canary = "37 3 * * 4"
+claims = "41 10 * * 4"
+codeql = "17 4 * * 1"
+coverage = "30 3 * * 4"
+scorecard = "30 5 * * 1"
+std_test_suite_trunk = "23 4 * * 2"
+
+[changes]
+unbuilt = ["^test/codegen/", "^test/fuzz/", "^test/proofs/"]
+
+[ladders.gcc]
+legs = ["i686", "hardened", "bmi2", "std_test_suites"]
+with = """
+# The one ladder that builds the benchmark tree; its Release legs run each benchmark once, as a smoke test.
+cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
+"""
+
+[ladders.gcc.comments]
+hardened = "A release against libstdc++ with _GLIBCXX_ASSERTIONS: NDEBUG turns assert off, and the hardened library turns XSTD_BITS_ASSERT back on, so std::vector<bool> and bit_vector trap on the same misuse."
+
+[ladders.gcc.extra.gcc_cxx26]
+comment = "The inplace column over std::inplace_vector, which is C++26: every other leg stands it on boost::container::static_vector. The qualification rung is the oldest GCC carrying the header, and the development rung reports a change to it while it is still a change."
+with = """
+tiers: qualification,development
+cmake_args: -DXSTD_BITS_CXX_STANDARD=26
+"""
+
+[ladders.clang]
+legs = ["bmi2"]
+
+[ladders."clang-libc++"]
+legs = ["hardened", "std_test_suites"]
+
+[ladders."clang-libc++".comments]
+hardened = "A release against libc++ in its fast hardening mode, the one meant for production: XSTD_BITS_ASSERT follows it on."
+
+[ladders.mingw.extra.mingw_cxx26]
+comment = "The same C++26 leg as GCC's, over the other libstdc++ toolchain. The qualification rung is MinGW 16, this ladder having no development rung: WinLibs publishes no snapshot."
+with = """
+tiers: qualification
+cmake_args: -DXSTD_BITS_CXX_STANDARD=26
+"""
+
+[ladders.msvc]
+legs = ["x86", "std_test_suites"]
+with = """
+# All three rungs: the views are class templates with their own deduction guides, which MSVC 17 builds.
+tiers: stable,qualification,development
+"""
+
+[jobs.msvc-analyze]
+with = """
+# All three rungs, for the reason the MSVC ladder runs them.
+tiers: stable,qualification,development
+"""
+
+[jobs.clang-format]
+with = """
+# benchmark/ too, this repository carrying a benchmark tree of hand-written sources.
+paths: examples include test benchmark
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+test_dir: test/src
+# The per-header pass compiles standalone, so xstd-ints and xstd-misc (FetchContent) and Boost (vcpkg) are named.
+adapted_dirs: >-
+  build/_deps/xstd-ints-src/include
+  build/_deps/xstd-misc-src/include
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+"""
+
+[jobs.coverage]
+with = """
+# No benchmarks, hardened or no-exceptions tests: their instantiations count apart, uncovered by construction.
+cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=OFF -DXSTD_BITS_BUILD_HARDENED_TESTS=OFF -DXSTD_BITS_BUILD_NO_EXCEPTIONS_TESTS=OFF
+exclude: "test/.* benchmark/.* build/.*"
+fail_under_line: 100
+fail_under_branch: 100
+"""
+
+[jobs.compile-budget]
+with = """
+glob: xstd/**/*.hpp
+# The headers users include; a detail header is costed through the public ones that include it.
+exclude: "*/detail/*"
+# The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
+  https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
+# One pass of the 126 headers takes about four minutes, and the time it reports never gates.
+repeat: 1
+"""
+
+[jobs.consumption]
+with = """
+# The consumer opts in to the inplace and ext/ columns, so it find_package()s boost_container from vcpkg.
+vcpkg: true
+# The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
+  https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
+"""
+
+[audit]
+run = "python3 -I tools/audit.py"
+
+[own.cflite_batch]
+[own.cflite_pr]
+[own.codegen]
+canary = true
+[own.mutation]
+[own.proofs]
+
+[setup]
+requirements = ["tools/clang-format-requirements.txt", "tools/cmake-requirements.txt", "tools/filecheck-requirements.txt"]
+boost = "container,dynamic_bitset,hash2,test,unordered"
+apt = ["librange-v3-dev", "libbenchmark-dev"]
+
+# The Codegen workflow's FileCheck tests, on both stable compilers it runs.
+[local.codegen]
+what = "the FileCheck tests of the generated code, on g++-15 and clang++-22"
+after = "stable"
+run = '''
+for cxx in g++-15 clang++-22; do
+  cmake -S . -B "$OUT/$cxx" -G Ninja -DCMAKE_CXX_COMPILER="$cxx" -DBUILD_TESTING=OFF -DXSTD_BITS_BUILD_CODEGEN_TESTS=ON
+  ctest --test-dir "$OUT/$cxx" --output-on-failure
+done
+'''

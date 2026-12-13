@@ -342,7 +342,7 @@ change is meant to be comment-only, and that every marker still sits on the line
 ## Pull requests and CI
 
 A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs none of them, as the weekly canary runs the full matrix there. Pull requests whose
+in Debug; a merge into `main` runs only Pages and Scorecard, as the weekly canary runs the full matrix there. Pull requests whose
 CI runs side by side finish no sooner for it: each waits longer for its first result, and every merge makes the
 others' runs stale. CI is therefore a queue, one pull request long, across xstd-ints, xstd-bits, xstd-misc and cpp-ci,
 which draw on one account's runners.

@@ -36,8 +36,7 @@ This repository enforces its quality bar through CI rather than through review d
 - **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The documentation site builds.** The [Pages workflow](.github/workflows/pages.yml) runs `mkdocs build --strict` over the README and `doc/`, which fails on a link to a page or an anchor that does not exist, and deploys the site from `main`.
 - **Every cited paragraph is inventoried, and every inventoried one is accounted for.** The [Audit workflow](.github/workflows/audit.yml) runs `python3 tools/audit.py`, which checks the paragraph inventories under [`doc/audit/`](doc/audit) against the citations under `test/`: an answered row needs a citation, a cited paragraph needs a row, and a paragraph not answered needs a note saying why.
-- **Every name an include's comment lists is used.** The same job runs `python3 tools/include_comments.py`, which fails on a name in an include's trailing comment that the file's code does not use, over `include/`, `test/`, `benchmark/` and `examples/`. `misc-include-cleaner` checks the include itself, and only over the public headers. An `IWYU pragma: export` or `IWYU pragma: keep` line lists what the include provides rather than what the file spells, and is exempt.
-- **Every `ranges::` says whose ranges it means.** The same job runs `python3 tools/qualified_ranges.py`, which fails on a `ranges::` in the code of those trees that is not written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3). Inside `namespace xstd`, an unqualified `ranges::` finds this library's `xstd::ranges` before either of the others.
+- **What no compiler checks holds.** The same job runs cpp-ci's audit after `tools/audit.py`: every workflow stub and `tools/cpp-ci.sh`, `tools/setup-toolchain.sh` and `tools/ci-local.sh` are what [`.github/cpp-ci.toml`](.github/cpp-ci.toml) renders, and every other workflow is listed there as this repository's own; every name an include's trailing comment lists is one its file uses, over `include/`, `test/`, `benchmark/` and `examples/`; and every `ranges::` in those trees is written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3), since inside `namespace xstd` an unqualified `ranges::` finds this library's `xstd::ranges` first. Edit the manifest, never a rendered file, and render with `python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write`.
 - **The headers are layered.** The same job runs [rhalbersma/cpp-ci](https://github.com/rhalbersma/cpp-ci)'s layering action over [`tools/layering.toml`](tools/layering.toml), which names each folder's kind. It fails if the shared `include/xstd/bits/detail/` includes a public xstd-bits header, if two folders under `include/xstd/bits/` include each other's headers, directly or through others, or if one container family includes another, if any header but an umbrella or one under `ext/` includes a public header, or if a folder's own `detail/` header is included from another folder, and on a folder the configuration does not classify.
 - **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test and benchmark source against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
@@ -104,7 +103,7 @@ to *use* xstd-bits:
 | [range-v3](https://github.com/ericniebler/range-v3) | the unit tests | Required by `test/CMakeLists.txt`, and under the same `test` feature |
 | [Google Benchmark](https://github.com/google/benchmark) | the benchmarks under `benchmark/` | Only with `XSTD_BITS_BUILD_BENCHMARKS`, which the GCC ladder turns on; under the same `test` feature |
 | [Boost.Int128](https://github.com/cppalliance/int128) and [Abseil](https://github.com/abseil/abseil-cpp) | the 128-bit block types | Optional: an installed copy where `find_package` finds one, and otherwise a pinned commit or release tag fetched from GitHub; `-DXSTD_BITS_TEST_FETCH_BOOST_INT128=OFF` and `-DXSTD_BITS_TEST_FETCH_ABSL_INT128=OFF` build offline without them |
-| [gcovr](https://gcovr.com/) | reproducing the coverage gate | Hash-pinned in [`tools/gcovr-requirements.txt`](tools/gcovr-requirements.txt), a copy of the one the coverage job installs; `setup-toolchain.sh` installs it |
+| [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
 | `clang-tidy` | reproducing the clang-tidy gate | Each clang's own, which `setup-toolchain.sh` installs |
 | `clang-format` 22+ | the formatting gate | Run `clang-format -i` on changed files before pushing; older versions read `{ a * b }` in a requires-expression as a pointer declaration |
 | [FileCheck](https://pypi.org/project/filecheck/) | the codegen tests | The pure-Python port of LLVM's, pinned by hash in [`tools/filecheck-requirements.txt`](tools/filecheck-requirements.txt), which `setup-toolchain.sh` installs |
@@ -147,7 +146,7 @@ The samples draw K of N keys by Floyd's algorithm from `std::mt19937_64`, reduci
 
 **The harness sits outside the library, on purpose.** It is a top-level `namespace test`, reached as `<test/...>`, with no `xstd` above it. Nested inside `xstd` — where it used to be — an unqualified name in a harness header falls back to the library and finds *our* overload for every candidate, `std::` ones included, at which point the sweep quietly stops comparing implementations and starts confirming ours. That is not a discipline to keep up; there is now no enclosing namespace to fall back to.
 
-It was not hypothetical. `set/composable.hpp` wrote `ranges::views::set_union` meaning range-v3's, and got it only because that header happens to sort before the one declaring `xstd::ranges` in all three sources that include it. Re-order the includes and it would have found `xstd::ranges` instead and stopped compiling. It says `::ranges` now, the arrangement no longer depends on either, and `tools/qualified_ranges.py` fails on a `ranges::` that names no namespace.
+It was not hypothetical. `set/composable.hpp` wrote `ranges::views::set_union` meaning range-v3's, and got it only because that header happens to sort before the one declaring `xstd::ranges` in all three sources that include it. Re-order the includes and it would have found `xstd::ranges` instead and stopped compiling. It says `::ranges` now, the arrangement no longer depends on either, and cpp-ci's audit fails on a `ranges::` that names no namespace.
 
 Boost is worth knowing here, because it splits both ways: Boost.Unordered puts its harness in a top-level `namespace test` with no `using namespace boost` anywhere, while Boost.Container and Abseil nest theirs in the library namespace — and Boost.Container's tests show the cost, naming its own container unqualified 45 times against an always-spelled-out `std::`.
 
@@ -173,16 +172,16 @@ Ubuntu 24.04 ships GCC 13, clang 18, CMake 3.28 and Boost 1.83, and none of them
 rejects `-std=c++2c`, [`CMakeLists.txt`](CMakeLists.txt) asks for CMake 3.30, clang-format before 22 reads `{ a * b }`
 in a requires-expression as a pointer declaration, so it calls files dirty that are clean against
 [`.clang-format`](.clang-format), and Boost 1.83 predates Boost.Hash2, which the library's headers include.
-[`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) brings a container as close to the GitHub Actions ladders as an
-Ubuntu box gets, every rung of [README.md](README.md)'s matrix and the Boost CI resolves:
+[`tools/setup-toolchain.sh`](tools/setup-toolchain.sh), rendered from the manifest, runs cpp-ci's own setup script at
+the pinned commit, which brings a container as close to the GitHub Actions ladders as an Ubuntu box gets, every rung of [README.md](README.md)'s matrix and the Boost CI resolves:
 
 - GCC 15 and 16 from the Ubuntu toolchain PPA, and the GCC trunk snapshot the development rung uses, as `g++-17`;
 - clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22 and libc++ 22, from apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg, and range-v3 and Google Benchmark, from apt;
-- the same clang-format 22 as an unversioned `clang-format`, CMake, the coverage job's gcovr and the codegen tests'
-  FileCheck, from PyPI, pinned by hash in [`tools/clang-format-requirements.txt`](tools/clang-format-requirements.txt),
-  [`tools/cmake-requirements.txt`](tools/cmake-requirements.txt),
-  [`tools/gcovr-requirements.txt`](tools/gcovr-requirements.txt), a copy of the one the job installs, and
+- the coverage job's gcovr, from cpp-ci's own hash-pinned requirements;
+- the same clang-format 22 as an unversioned `clang-format`, CMake and the codegen tests' FileCheck, from PyPI, pinned
+  by hash in [`tools/clang-format-requirements.txt`](tools/clang-format-requirements.txt),
+  [`tools/cmake-requirements.txt`](tools/cmake-requirements.txt) and
   [`tools/filecheck-requirements.txt`](tools/filecheck-requirements.txt);
 - Boost 1.92's Container, Dynamic Bitset, Hash2, Test and Unordered, the libraries [`vcpkg.json`](vcpkg.json) names,
   built by GCC 15 from Boost's CMake release tarball, checked against the SHA-256 Boost publishes, into `/usr/local`,
@@ -255,62 +254,33 @@ ctest --preset dev-vcpkg
 The Boost.Test that `setup-toolchain.sh` builds is GCC 15's, and serves GCC 15 and 16 and clang 22 and 23. A compiler on libc++ or on the
 trunk snapshot's libstdc++ needs a Boost.Test built for it: linked with libc++ or with GCC 17's
 libstdc++, GCC 15's fails before the first test, on a corrupted parameter. CI gets one from vcpkg, which builds Boost
-with the compiler under test. Locally, [`tools/boost-test.sh`](tools/boost-test.sh) builds the framework from the
+with the compiler under test. Locally, cpp-ci's `tools/boost-test.sh`, in the checkout `tools/cpp-ci.sh` prints, builds the framework from the
 installed headers with the compiler and flags given, in about a minute, and prints the `-D` that makes the suite use
 it:
 
 ```sh
 cmake -S . -B build-libcxx -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ \
-      "$(tools/boost-test.sh build-boost-test-libcxx clang++-22 -stdlib=libc++)"
+      "$("$(tools/cpp-ci.sh)/tools/boost-test.sh" build-boost-test-libcxx clang++-22 -stdlib=libc++)"
 ```
 
-Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the GitHub Actions ladders' Linux legs on what
-`setup-toolchain.sh` installs, so a change is green here before it waits on CI's runners:
-
-- the suite on GCC 15, 16 and 17-SVN, with the benchmark tree, and on clang 22, 23 and 24-SVN, each clang on its own
-  rung's libstdc++;
-- the C++26 legs on GCC 16 and 17-SVN, the libc++ 22 leg, the i686 leg, the BMI2 legs on GCC 15 and clang 22, and the
-  two hardened legs, libstdc++'s assertions and libc++'s fast mode;
-- clang-tidy 22, 23 and 24-SVN, through the clang-tidy job's own script;
-- the coverage gate, on GCC 15 with the job's arguments, through its own gcovr script, failing below 100% of lines or
-  branches;
-- the codegen tests on both compilers' stable rungs;
-- the format gate, and the Audit job's checks.
-
-The clang-tidy and coverage scripts are rhalbersma/cpp-ci's, fetched at the commit the workflows pin, so a local verdict is the one CI
-reaches. The runner takes a list of legs, or runs them all, one after another, with every core each; `--list` names
-them. Each leg logs to `build/ci-local/<leg>.log`, and the run ends in one line per leg. The suite legs build in Debug,
-or in `CI_LOCAL_BUILD_TYPE`; CI builds both. A suite leg's build tree is removed once it passes, and `CI_LOCAL_KEEP=1`
-keeps it.
+[`tools/ci-local.sh`](tools/ci-local.sh), rendered from the manifest, runs the GitHub Actions jobs' Linux legs on what
+`setup-toolchain.sh` installs, through cpp-ci's `tools/ci_local.py` at the commit the manifest pins, which reads the
+legs from the stubs themselves: every ladder leg the stubs name, clang-tidy through the job's own script, the coverage
+gate through cpp-ci's gcovr script, the sanitizers and consumption at the stable rung, the format gate, the audit, the
+site, and the codegen tests the manifest adds as a leg of this repository's own. A leg a stub gains is a leg the script
+gains. Legs run cheapest first and the run stops at the first that fails; each logs to `build/ci-local/<leg>.log`, and
+the run ends in one line per leg.
 
 ```sh
-tools/ci-local.sh                  # every leg
-tools/ci-local.sh gcc-17 tidy-24   # the ones a change is likeliest to break
+tools/ci-local.sh --quick                  # before a commit: actionlint, format, audit, GCC 15, clang 22, clang-tidy 22
+tools/ci-local.sh                          # before a push or a pull request: every leg
+tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   # the legs named
+tools/ci-local.sh --list                   # the legs, in run order, and the skipped ones with the reason
 ```
 
 MinGW, s390x, Android, Emscripten, Apple Clang, iOS, clang-cl and MSVC have no Linux equivalent, and libc++ 23 and
-24-SVN would each need the libc++ swap above. The sanitizer, CodeQL, consumption, fuzzing and mutation jobs are not in
-it either; the fuzzing and mutation commands are in the sections below, and actionlint is a separate binary that setup does not
-install.
-
-### Reproducing the coverage gate
-
-```sh
-tools/ci-local.sh coverage
-```
-
-The leg builds and runs the suite on GCC 15 with the coverage job's arguments, then runs cpp-ci's own gcovr script,
-fetched at the commit the workflows pin, which fails below 100% of lines or branches. The exclusion patterns and bars
-are therefore the Coverage workflow's, not a copy of them.
-
-### Reproducing the clang-tidy gate
-
-```sh
-tools/ci-local.sh tidy-22
-```
-
-The leg runs the clang-tidy job's own script, fetched at the commit the workflows pin, on the stable rung; `tidy-23`
-and `tidy-24` run the other two.
+24-SVN would each need the libc++ swap above; `--list` names each with its reason. The fuzzing and mutation commands
+are in the sections below.
 
 ### Building the documentation
 
@@ -379,7 +349,7 @@ ctest --test-dir build/codegen --output-on-failure
 libc++, libstdc++ and the MSVC STL each test their `vector<bool>` and `set` against the standard's paragraphs, written
 by people with no stake in xstd-bits. With `-DXSTD_BITS_BUILD_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite)
 fetches those tests, and the ones elsewhere that use `vector<bool>`, at the stable rung's tags through cpp-ci's
-`std_test_suite` adapter, at the commit [`clang-libc++.yml`](.github/workflows/clang-libc++.yml) pins, and rewrites
+`std_test_suite` adapter, at the commit [`.github/cpp-ci.toml`](.github/cpp-ci.toml) pins, and rewrites
 them onto this library's containers. A mapping per suite and directory, `<suite>-<directory>.toml`, names what is taken
 and each departure from it, and a mapping per subject, `<subject>.toml`, the rewrites onto one of this library's
 types. [doc/vendor.md](doc/vendor.md) records what became of each test against each subject, and a test in each suite
@@ -449,7 +419,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `actionlint / actionlint` | workflow syntax |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
-| `audit` | `tools/audit.py` over `doc/audit/`, `tools/include_comments.py` and `tools/qualified_ranges.py` over the sources, and cpp-ci's layering check, at the commit the workflow pins, over `include/` |
+| `audit` | `tools/audit.py` over `doc/audit/`, then cpp-ci's audit: the rendered stubs and scripts against `.github/cpp-ci.toml`, the include comments and the qualified `ranges::` over the sources, and the layering over `include/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
 | `clang_format / clang-format` | `clang-format --dry-run --Werror` against [`.clang-format`](.clang-format) |
@@ -477,7 +447,7 @@ on a schedule, never on a pull request.
 
 Nor can the [Claims workflow](.github/workflows/claims.yml), which runs on Thursdays and by hand. It checks what can
 go false with nothing here changing: the README's CI matrix, against cpp-ci's toolchain table at the commit the
-workflows call and at cpp-ci's `main`, through `tools/check-readme-matrix.py`. A scheduled run that fails opens an
+workflows call and at cpp-ci's `main`, through cpp-ci's `readme-matrix` action. A scheduled run that fails opens an
 issue titled "The weekly claims check failed", or comments on the open one.
 
 Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what

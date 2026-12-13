@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2026.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: Test-suite trunk
 
@@ -12,11 +14,9 @@ concurrency:
   group: ${{ github.workflow_ref }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Weekly, the standard library's own tests at its trunk, read through mappings written for the stable rung's release: an
-# early warning of what the next release's tests change and break, and no gate. No pull request runs it and no ruleset
-# requires it. Configuration reports each mapping entry trunk has edited rather than failing, so a red run names the
-# tests to review before the next release's pin moves to them. GCC trunk alone, the one development rung cpp-ci pins a
-# suite for.
+# Weekly, libstdc++'s own tests at its trunk, read through mappings written for the stable rung's release: an early
+# warning of what the next release's tests change, and no gate. No pull request runs it and no ruleset requires it.
+# Configuration reports each mapping entry trunk has edited rather than failing.
 on:
   schedule:
     - cron: '23 4 * * 2'

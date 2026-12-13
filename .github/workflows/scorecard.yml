@@ -1,11 +1,13 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Scorecard
 
-# Read-only at workflow level; the analysis's write grants sit on the job, which is least privilege rather than a requirement.
+# Read-only at workflow level: scorecard-action refuses to publish from a workflow whose top level grants write.
 permissions:
   contents: read
 
@@ -18,7 +20,7 @@ on:
     branches: [ main ]
   branch_protection_rule:
   schedule:
-    - cron: '30 4 * * 1'
+    - cron: '30 5 * * 1'
   workflow_dispatch:
 
 jobs:
