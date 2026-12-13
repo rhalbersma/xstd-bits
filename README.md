@@ -409,14 +409,14 @@ The same spelling works for every other owner and set view, with `xstd::hash` in
 - [Boost.Container](https://github.com/boostorg/container), only where an inplace header is included on a standard library without `std::inplace_vector`, or an `ext/` column header: the `container` feature in `vcpkg.json`, and a `Boost::container` the consumer links itself
 - [Boost.DynamicBitset](https://github.com/boostorg/dynamic_bitset), only where `<xstd/bits/ext/boost/dynamic_bitset.hpp>` is included: the `dynamic-bitset` feature in `vcpkg.json`, and a `Boost::dynamic_bitset` the consumer links itself
 
-This library depends on the C++ Standard Library, and on [xstd-ints](https://github.com/rhalbersma/xstd-ints) and [xstd-misc](https://github.com/rhalbersma/xstd-misc) (both fetched automatically via CMake `FetchContent` when not already installed); the opt-in hash headers depend on [Boost.Hash2](https://github.com/boostorg/hash2), and the inplace column where the standard library has no `std::inplace_vector` on [Boost.Container](https://github.com/boostorg/container). It is continuously being tested with the following conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), we support the latest two stable releases of each compiler, plus its current development branch.
-
 Two standards are in play and they answer different questions. **C++23 is what the library compiles as** — that is the language it requires, and the tests build at C++26 as well — on GCC 16, GCC 17-SVN and MinGW 16, the three rungs whose libstdc++ carries `<inplace_vector>`. The inplace column exists at either standard and on every standard library: its blocks are a `std::inplace_vector` where the library has one, and elsewhere a `boost::container::static_vector`, for which its headers, which the umbrellas then leave out, are included directly and `Boost::container` linked. Only over `std::inplace_vector` are the inplace owners usable in a constant expression, and `XSTD_BITS_HAS_CONSTEXPR_INPLACE` is defined exactly there, for code to test with `#ifdef`; over `static_vector` their copies are not `noexcept` either, as `static_vector`'s own are not, while their `swap` is `noexcept` over both, as `[inplace.vector.modifiers]` declares it. **The current [working draft](https://eel.is/c++draft/) is what the interfaces are measured against**, because a counterpart's synopsis is a moving target and the newest one is the one worth answering. So `std::bitset`'s `basic_string_view` constructor ([P2697R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2697r1.pdf)) and its `charT` Constraints ([LWG 4294](https://cplusplus.github.io/LWG/issue4294)) are here even though C++23 has neither, and the proxy carries the hidden-friend `swap`s of [P3612R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3612r1.html) and not the static `swap(reference, reference)` that paper moved to `[depr.vector.bool.swap]`.
 
-Note that the benchmarks and unit tests depend on [Boost](https://www.boost.io/), [Google Benchmark](https://github.com/google/benchmark) and [range-v3](https://github.com/ericniebler/range-v3). 
+CI covers the toolchains in the table below, and no older ones. The test suite and the benchmarks have dependencies of
+their own, [Boost](https://www.boost.io/), [Google Benchmark](https://github.com/google/benchmark) and
+[range-v3](https://github.com/ericniebler/range-v3) among them, which [CONTRIBUTING.md](CONTRIBUTING.md#test-suite-requirements)
+lists; none of them is needed to use the library.
 
 ## Installation
-
 
 The library is header-only and its CMake target carries everything a consumer needs: the include directories, the `xstd-ints` and `xstd-misc` dependencies, and `cxx_std_23`. Link `xstd::bits` and you are done — there is no `target_include_directories` or `CMAKE_CXX_STANDARD` to set on your side.
 
@@ -487,17 +487,7 @@ libraries) in both Debug and Release mode:
 | Android | Clang | libc++ | NDK r30: API 35, 36, 37 | — | — | [![Android](https://github.com/rhalbersma/xstd-bits/actions/workflows/android.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/android.yml) |
 | iOS | Apple Clang | libc++ | Xcode 26.3, 26.6, 27: iOS 18, 26, 27 | — | — | [![iOS](https://github.com/rhalbersma/xstd-bits/actions/workflows/ios.yml/badge.svg)](https://github.com/rhalbersma/xstd-bits/actions/workflows/ios.yml) |
 
-The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node, where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow adds the other 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no `__int128`.
-
-The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so it is the slowest leg a pull request runs, and the weekly canary dispatches it on `main`.
-
-The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at `-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request, and the weekly canary dispatches them on `main`.
-
-`Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that leg tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run. The `Linux | GCC` row keeps its `17-SVN` — that ladder is unaffected.
-
-`MSVC` has its `Stable` entry back, and what it cost is worth recording. Two things stood between MSVC 17 (VS 2022) and this library. The first was alias-template deduction: `bit_set_view`, `bit_span` and `bit_subspan` were aliases, and `error C2976: 'xstd::bit_set_view': too few template arguments` is what MSVC 17 made of that. Making the views class templates with their own deduction guides settled it, for reasons of its own. The second was a ledger the rung's absence had opened: with no MSVC 17 leg to answer to, `decay_copy` became `auto(x)` ([P0849R8](https://wg21.link/P0849R8), which MSVC 17 does not implement) and a `typename` came off a constrained type-parameter's default argument. Both are back — a three-line helper in each of two adaptors, and one keyword under a `NOLINT` — which is the whole price of the rung. [design.md#the-views-are-the-adaptors](doc/design.md#the-views-are-the-adaptors) records the trade.
-
-Every leg above passes. The library no longer uses the C++23 range adaptors libc++ has not implemented (`views::cartesian_product`, `views::adjacent`, `views::pairwise_transform`, `views::stride`), and the tests probe for `<flat_set>` rather than assuming it, so the `Clang | libc++` and `Apple Clang` rows and the `Clang-CL` VS 2022 legs build and run like the rest.
+[CONTRIBUTING.md](CONTRIBUTING.md#the-ci-matrix) says what each channel is, and which legs run beyond the table.
 
 Beyond the compilers, CI holds coverage at 100%, tests the tests by mutation, consumes the library through
 `find_package`, `add_subdirectory` and `FetchContent`, runs the sanitizers, analyzes the code with Clang-Tidy, MSVC's `/analyze` and CodeQL, and builds the
@@ -513,7 +503,6 @@ documentation site:
 [![Documentation](https://github.com/rhalbersma/xstd-bits/actions/workflows/pages.yml/badge.svg)](https://rhalbersma.github.io/xstd-bits/)
 
 ## License
-
 
 <pre>
          Copyright Rein Halbersma 2014-2026.
