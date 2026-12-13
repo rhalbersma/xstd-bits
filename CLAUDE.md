@@ -321,7 +321,8 @@ possible, and the work relies on them rather than on whatever happens to be inst
 Never build with whatever `g++` or `clang++` happen to resolve to. Ubuntu 24.04 ships GCC 13, which rejects
 `-std=c++2c` outright, so the default compiler cannot build this library at all, and a check that quietly falls
 back to a cut-down reproduction proves less than it appears to. What `ci-local.sh` cannot cover, MSVC, clang-cl,
-MinGW, Apple Clang, Emscripten, s390x, Android and iOS, is CI's alone; say so rather than claim it was checked.
+MinGW, Apple Clang, Emscripten, s390x, Android, iOS, CodeQL, the libc++ legs of the two newer rungs, and the sanitizer,
+consumption, fuzzing and mutation jobs, is CI's alone; say so rather than claim it was checked.
 
 MSVC is the one CI's alone that can still be asked first. [`tools/msvc-check.py`](tools/msvc-check.py) compiles test
 sources on Compiler Explorer's MSVC, VS 2022 and the newest, with the ladder's flags: `--changed` takes the tests a
