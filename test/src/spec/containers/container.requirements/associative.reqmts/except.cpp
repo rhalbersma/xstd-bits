@@ -3,6 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#ifdef _MSC_VER
+
+// Inserting a key past max_size() always throws, and MSVC's x86 optimizer calls the code after the throw unreachable.
+#pragma warning(disable : 4702)
+
+#endif
+
 #include <test/container/allocator.hpp> // basic_guarantee
 #include <test/for_each_type.hpp>       // for_each_type
 #include <test/set/primitives.hpp>      // mem_clear_erase_nothrow, mem_insert_or_nothing, mem_swap_nothrow

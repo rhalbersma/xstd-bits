@@ -85,17 +85,26 @@ jobs:
       build_types: Debug
       cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
 
-  # The name branch protection requires: green when the ladder and the suites passed, or when the pull request changes
-  # nothing they build.
+  # x86-64-v3 turns on BMI2, whose PEXT and PDEP the portable kernels stand in for on every leg above. One rung
+  # and one build type suffice, the instructions being the processor's rather than the compiler's.
+  gcc_bmi2:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -march=x86-64-v3
+
+  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, std_test_suites ]
+    needs: [ changes, gcc_ladder, gcc_cxx26, i686, hardened, std_test_suites, gcc_bmi2 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.gcc_ladder.result }}
-          SUITES: ${{ needs.std_test_suites.result }}
-        run: test "${BUILD}" = false || { test "${RESULT}" = success && test "${SUITES}" = success; }
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

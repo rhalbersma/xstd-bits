@@ -44,15 +44,15 @@ jobs:
       tiers: qualification
       cmake_args: -DXSTD_BITS_CXX_STANDARD=26
 
-  # The name branch protection requires: green when the ladder passed, or when the pull request changes nothing it builds.
+  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
     name: mingw / all
-    needs: [ changes, mingw_ladder ]
+    needs: [ changes, mingw_ladder, mingw_cxx26 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.mingw_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

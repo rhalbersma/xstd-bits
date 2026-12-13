@@ -54,17 +54,15 @@ jobs:
       build_types: Debug
       cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
 
-  # The name branch protection requires: green when the ladder and the suites passed, or when the pull request changes
-  # nothing they build.
+  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
     name: clang_libcxx / all
-    needs: [ changes, clang_libcxx_ladder, std_test_suites ]
+    needs: [ changes, clang_libcxx_ladder, hardened, std_test_suites ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.clang_libcxx_ladder.result }}
-          SUITES: ${{ needs.std_test_suites.result }}
-        run: test "${BUILD}" = false || { test "${RESULT}" = success && test "${SUITES}" = success; }
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

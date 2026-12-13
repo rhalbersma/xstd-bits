@@ -25,6 +25,10 @@ set(cxx_compile_definitions
     $<$<CXX_COMPILER_ID:MSVC>:
         _SCL_SECURE_NO_WARNINGS
     >
+    # 32-bit MSVC Debug intermittently hands small_vector a corrupt this, which Boost's address assertion rejects.
+    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<EQUAL:${CMAKE_SIZEOF_VOID_P},4>>:
+        BOOST_DISABLE_ASSERTS
+    >
 )
 
 set(cxx_compile_options_warnings

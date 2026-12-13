@@ -24,7 +24,20 @@ jobs:
     uses: ./.github/workflows/changes.yml
 
   # wasm32 under node: a 32-bit size_t like i686, but 8-byte alignment for 64-bit integers and a native __int128, so it catches what i686 cannot.
-  wasm32:
+  wasm32_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+
+  # The name branch protection requires: green when the ladder passed, or when the pull request changes nothing it builds.
+  all:
+    name: wasm32 / all
+    needs: [ changes, wasm32_ladder ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every leg succeeded, or none was needed
+        env:
+          BUILD: ${{ needs.changes.outputs.build }}
+          RESULT: ${{ needs.wasm32_ladder.result }}
+        run: test "${BUILD}" = false || test "${RESULT}" = success
