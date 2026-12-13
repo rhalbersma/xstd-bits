@@ -143,9 +143,9 @@ BOOST_AUTO_TEST_CASE(TheIntegerSquareRootIsExactAndTotal)
 
         // And at widths where a floating-point isqrt would start rounding the wrong way, as far as size_t reaches.
         BOOST_CHECK_EQUAL(opt::detail::isqrt(1UZ << 20UZ), 1UZ << 10UZ);
-        constexpr auto root_bits = std::min(26, (std::numeric_limits<std::size_t>::digits / 2) - 1);
-        BOOST_CHECK_EQUAL(opt::detail::isqrt((1UZ << (2 * root_bits)) - 1UZ), (1UZ << root_bits) - 1UZ);
-        BOOST_CHECK_EQUAL(opt::detail::isqrt(1UZ << (2 * root_bits)), 1UZ << root_bits);
+        constexpr auto root_bits = std::min(26UZ, (static_cast<std::size_t>(std::numeric_limits<std::size_t>::digits) / 2UZ) - 1UZ);
+        BOOST_CHECK_EQUAL(opt::detail::isqrt((1UZ << (2UZ * root_bits)) - 1UZ), (1UZ << root_bits) - 1UZ);
+        BOOST_CHECK_EQUAL(opt::detail::isqrt(1UZ << (2UZ * root_bits)), 1UZ << root_bits);
 }
 
 // generate_candidates is total in n: below two there is nothing to sift, which is an answer.
