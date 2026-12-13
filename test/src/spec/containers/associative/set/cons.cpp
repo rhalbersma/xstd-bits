@@ -67,7 +67,8 @@ BOOST_AUTO_TEST_CASE(SetComp)
                 // An allocator argument only where the owner takes an allocator, by this library's design.
                 static_assert(has_comp_allocator_constructor<T> == takes_allocator_v<T>);
                 // Each key_compare is stateless, so a comparator argument is accepted and changes nothing.
-                BOOST_CHECK(T(typename T::key_compare()).empty()); // [set.cons]/1
+                auto const s = T(typename T::key_compare());
+                BOOST_CHECK(s.empty()); // [set.cons]/1
         });
 }
 
