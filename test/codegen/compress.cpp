@@ -20,10 +20,10 @@ extern "C" {
 
 // A set packed into an integer is a PEXT per block, shifted past the positions of the blocks before it, with no branch.
 // CHECK-LABEL: codegen_compress_set1:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pext\s}}
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call|pext)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pext[[:space:]]}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call|pext)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_compress_set1(set1 const* x, set1 const* m)
         -> std::uint64_t
 {
@@ -37,14 +37,14 @@ extern "C" {
 }
 
 // CHECK-LABEL: codegen_compress_set3:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pext\s}}
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pext\s}}
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pext\s}}
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call|pext)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pext[[:space:]]}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pext[[:space:]]}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pext[[:space:]]}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call|pext)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_compress_set3(set3 const* x, set3 const* m)
         -> std::uint64_t
 {
