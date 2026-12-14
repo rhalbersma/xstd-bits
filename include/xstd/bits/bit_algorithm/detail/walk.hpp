@@ -112,7 +112,7 @@ template<bool Reverse, class R, class F>
 constexpr auto walk(R const& r, F& f)
         -> void
 {
-        auto const& c = storage_access::bits(r);
+        auto const& c   = storage_access::bits(r);
         using bits_type = std::remove_cvref_t<decltype(c)>;
         if constexpr (bits_type::has_zero_capacity or bits_type::extent == 0UZ) {
                 return;
