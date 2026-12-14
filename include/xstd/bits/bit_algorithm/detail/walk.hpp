@@ -113,7 +113,9 @@ constexpr auto walk(R const& r, F& f)
         -> void
 {
         auto const& c = storage_access::bits(r);
-        if constexpr (reads_keys<R>) {
+        if constexpr (std::remove_cvref_t<decltype(c)>::has_zero_capacity) {
+                return;
+        } else if constexpr (reads_keys<R>) {
                 using key_type     = std::remove_cvref_t<R>::key_type;
                 using mapping_type = std::remove_cvref_t<R>::key_mapping_type;
                 if constexpr (Reverse != descends<R>) {
