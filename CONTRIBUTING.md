@@ -17,7 +17,7 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg a pull request runs is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`), the `libc++` legs and the `Clang-CL` VS 2022 legs: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`. [The CI matrix](#the-ci-matrix) says which legs run beyond the table, and which a pull request does not run.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg a pull request runs is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`), the `libc++` legs and the `Clang-CL` VS 2022 legs: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`. Apple Clang and iOS run only from the canary, since GitHub's macOS arm64 runners are too scarce for pull requests, so neither is a required check. [The CI matrix](#the-ci-matrix) says which legs run beyond the table, and which a pull request does not run.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode. The Standard clauses under `test/src/spec/` run without the static analyzer, whose cost grows with every declaration a clause checks over every type; the library stays under it through `test/src/bits/`.
 - **MSVC's `/analyze` is clean.** The [MSVC-Analyze workflow](.github/workflows/msvc-analyze.yml) fills the same role on the MSVC side, on the three rungs the `msvc` ladder covers.
 - **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress.
@@ -416,7 +416,6 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
-| `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
 | `audit / audit` | `tools/audit.py` over `doc/audit/`, then cpp-ci's audit: the rendered stubs and scripts against `.github/cpp-ci.toml`, the include comments and the qualified `ranges::` over the sources, and the layering over `include/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
@@ -428,7 +427,6 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `consumption / Consume` | the three CMake consumption models |
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
-| `ios / all` | the iOS Simulator at iOS 18, 26 and 27 |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
