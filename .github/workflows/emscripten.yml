@@ -29,7 +29,7 @@ jobs:
   wasm32_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@04afd58215dbd266bbab942014f9f84cc11928bf # v0.19.0
+    uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@7266f36743b33848e310b6d32534bb087f1a0388 # v0.19.0
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:

@@ -26,7 +26,7 @@ on:
 
 jobs:
   coverage:
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@04afd58215dbd266bbab942014f9f84cc11928bf # v0.19.0
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@7266f36743b33848e310b6d32534bb087f1a0388 # v0.19.0
     with:
       # No benchmarks, hardened or no-exceptions tests: their instantiations count apart, uncovered by construction.
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=OFF -DXSTD_BITS_BUILD_HARDENED_TESTS=OFF -DXSTD_BITS_BUILD_NO_EXCEPTIONS_TESTS=OFF
