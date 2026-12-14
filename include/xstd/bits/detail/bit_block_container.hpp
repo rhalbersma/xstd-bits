@@ -51,24 +51,19 @@
 
 namespace xstd::bits::detail {
 
-// The width a span of blocks implies: all of its bits, for as long as the span is that long. Above every width.
-inline constexpr auto blocks_extent = std::dynamic_extent - 1UZ;
-
 // A span of a dynamic extent, over blocks of any constness.
 template<class Blocks>
 concept dynamic_span = requires { typename Blocks::element_type; } and std::same_as<Blocks, std::span<typename Blocks::element_type>>;
 
-// The width a range of blocks names by its own type: its fixed width, all of a dynamic span, else its capacity.
+// The width a range of blocks names by its own type: its fixed width, a dynamic span's length, else its capacity.
 template<class Blocks>
 consteval auto default_extent() noexcept
         -> std::size_t
 {
-        if constexpr (not bit_block_range<Blocks>) {
+        if constexpr (not bit_block_range<Blocks> or dynamic_span<Blocks>) {
                 return std::dynamic_extent;
         } else if constexpr (xstd::bit_blocks_extent_v<Blocks> != std::dynamic_extent) {
                 return xstd::bit_blocks_extent_v<Blocks>;
-        } else if constexpr (dynamic_span<Blocks>) {
-                return blocks_extent;
         } else {
                 return bit_blocks_capacity_v<Blocks>;
         }
@@ -290,7 +285,7 @@ public:
 
         // A width that is a member and moves under growth; the other run-time width is the span's own length.
         static constexpr bool has_stored_size = resizable_bit_blocks<Blocks>;
-        static constexpr bool has_static_size = not has_stored_size and N != blocks_extent;
+        static constexpr bool has_static_size = not has_stored_size and N != std::dynamic_extent;
 
         // A run-time width under a capacity the type carries, which is N and may stop short of the blocks' last bit.
         static constexpr bool has_static_capacity = has_stored_size and N != std::dynamic_extent;
@@ -306,8 +301,9 @@ public:
 
         [[nodiscard]] static constexpr auto static_capacity() noexcept
                 -> std::size_t
+                requires has_static_capacity
         {
-                return has_static_capacity ? N : 0UZ;
+                return N;
         }
 
         // The width as a type, dynamic_extent where there is none: asked before an object exists.

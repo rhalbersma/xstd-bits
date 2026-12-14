@@ -148,7 +148,7 @@ struct fixed_sizes : Members
 };
 
 // A run-time width under a capacity the type carries: the width a function, the capacity a constant.
-template<class Members, std::size_t Capacity>
+template<class Members, class Bits>
 struct inplace_sizes : Members
 {
         using Members::Members;
@@ -166,8 +166,8 @@ struct inplace_sizes : Members
         }
 
         // [inplace.vector.capacity] makes both static, and they can be constants: the capacity is the type's.
-        static constexpr std::integral_constant<std::size_t, Capacity> max_size = {};
-        static constexpr std::integral_constant<std::size_t, Capacity> capacity = {};
+        static constexpr std::integral_constant<std::size_t, std::remove_const_t<Bits>::static_capacity()> max_size = {};
+        static constexpr std::integral_constant<std::size_t, std::remove_const_t<Bits>::static_capacity()> capacity = {};
 
         [[nodiscard]] friend auto operator==(inplace_sizes const&, inplace_sizes const&) -> bool = default;
 };
@@ -225,7 +225,7 @@ using sizes_t = std::conditional_t<
         fixed_sizes<members_t<Bits, Store, W, Derived, E>, static_size<Bits, Store, W, E>()>,
         std::conditional_t<
                 can_grow<Bits, Store>() and std::remove_const_t<Bits>::has_static_capacity,
-                inplace_sizes<members_t<Bits, Store, W, Derived, E>, std::remove_const_t<Bits>::static_capacity()>,
+                inplace_sizes<members_t<Bits, Store, W, Derived, E>, Bits>,
                 run_time_sizes<members_t<Bits, Store, W, Derived, E>, Bits, Store, W>>>;
 
 } // namespace sequence
@@ -340,7 +340,10 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                         : m_ptr(ptr)
                         , m_idx(idx)
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                 }
 
         public:
@@ -378,7 +381,10 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                 [[nodiscard]] constexpr auto operator*() const noexcept
                         -> reference
                 {
-                        assert(m_ptr != nullptr);
+                        // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                        if !consteval {
+                                assert(m_ptr != nullptr);
+                        }
                         assert(m_idx < m_ptr->size());
                         return {m_ptr, m_idx};
                 }
@@ -1398,7 +1404,10 @@ private:
                 : m_ptr(ptr)
                 , m_idx(idx)
         {
-                assert(m_ptr != nullptr);
+                // GCC's -fsanitize=null makes an inline variable's address non-constant against nullptr
+                if !consteval {
+                        assert(m_ptr != nullptr);
+                }
         }
 
 public:
