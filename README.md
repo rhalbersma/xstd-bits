@@ -1,10 +1,8 @@
 # Bitwise extensions to the C++ Standard Library
 
-> "The reasonable man adapts himself to the world: the unreasonable one persists
-> in trying to adapt the world to himself. Therefore all progress depends on the
-> unreasonable man."
+> "...and all the pieces matter."
 >
-> — George Bernard Shaw, *Man and Superman* (1903), "Maxims for Revolutionists"
+> — Lester Freamon, *The Wire* (2002), season 1, episode 6, "The Wire"
 
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
