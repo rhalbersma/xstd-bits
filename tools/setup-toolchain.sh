@@ -23,8 +23,5 @@ case "${1:-}" in
 esac
 cpp_ci="$("${root}/tools/cpp-ci.sh")"
 exec "${cpp_ci}/tools/setup-toolchain.sh" "$@" \
-        --requirements "${root}/tools/clang-format-requirements.txt" \
-        --requirements "${root}/tools/cmake-requirements.txt" \
-        --requirements "${root}/tools/filecheck-requirements.txt" \
         --apt librange-v3-dev,libbenchmark-dev \
         "${boost[@]}"

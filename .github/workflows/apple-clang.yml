@@ -30,7 +30,7 @@ jobs:
   apple_clang_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
+    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@1ff250f85bb4b7815bc4b6d2e9839137d41f51f9 # v0.20.0
     with:
       reduce_on_pr: true
 
