@@ -29,7 +29,7 @@ jobs:
   clang_tidy_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/clang-tidy.yml@7266f36743b33848e310b6d32534bb087f1a0388 # v0.19.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-tidy.yml@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
     with:
       # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
       self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
