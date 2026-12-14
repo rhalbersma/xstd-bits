@@ -60,12 +60,10 @@ template<class Blocks>
 consteval auto default_extent() noexcept
         -> std::size_t
 {
-        if constexpr (not bit_block_range<Blocks>) {
+        if constexpr (not bit_block_range<Blocks> or dynamic_span<Blocks>) {
                 return std::dynamic_extent;
         } else if constexpr (xstd::bit_blocks_extent_v<Blocks> != std::dynamic_extent) {
                 return xstd::bit_blocks_extent_v<Blocks>;
-        } else if constexpr (dynamic_span<Blocks>) {
-                return std::dynamic_extent;
         } else {
                 return bit_blocks_capacity_v<Blocks>;
         }
