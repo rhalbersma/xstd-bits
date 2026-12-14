@@ -711,7 +711,7 @@ view[17] = true;
 `std::set<std::size_t>` a node per key; `bit_array<N>`, `bit_inplace_vector<N>`, `bit_valarray` and `bit_set` spend a
 bit. `std::vector<bool>` is packed already, and `bit_vector` is that packing under a vector's name. None of these
 needs a section: the type changes and the code around it stays, as each answers its counterpart's synopsis
-([README](../README.md#which-one-do-i-want)), with these exceptions:
+([guide](guide.md#which-one-do-i-want)), with these exceptions:
 
 - `[vector.bool]`'s `flip()` and deprecated static `swap` are left out, and so is `array`'s and `inplace_vector`'s
   `data()`, which a packed bit has no address for.

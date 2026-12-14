@@ -25,6 +25,7 @@ hooks:
 
 nav:
   - Overview: index.md
+  - Guide: guide.md
   - Reference:
     - reference/index.md
     - bit.hpp:
