@@ -419,7 +419,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `actionlint / actionlint` | workflow syntax |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
-| `audit` | `tools/audit.py` over `doc/audit/`, then cpp-ci's audit: the rendered stubs and scripts against `.github/cpp-ci.toml`, the include comments and the qualified `ranges::` over the sources, and the layering over `include/` |
+| `audit / audit` | `tools/audit.py` over `doc/audit/`, then cpp-ci's audit: the rendered stubs and scripts against `.github/cpp-ci.toml`, the include comments and the qualified `ranges::` over the sources, and the layering over `include/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
 | `clang_format / clang-format` | `clang-format --dry-run --Werror` against [`.clang-format`](.clang-format) |
@@ -434,9 +434,9 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
+| `pages / site` | `mkdocs build --strict`: every page and anchor a link names exists |
 | `s390x / all` | GCC 15's s390x cross compiler under QEMU |
 | `sanitizers / all` | all fifteen sanitizer legs |
-| `site` | `mkdocs build --strict`: every page and anchor a link names exists |
 | `wasm32 / all` | Emscripten 6.0.12 under node |
 
 Codecov posts two more, `codecov/project` and `codecov/patch`, which carry the same 100% bar for the whole
