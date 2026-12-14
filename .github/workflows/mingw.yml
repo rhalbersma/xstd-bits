@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: MinGW
 
@@ -15,36 +17,34 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # Every rung. The WinLibs release lookup lives in cpp-ci's install-winlibs action now.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   mingw_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
     with:
-      # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
-      # the weekly canary covers it, building every rung and build type on main.
       reduce_on_pr: true
 
-  # The same C++26 leg as gcc.yml's, over the other libstdc++ toolchain: no leg at C++23 holds the inplace column
-  # in std::inplace_vector. The qualification rung is MinGW 16, this ladder having no development rung -- WinLibs
-  # publishes no snapshot.
+  # The same C++26 leg as GCC's, over the other libstdc++ toolchain. The qualification rung is MinGW 16, this ladder
+  # having no development rung: WinLibs publishes no snapshot.
   mingw_cxx26:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
     with:
       tiers: qualification
       cmake_args: -DXSTD_BITS_CXX_STANDARD=26
 
-  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: mingw / all
     needs: [ changes, mingw_ladder, mingw_cxx26 ]

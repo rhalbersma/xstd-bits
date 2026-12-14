@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: iOS
 
 permissions:
@@ -15,22 +17,21 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladder builds; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # iOS 18, 26 and 27 on arm64: each release's deployment target, which turns libc++'s availability markup on, and
-  # the tests run on that release's own simulator runtime.
+  # Every rung the shared workflow resolves.
   ios_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/ios.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/ios.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
 
-  # The name branch protection requires: green when the ladder passed, or when the pull request changes nothing it builds.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: ios / all
     needs: [ changes, ios_ladder ]
@@ -40,5 +41,5 @@ jobs:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.ios_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

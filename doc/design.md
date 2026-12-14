@@ -2410,7 +2410,7 @@ lookup, so `std::copy` and `std::ranges::copy` land on two names, as they are tw
 the other end, so they share the name and part by arity and constraint: one takes two iterators of ours, the other one
 unsigned integer. The iterator operations live in `xstd::ranges` too, as `std::ranges::advance` and its siblings do. Inside
 `namespace xstd`, an unqualified `ranges::` finds `xstd::ranges` before `std::ranges` or range-v3's `::ranges`, so
-`tools/qualified_ranges.py`, run by the Audit job, fails on a `ranges::` that names none of the three.
+cpp-ci's audit, run by the Audit job, fails on a `ranges::` that names none of the three.
 
 **Which algorithms get a `bit_` form.** Every algorithm of `<algorithm>` but the subrange searches (`search`,
 `search_n`, `find_end` and `contains_subrange`), so a port finds the name it looks for rather than a note saying which

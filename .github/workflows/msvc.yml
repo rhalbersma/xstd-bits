@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: MSVC
 
@@ -15,52 +17,51 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # All three rungs. C2976 went when the views became class templates with their own deduction guides, and the two workarounds the rung had paid for -- decay_copy in place of auto(x), one typename on a constrained parameter -- are back, so MSVC 17 builds this again.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   msvc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
     with:
+      # All three rungs: the views are class templates with their own deduction guides, which MSVC 17 builds.
       tiers: stable,qualification,development
-      # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
-      # the weekly canary covers it, building every rung and build type on main.
       reduce_on_pr: true
 
-  # The MSVC STL's own tests of the containers with a counterpart, at the stable rung's tag, built against the library they
-  # are written for, whose internals their support headers reach. One rung in Debug, since what is under test is the
-  # mapping onto the subjects, not the compiler.
-  std_test_suites:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
-    with:
-      tiers: stable
-      build_types: Debug
-      cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
-
-  # 32-bit MSVC: a 32-bit size_t, 8-byte alignment for 64-bit members, and the STL's portable 128-bit integer. One rung;
-  # Release too, as the optimizer is under test.
+  # 32-bit MSVC: 8-byte alignment for 64-bit members, and no 128-bit integer of the compiler's own. One rung; Release
+  # too, as the optimizer is under test.
   msvc_x86:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
     with:
       arch: x86
       tiers: qualification
       build_types: Release,Debug
 
-  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
+  std_test_suites:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
+    with:
+      tiers: stable
+      build_types: Debug
+      cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
+
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: msvc / all
-    needs: [ changes, msvc_ladder, std_test_suites, msvc_x86 ]
+    needs: [ changes, msvc_ladder, msvc_x86, std_test_suites ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

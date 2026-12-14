@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2026.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: Compile budget
 
@@ -22,9 +24,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5% fails.
+  # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
+  # fails.
   compile_budget:
-    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
     with:
       glob: xstd/**/*.hpp
       # The headers users include; a detail header is costed through the public ones that include it.

@@ -3,9 +3,12 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Claims
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,33 +26,15 @@ jobs:
   # and at cpp-ci's main: the first is what CI runs, the second what a repin would run.
   matrix:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Compare the README's matrix with cpp-ci's toolchain table
-        run: |
-          set -uo pipefail
-          pins="$(grep -ho -E 'rhalbersma/cpp-ci/[^@ ]+@[0-9a-f]{40}' .github/workflows/*.yml | sed 's/.*@//' | sort -u)"
-          if [ "$(wc -l <<< "${pins}")" -ne 1 ]; then
-            echo "::error::the workflows call cpp-ci at more than one commit: $(tr '\n' ' ' <<< "${pins}")"
-            exit 1
-          fi
-          status=0
-          for ref in "${pins}" main; do
-            table="${RUNNER_TEMP}/toolchains-${ref}.json"
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/rhalbersma/cpp-ci/${ref}/.github/actions/toolchain/toolchains.json" \
-              -o "${table}" || { status=1; continue; }
-            echo "== cpp-ci at ${ref}"
-            python3 -I tools/check-readme-matrix.py "${table}" || status=1
-          done
-          exit "${status}"
+      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
 
   report:
-    needs: [matrix]
+    needs: [ matrix ]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     permissions:
@@ -60,11 +45,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          MATRIX: ${{ needs.matrix.result }}
+          RESULTS: matrix=${{ needs.matrix.result }}
         run: |
           set -euo pipefail
           title="The weekly claims check failed"
-          body="$(printf '[This run](%s) failed:\n\n- matrix: %s\n' "${RUN}" "${MATRIX}")"
+          body="$(printf '[This run](%s) failed:\n\n' "${RUN}"; for result in ${RESULTS}; do printf -- '- %s: %s\n' "${result%%=*}" "${result#*=}"; done)"
           open="$(gh issue list --repo "${REPO}" --state open --search "in:title \"${title}\"" --json number --jq '.[0].number // empty')"
           if [ -n "${open}" ]; then
             gh issue comment "${open}" --repo "${REPO}" --body "${body}"

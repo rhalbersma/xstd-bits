@@ -3,13 +3,12 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# rhalbersma/cpp-ci's adapters, at the commit the workflows pin, read from one of them so the two cannot drift apart.
-file(STRINGS ${PROJECT_SOURCE_DIR}/.github/workflows/clang-libc++.yml cpp_ci_line REGEX "rhalbersma/cpp-ci/[.]github/workflows/clang-libc[+][+][.]yml@[0-9a-f]+" LIMIT_COUNT 1)
-string(REGEX MATCH "@([0-9a-f]+)" cpp_ci_match "${cpp_ci_line}")
-set(cpp_ci_pin "${CMAKE_MATCH_1}")
-if(NOT cpp_ci_pin)
-    message(FATAL_ERROR "No rhalbersma/cpp-ci pin found in .github/workflows/clang-libc++.yml")
+# rhalbersma/cpp-ci's adapters, at the commit the workflows pin, read from the manifest every stub renders from.
+file(STRINGS "${PROJECT_SOURCE_DIR}/.github/cpp-ci.toml" cpp_ci_line REGEX "^pin = \"[0-9a-f]+\"" LIMIT_COUNT 1)
+if(NOT cpp_ci_line MATCHES "\"([0-9a-f]+)\"")
+    message(FATAL_ERROR "no cpp-ci pin in .github/cpp-ci.toml")
 endif()
+set(cpp_ci_pin "${CMAKE_MATCH_1}")
 
 include(FetchContent)
 FetchContent_Declare(
