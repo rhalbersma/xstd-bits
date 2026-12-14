@@ -290,6 +290,21 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ItRoundTripsAtCompileTime, T, Types)
         }
 }
 
+// A constant set read by another constant's initializer, as a board's squares fill its move tables at compile time.
+inline constexpr auto board_squares      = fixed_set_of<std::uint64_t, 50>{0, 7, 49};
+inline constexpr auto board_square_count = [] -> std::size_t {
+        auto count = 0UZ;
+        for ([[maybe_unused]] auto const square : board_squares) {
+                ++count;
+        }
+        return count;
+}();
+
+BOOST_AUTO_TEST_CASE(AnInlineConstantIteratesAtCompileTime)
+{
+        static_assert(board_square_count == 3UZ);
+}
+
 // Explicit both ways, not because either could fail: a reader picks the reading rather than a conversion picking it.
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheConversionsAreExplicitBothWays, T, Types)
 {
