@@ -113,7 +113,8 @@ constexpr auto walk(R const& r, F& f)
         -> void
 {
         auto const& c = storage_access::bits(r);
-        if constexpr (std::remove_cvref_t<decltype(c)>::has_zero_capacity) {
+        using bits_type = std::remove_cvref_t<decltype(c)>;
+        if constexpr (bits_type::has_zero_capacity or bits_type::extent == 0UZ) {
                 return;
         } else if constexpr (reads_keys<R>) {
                 using key_type     = std::remove_cvref_t<R>::key_type;
