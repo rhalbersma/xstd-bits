@@ -30,4 +30,4 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: rhalbersma/cpp-ci/.github/workflows/pages.yml@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0
+    uses: rhalbersma/cpp-ci/.github/workflows/pages.yml@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1

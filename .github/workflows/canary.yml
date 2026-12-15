@@ -19,7 +19,13 @@ on:
   schedule:
     - cron: '37 3 * * 4'
     - cron: '37 9 * * 4'
+  # By hand, one phase at a time: a report run beside its dispatch would read the runs before it.
   workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [ dispatch, report ]
+        default: dispatch
 
 # The workflows the dispatch job starts and the report job reads back; codeql.yml and coverage.yml run on schedules of
 # their own.
@@ -33,7 +39,7 @@ jobs:
   # Weekly, as the one run of every rung and build type: a pull request builds each ladder's floor and ceiling in Debug
   # alone.
   dispatch:
-    if: github.event.schedule != '37 9 * * 4'
+    if: github.event.schedule == '37 3 * * 4' || inputs.phase == 'dispatch'
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -51,12 +57,12 @@ jobs:
 
   # How the dispatched runs last ended, kept in one issue labelled canary while any of them fails.
   report:
-    if: github.event.schedule != '37 3 * * 4'
+    if: github.event.schedule == '37 9 * * 4' || inputs.phase == 'report'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
       issues: write
     steps:
-      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0
+      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
         with:
           workflows: ${{ env.WORKFLOWS }}
