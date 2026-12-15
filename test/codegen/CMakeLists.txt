@@ -12,11 +12,10 @@ if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
     message(FATAL_ERROR "${project_option_prefix}_BUILD_CODEGEN_TESTS has expectations for x86-64 only; this is ${CMAKE_SYSTEM_PROCESSOR}.")
 endif()
 
-# The Python port that tools/filecheck-requirements.txt pins, or LLVM's own, which reads the same directives.
+# LLVM's own, as apt.llvm.org's llvm-22-tools installs it, or unversioned where LLVM's bin directory is on the path.
 find_program(
     ${project_option_prefix}_FILECHECK
-    NAMES filecheck FileCheck
-    HINTS $ENV{HOME}/.local/bin
+    NAMES FileCheck-22 FileCheck
     REQUIRED
 )
 

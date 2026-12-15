@@ -12,14 +12,14 @@ extern "C" {
 
 // The byte table, a PDEP per byte where PDEP is fast, and under AVX-512BW one masked store with nothing to branch on.
 // CHECK-LABEL: codegen_expand_block:
-// PORTABLE-NOT: {{^\s+pdep\s}}
-// FAST-BMI2: {{^\s+pdep\s}}
-// AVX512BW-NOT: {{^\s+(j[a-z]+|call)\s}}
-// AVX512BW: {{^\s+kmovq\s}}
-// AVX512BW-NOT: {{^\s+(j[a-z]+|call)\s}}
-// AVX512BW: {{^\s+vmovdqu(8|64)\s+(zmmword ptr|ZMMWORD PTR) \[r[a-z0-9]+\], zmm}}
-// AVX512BW-NOT: {{^\s+(j[a-z]+|call)\s}}
-// AVX512BW: {{^\s+ret}}
+// PORTABLE-NOT: {{^[[:space:]]+pdep[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pdep[[:space:]]}}
+// AVX512BW-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// AVX512BW: {{^[[:space:]]+kmovq[[:space:]]}}
+// AVX512BW-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// AVX512BW: {{^[[:space:]]+vmovdqu(8|64)[[:space:]]+(zmmword ptr|ZMMWORD PTR) \[r[a-z0-9]+\], zmm}}
+// AVX512BW-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// AVX512BW: {{^[[:space:]]+ret}}
 auto codegen_expand_block(std::uint64_t block, unsigned char* bools)
         -> void
 {

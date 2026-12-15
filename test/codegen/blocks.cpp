@@ -95,8 +95,8 @@ auto codegen_word1_minus(std::uint64_t* lhs, std::uint64_t const* rhs)
 
 // The lowest key taken and removed: a count of trailing zeros, then the lowest set bit cleared.
 // CHECK-LABEL: codegen_set1_pop_front:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set1_pop_front(set1* s)
         -> std::size_t
 {
@@ -191,8 +191,8 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 
 // The reductions over three, six and eight blocks fold every block and test once, with nothing to branch on.
 // CHECK-LABEL: codegen_set3_none:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set3_none(xstd::bit_fixed_set<192> const* s)
         -> bool
 {
@@ -200,8 +200,8 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 }
 
 // CHECK-LABEL: codegen_set3_equal:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set3_equal(xstd::bit_fixed_set<192> const* lhs, xstd::bit_fixed_set<192> const* rhs)
         -> bool
 {
@@ -209,8 +209,8 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 }
 
 // CHECK-LABEL: codegen_set6_equal:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set6_equal(xstd::bit_fixed_set<384> const* lhs, xstd::bit_fixed_set<384> const* rhs)
         -> bool
 {
@@ -218,8 +218,8 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 }
 
 // CHECK-LABEL: codegen_set8_equal:
-// BRANCH-FREE-NOT: {{^\s+(j[a-z]+|call)\s}}
-// BRANCH-FREE: {{^\s+ret}}
+// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// BRANCH-FREE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set8_equal(xstd::bit_fixed_set<512> const* lhs, xstd::bit_fixed_set<512> const* rhs)
         -> bool
 {

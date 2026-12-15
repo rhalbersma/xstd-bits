@@ -9,8 +9,11 @@
 
 prefix = "XSTD_BITS"
 copyright = "2014-2026"
-pin = "395543f0dfee838275772515c86e3e022bd48ec8"
-release = "v0.19.2"
+pin = "07152eea1b20a297d954008a850f1d221769c9e1"
+release = "v0.21.0"
+
+[readme]
+repository = "rhalbersma/xstd-bits"
 
 [schedule]
 canary = "37 3 * * 4"
@@ -131,7 +134,6 @@ canary = true
 [own.proofs]
 
 [setup]
-requirements = ["tools/clang-format-requirements.txt", "tools/cmake-requirements.txt", "tools/filecheck-requirements.txt"]
 boost = "container,dynamic_bitset,hash2,test,unordered"
 apt = ["librange-v3-dev", "libbenchmark-dev"]
 

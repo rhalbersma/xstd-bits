@@ -15,34 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  pull_request:
-    branches: [ main ]
-  # The canary dispatches this weekly on main, the run its README badge shows.
+  # The weekly canary dispatches this on main; GitHub's macOS arm64 runners are too scarce for pull requests.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request changes anything a ladder builds.
-  changes:
-    uses: ./.github/workflows/changes.yml
-
-  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
-  # weekly canary builds every rung and build type on main.
+  # Every rung the shared workflow resolves.
   apple_clang_ladder:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
-    with:
-      reduce_on_pr: true
-
-  # The check branch protection requires: green when every leg passed, or when no leg was needed.
-  all:
-    name: apple_clang / all
-    needs: [ changes, apple_clang_ladder ]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Every leg succeeded, or none was needed
-        env:
-          BUILD: ${{ needs.changes.outputs.build }}
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"
+    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0

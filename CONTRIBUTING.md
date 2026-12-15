@@ -17,7 +17,7 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg a pull request runs is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`), the `libc++` legs and the `Clang-CL` VS 2022 legs: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`. [The CI matrix](#the-ci-matrix) says which legs run beyond the table, and which a pull request does not run.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg a pull request runs is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`), the `libc++` legs and the `Clang-CL` VS 2022 legs: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`. Apple Clang and iOS run only from the canary, since GitHub's macOS arm64 runners are too scarce for pull requests, so neither is a required check. [The CI matrix](#the-ci-matrix) says which legs run beyond the table, and which a pull request does not run.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode. The Standard clauses under `test/src/spec/` run without the static analyzer, whose cost grows with every declaration a clause checks over every type; the library stays under it through `test/src/bits/`.
 - **MSVC's `/analyze` is clean.** The [MSVC-Analyze workflow](.github/workflows/msvc-analyze.yml) fills the same role on the MSVC side, on the three rungs the `msvc` ladder covers.
 - **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress.
@@ -38,7 +38,7 @@ This repository enforces its quality bar through CI rather than through review d
 - **Every cited paragraph is inventoried, and every inventoried one is accounted for.** The [Audit workflow](.github/workflows/audit.yml) runs `python3 tools/audit.py`, which checks the paragraph inventories under [`doc/audit/`](doc/audit) against the citations under `test/`: an answered row needs a citation, a cited paragraph needs a row, and a paragraph not answered needs a note saying why.
 - **What no compiler checks holds.** The same job runs cpp-ci's audit after `tools/audit.py`: every workflow stub and `tools/cpp-ci.sh`, `tools/setup-toolchain.sh` and `tools/ci-local.sh` are what [`.github/cpp-ci.toml`](.github/cpp-ci.toml) renders, and every other workflow is listed there as this repository's own; every name an include's trailing comment lists is one its file uses, over `include/`, `test/`, `benchmark/` and `examples/`; and every `ranges::` in those trees is written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3), since inside `namespace xstd` an unqualified `ranges::` finds this library's `xstd::ranges` first. Edit the manifest, never a rendered file, and render with `python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write`.
 - **The headers are layered.** The same job runs [rhalbersma/cpp-ci](https://github.com/rhalbersma/cpp-ci)'s layering action over [`tools/layering.toml`](tools/layering.toml), which names each folder's kind. It fails if the shared `include/xstd/bits/detail/` includes a public xstd-bits header, if two folders under `include/xstd/bits/` include each other's headers, directly or through others, or if one container family includes another, if any header but an umbrella or one under `ext/` includes a public header, or if a folder's own `detail/` header is included from another folder, and on a folder the configuration does not classify.
-- **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test and benchmark source against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked.
+- **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format-22 --dry-run --Werror` over every header, test and benchmark source against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format-22 -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
 - **The documented consumption methods work.** The [Consumption workflow](.github/workflows/consumption.yml) builds a consumer using `find_package`, `add_subdirectory`, and `FetchContent`.
 - **CodeQL analysis is clean.** The [CodeQL workflow](.github/workflows/codeql.yml) runs the C/C++ `security-extended` query suite.
@@ -97,7 +97,7 @@ to *use* xstd-bits:
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs the version the workflows pin, from [`tools/cmake-requirements.txt`](tools/cmake-requirements.txt) |
+| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs Kitware's from its apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) | the unit tests under `test/src/` | Declared under the `test` feature of the checked-in [`vcpkg.json`](vcpkg.json) manifest, a default feature, which the `*-vcpkg` presets resolve from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | Boost.Container, Boost.DynamicBitset, Boost.Hash2, Boost.Iterator and Boost.Unordered | the tests of the opt-in headers and the columns they compare against | Under the same `test` feature; `test/CMakeLists.txt` requires Boost.Hash2 and Boost.Container, which the tests link as a consumer of those headers would |
 | [range-v3](https://github.com/ericniebler/range-v3) | the unit tests | Required by `test/CMakeLists.txt`, and under the same `test` feature |
@@ -105,8 +105,8 @@ to *use* xstd-bits:
 | [Boost.Int128](https://github.com/cppalliance/int128) and [Abseil](https://github.com/abseil/abseil-cpp) | the 128-bit block types | Optional: an installed copy where `find_package` finds one, and otherwise a pinned commit or release tag fetched from GitHub; `-DXSTD_BITS_TEST_FETCH_BOOST_INT128=OFF` and `-DXSTD_BITS_TEST_FETCH_ABSL_INT128=OFF` build offline without them |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
 | `clang-tidy` | reproducing the clang-tidy gate | Each clang's own, which `setup-toolchain.sh` installs |
-| `clang-format` 22+ | the formatting gate | Run `clang-format -i` on changed files before pushing; older versions read `{ a * b }` in a requires-expression as a pointer declaration |
-| [FileCheck](https://pypi.org/project/filecheck/) | the codegen tests | The pure-Python port of LLVM's, pinned by hash in [`tools/filecheck-requirements.txt`](tools/filecheck-requirements.txt), which `setup-toolchain.sh` installs |
+| `clang-format` 22+ | the formatting gate | Run `clang-format-22 -i` on changed files before pushing; older versions read `{ a * b }` in a requires-expression as a pointer declaration |
+| [FileCheck](https://llvm.org/docs/CommandGuide/FileCheck.html) | the codegen tests | LLVM's own, as `FileCheck-22` from apt.llvm.org's `llvm-22-tools`, which `setup-toolchain.sh` installs |
 | [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) | building the documentation site | Hash-pinned in [`tools/mkdocs-requirements.txt`](tools/mkdocs-requirements.txt) |
 
 ### Layout and naming
@@ -176,13 +176,11 @@ in a requires-expression as a pointer declaration, so it calls files dirty that 
 the pinned commit, which brings a container as close to the GitHub Actions ladders as an Ubuntu box gets, every rung of [README.md](README.md)'s matrix and the Boost CI resolves:
 
 - GCC 15 and 16 from the Ubuntu toolchain PPA, and the GCC trunk snapshot the development rung uses, as `g++-17`;
-- clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22 and libc++ 22, from apt.llvm.org;
+- clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22, FileCheck 22 and libc++ 22, from
+  apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg, and range-v3 and Google Benchmark, from apt;
 - the coverage job's gcovr, from cpp-ci's own hash-pinned requirements;
-- the same clang-format 22 as an unversioned `clang-format`, CMake and the codegen tests' FileCheck, from PyPI, pinned
-  by hash in [`tools/clang-format-requirements.txt`](tools/clang-format-requirements.txt),
-  [`tools/cmake-requirements.txt`](tools/cmake-requirements.txt) and
-  [`tools/filecheck-requirements.txt`](tools/filecheck-requirements.txt);
+- CMake from Kitware's apt archive, Ubuntu's own being older than the 3.30 `CMakeLists.txt` requires;
 - Boost 1.92's Container, Dynamic Bitset, Hash2, Test and Unordered, the libraries [`vcpkg.json`](vcpkg.json) names,
   built by GCC 15 from Boost's CMake release tarball, checked against the SHA-256 Boost publishes, into `/usr/local`,
   and again at `-m32` into `/usr/local/i686` for the i686 leg, as CI's vcpkg builds them for its 32-bit triplet.
@@ -337,7 +335,7 @@ The unit tests show that a kernel computes the right values, but not which instr
 - **Pairs of wrappers** that must compile to the same instructions: each operation on one- and two-block `bit_fixed_set`s beside the same operation written by hand on the words it holds, and each algorithm's iterator form beside its range form over the window of the same positions. A pair that drifts apart is the library doing worse than hand-written code, or one shape doing worse than the other.
 
 ```bash
-pip install --user --break-system-packages --require-hashes -r tools/filecheck-requirements.txt
+sudo apt-get install llvm-22-tools
 cmake -S . -B build/codegen -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXSTD_BITS_BUILD_CODEGEN_TESTS=ON
 ctest --test-dir build/codegen --output-on-failure
 ```
@@ -418,11 +416,10 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
-| `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
 | `audit / audit` | `tools/audit.py` over `doc/audit/`, then cpp-ci's audit: the rendered stubs and scripts against `.github/cpp-ci.toml`, the include comments and the qualified `ranges::` over the sources, and the layering over `include/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
-| `clang_format / clang-format` | `clang-format --dry-run --Werror` against [`.clang-format`](.clang-format) |
+| `clang_format / clang-format` | `clang-format-22 --dry-run --Werror` against [`.clang-format`](.clang-format) |
 | `clang_libcxx / all` | Clang 22, 23, 24-SVN with libc++ |
 | `clang_tidy / all` | clang-tidy on all three rungs |
 | `codegen / all` | the assembly of `test/codegen/` under GCC 15 and Clang 22 |
@@ -430,7 +427,6 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `consumption / Consume` | the three CMake consumption models |
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
-| `ios / all` | the iOS Simulator at iOS 18, 26 and 27 |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
