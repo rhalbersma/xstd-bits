@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_DETAIL_STORED_MASKS_HPP
 #define XSTD_BITS_DETAIL_STORED_MASKS_HPP
 
-#include <xstd/bits/detail/intrinsic.hpp>          // popcount
+#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <ranges>                                  // iota
 #include <span>                                    // span
@@ -29,7 +29,7 @@ public:
                 -> void
         {
                 for (auto const k : std::views::iota(0UZ, m_masks.size())) {
-                        f(k, m_masks[k], detail::popcount(m_masks[k]));
+                        f(k, m_masks[k], xstd::ranges::popcount(m_masks[k]));
                 }
         }
 };

@@ -21,12 +21,12 @@
 #include <xstd/bits/detail/fill_run.hpp>                  // fill_run
 #include <xstd/bits/detail/gather_indices.hpp>            // gather_indices
 #include <xstd/bits/detail/gather_run.hpp>                // gather_run
-#include <xstd/bits/detail/intrinsic.hpp>                 // popcount
 #include <xstd/bits/detail/ownership.hpp>                 // owned_bits_t, owner_reading, storage_access, valarray_reading_tag
 #include <xstd/bits/detail/scatter.hpp>                   // scatter_and, scatter_assign, scatter_or, scatter_xor
 #include <xstd/bits/detail/slice_masks.hpp>               // slice_masks
 #include <xstd/bits/detail/stored_masks.hpp>              // stored_masks
 #include <xstd/bits/detail/word_masks.hpp>                // word_masks
+#include <xstd/ints/bit/popcount.hpp>                     // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp>        // unsigned_integer
 #include <algorithm>                                      // all_of, count
 #include <cassert>                                        // assert
@@ -229,7 +229,7 @@ public:
                 : m_masks(masks)
         {
                 for (auto const mask : m_masks) {
-                        m_size += detail::popcount(mask);
+                        m_size += xstd::ranges::popcount(mask);
                 }
         }
 

@@ -8,13 +8,13 @@
 
 #include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container_type
 #include <xstd/bits/detail/block_intersects.hpp>    // block_intersects
-#include <xstd/bits/detail/intrinsic.hpp>           // countr_zero
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag
 #include <xstd/bits/detail/shift.hpp>               // shl
+#include <xstd/ints/bit/countr_zero.hpp>            // ranges::countr_zero
 #include <algorithm>                                // equal, max, min
 #include <compare>                                  // strong_ordering
 #include <concepts>                                 // equality_comparable, same_as
-#include <cstddef>                                  // ptrdiff_t, size_t
+#include <cstddef>                                  // ptrdiff_t
 #include <ranges>                                   // begin
 
 // Each reading's equality and ordering over a bit_block_container, spelled in its primitives and named for the reading.
@@ -94,7 +94,7 @@ template<class Reading, bit_block_container_type Bits>
                 }
         }
         auto const diff   = static_cast<block_type>(x.padded_block(index) ^ y.padded_block(index));
-        auto const offset = static_cast<std::size_t>(bits::detail::countr_zero(diff));
+        auto const offset = xstd::ranges::countr_zero(diff);
         return at_first_difference<Reading>(bits::detail::block_intersects(x.padded_block(index), shl(block_type{1}, offset)), x, y, [&](Bits const& b) -> bool { return b.padded_any_above(index, offset); });
 }
 
@@ -121,7 +121,7 @@ template<class Reading, bit_block_container_type Bits>
                 if (diff == block_type{}) {
                         return std::strong_ordering::equal;
                 }
-                auto const offset = bits::detail::countr_zero(diff);
+                auto const offset = xstd::ranges::countr_zero(diff);
                 // Copied, not captured: Clang 18 cannot read a captured structured binding in a constant expression.
                 return at_first_difference<Reading>(bits::detail::block_intersects(x[index], shl(block_type{1}, offset)), x, y, [block = index, offset](Bits const& b) -> bool { return b.any_above(block, offset); });
         }

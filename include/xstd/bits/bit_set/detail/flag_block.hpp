@@ -9,18 +9,15 @@
 #include <xstd/bits/detail/bit_layout.hpp>         // bit_bytes, bits_per_byte, byte_count, bytes_bits, container_source
 #include <xstd/bits/detail/bit_least.hpp>          // least_block_t
 #include <xstd/bits/detail/bit_underlying.hpp>     // underlying_block_t
-#include <xstd/bits/detail/intrinsic.hpp>          // countr_zero, popcount
 #include <xstd/bits/detail/ordinal.hpp>            // ordinal_t
 #include <xstd/bits/detail/shift.hpp>              // shl
 #include <xstd/ints/concepts/integer.hpp>          // integer
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits/numeric_limits.hpp>     // numeric_limits
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
-#include <algorithm>                               // ranges::find_if
 #include <array>                                   // array
 #include <bitset>                                  // bitset
 #include <cstddef>                                 // size_t
-#include <iterator>                                // ranges::distance
 #include <limits>                                  // numeric_limits
 #include <ranges>                                  // views::iota
 #include <type_traits>                             // conditional_t, is_enum_v, type_identity
@@ -129,36 +126,6 @@ template<flag_mask Mask>
                 return bytes_bits<Mask, flag_width_v<Mask>>(bit_bytes<flag_width_v<Mask>>(block));
         } else {
                 return bytes_bitset<flag_width_v<Mask>>(bit_bytes<flag_width_v<Mask>>(block));
-        }
-}
-
-// The bits set in a word: one block's, or the sum over an array of them.
-template<class Word>
-[[nodiscard]] constexpr auto word_count(Word const& word) noexcept
-        -> std::size_t
-{
-        if constexpr (xstd::unsigned_integer<Word>) {
-                return popcount(word);
-        } else {
-                auto count = 0UZ;
-                for (auto const block : word) {
-                        count += popcount(block);
-                }
-                return count;
-        }
-}
-
-// The position of a word's lowest set bit, which it has.
-template<class Word>
-[[nodiscard]] constexpr auto word_countr_zero(Word const& word) noexcept
-        -> std::size_t
-{
-        if constexpr (xstd::unsigned_integer<Word>) {
-                return countr_zero(word);
-        } else {
-                using block_type = Word::value_type;
-                auto const first = std::ranges::find_if(word, [](block_type block) noexcept -> bool { return block != block_type{}; });
-                return (static_cast<std::size_t>(std::ranges::distance(word.begin(), first)) * static_cast<std::size_t>(xstd::numeric_limits<block_type>::digits)) + countr_zero(*first);
         }
 }
 

@@ -6,13 +6,14 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 
-#include <xstd/bits/detail/intrinsic.hpp>           // countl_zero, countr_zero
 #include <xstd/bits/detail/key_order.hpp>           // descends
 #include <xstd/bits/detail/ownership.hpp>           // reads_keys, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // first_position
 #include <xstd/bits/detail/shift.hpp>               // shr
 #include <xstd/bits/detail/walk_block.hpp>          // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>   // bit_reset_lowest_one
+#include <xstd/ints/bit/countl_zero.hpp>            // ranges::countl_zero
+#include <xstd/ints/bit/countr_zero.hpp>            // ranges::countr_zero
 #include <xstd/misc/concepts/specialization_of.hpp> // specialization_of
 #include <algorithm>                                // min
 #include <cstddef>                                  // size_t
@@ -47,7 +48,7 @@ constexpr auto walk_keys_up(Bits const& c, F& f)
                         }
                         block = c[index];
                 }
-                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + countr_zero(block))));
+                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + xstd::ranges::countr_zero(block))));
                 block = xstd::bit_reset_lowest_one(block);
         }
 }
@@ -70,7 +71,7 @@ constexpr auto walk_keys_down(Bits const& c, F& f)
                         }
                         block = c[index];
                 }
-                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + left_bit - countl_zero(block))));
+                f(decay_copy<Key>(KeyMapping::from_index((digits * index) + left_bit - xstd::ranges::countl_zero(block))));
                 block = drop_highest(block);
         }
 }

@@ -6,7 +6,9 @@
 #ifndef XSTD_BITS_BIT_SET_DETAIL_BIT_FLAG_MAPPING_HPP
 #define XSTD_BITS_BIT_SET_DETAIL_BIT_FLAG_MAPPING_HPP
 
-#include <xstd/bits/bit_set/detail/flag_block.hpp> // default_flag_width_v, flag_block_t, flag_mask, flag_width_v, from_block, to_block, word_bit, word_count, word_countr_zero
+#include <xstd/bits/bit_set/detail/flag_block.hpp> // default_flag_width_v, flag_block_t, flag_mask, flag_width_v, from_block, to_block, word_bit
+#include <xstd/ints/bit/countr_zero.hpp>           // ranges::countr_zero
+#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
 #include <cassert>                                 // assert
 #include <cstddef>                                 // size_t
 
@@ -32,7 +34,7 @@ public:
                 -> bool
         {
                 auto const block = bits::detail::to_block(key);
-                return bits::detail::word_count(block) == 1UZ and bits::detail::word_countr_zero(block) < N;
+                return xstd::ranges::popcount(block) == 1UZ and xstd::ranges::countr_zero(block) < N;
         }
 
         // The key has exactly one bit set; one at or above N ranks at size or above.
@@ -40,8 +42,8 @@ public:
                 -> std::size_t
         {
                 auto const block = bits::detail::to_block(key);
-                assert(bits::detail::word_count(block) == 1UZ);
-                return bits::detail::word_countr_zero(block);
+                assert(xstd::ranges::popcount(block) == 1UZ);
+                return xstd::ranges::countr_zero(block);
         }
 
         [[nodiscard]] static constexpr auto from_index(std::size_t index) noexcept

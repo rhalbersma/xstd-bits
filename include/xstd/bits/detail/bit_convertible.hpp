@@ -14,10 +14,10 @@
 #include <xstd/bits/detail/ownership.hpp>              // owned_bits_t, owner, reads, set_reading_tag, storage_access, view
 #include <xstd/bits/detail/shift.hpp>                  // partial_block_mask, shl
 #include <xstd/bits/detail/throw.hpp>                  // throw_exception
+#include <xstd/ints/bit/popcount.hpp>                  // ranges::popcount
 #include <xstd/ints/limits.hpp>                        // numeric_limits
 #include <algorithm>                                   // copy, min
 #include <array>                                       // array
-#include <bit>                                         // popcount
 #include <concepts>                                    // default_initializable, same_as
 #include <cstddef>                                     // size_t
 #include <new>                                         // bad_alloc
@@ -64,17 +64,6 @@ template<fixed_target To>
         } else {
                 return bytes_bits<To, N>(bytes);
         }
-}
-
-// The positions a run of bytes holds.
-[[nodiscard]] constexpr auto count_bytes(std::span<unsigned char const> bytes) noexcept
-        -> std::size_t
-{
-        auto count = 0UZ;
-        for (auto const byte : bytes) {
-                count += static_cast<std::size_t>(std::popcount(byte));
-        }
-        return count;
 }
 
 // What a source holds, as its width, its count and a copy of its positions; declared for an extension to specialize.
@@ -140,7 +129,7 @@ struct bit_source<T>
         [[nodiscard]] static constexpr auto count(T const& from) noexcept
                 -> std::size_t
         {
-                return count_bytes(blocks(from));
+                return xstd::ranges::popcount(blocks(from));
         }
 
         [[nodiscard]] static constexpr auto blocks(T const& from) noexcept
@@ -309,7 +298,7 @@ template<fixed_target To, class From>
         if constexpr (N % bits_per_byte != 0UZ) {
                 bytes.back() = static_cast<unsigned char>(bytes.back() & ((1U << (N % bits_per_byte)) - 1U));
         }
-        refuse_lost_positions(count_bytes(bytes), source::count(from));
+        refuse_lost_positions(xstd::ranges::popcount(bytes), source::count(from));
         return from_fixed_bytes<To>(bytes);
 }
 

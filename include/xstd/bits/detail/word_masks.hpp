@@ -7,8 +7,8 @@
 #define XSTD_BITS_DETAIL_WORD_MASKS_HPP
 
 #include <xstd/bits/detail/block_width.hpp>        // block_width
-#include <xstd/bits/detail/intrinsic.hpp>          // popcount
 #include <xstd/bits/detail/shift.hpp>              // shl
+#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <cstddef>                                 // size_t
 #include <cstdint>                                 // uint64_t
@@ -43,7 +43,7 @@ public:
                         if constexpr (digits <= word) {
                                 // A block of at most a word lies inside one word, its width being a power of two.
                                 auto const mask = static_cast<Block>(m_words[pos / word] >> (pos % word));
-                                f(k, mask, detail::popcount(mask));
+                                f(k, mask, xstd::ranges::popcount(mask));
                         } else {
                                 // A wider block spans words, the last of which may lie past width.
                                 auto mask = Block{};
@@ -52,7 +52,7 @@ public:
                                         auto const bits  = index < m_words.size() ? static_cast<Block>(m_words[index]) : Block{};
                                         mask             = static_cast<Block>(mask | shl(bits, i * word));
                                 }
-                                f(k, mask, detail::popcount(mask));
+                                f(k, mask, xstd::ranges::popcount(mask));
                         }
                 }
         }

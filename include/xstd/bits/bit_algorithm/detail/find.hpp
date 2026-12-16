@@ -7,8 +7,9 @@
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 
 #include <xstd/bits/detail/block_chunks.hpp> // find_chunk, find_chunk_down
-#include <xstd/bits/detail/intrinsic.hpp>    // countl_zero, countr_zero
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask
+#include <xstd/ints/bit/countl_zero.hpp>     // ranges::countl_zero
+#include <xstd/ints/bit/countr_zero.hpp>     // ranges::countr_zero
 #include <cstddef>                           // size_t
 
 namespace xstd::bits::detail {
@@ -34,7 +35,7 @@ template<class Bits>
                 if (block == block_type{}) {
                         return false;
                 }
-                found = k + countr_zero(block);
+                found = k + xstd::ranges::countr_zero(block);
                 return true;
         });
         return found;
@@ -54,7 +55,7 @@ template<class Bits>
                 if (block == block_type{}) {
                         return false;
                 }
-                found = k + digits - 1UZ - countl_zero(block);
+                found = k + digits - 1UZ - xstd::ranges::countl_zero(block);
                 return true;
         });
         return found;

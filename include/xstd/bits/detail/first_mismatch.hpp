@@ -6,9 +6,9 @@
 #ifndef XSTD_BITS_DETAIL_FIRST_MISMATCH_HPP
 #define XSTD_BITS_DETAIL_FIRST_MISMATCH_HPP
 
-#include <xstd/bits/detail/intrinsic.hpp> // countr_zero
-#include <algorithm>                      // min
-#include <cstddef>                        // size_t
+#include <xstd/ints/bit/countr_zero.hpp> // ranges::countr_zero
+#include <algorithm>                     // min
+#include <cstddef>                       // size_t
 
 namespace xstd::bits::detail {
 
@@ -24,7 +24,7 @@ template<class Bits>
         if (diff == typename Bits::block_type{}) {
                 return n;
         }
-        return std::min((index * Bits::bits_per_block) + static_cast<std::size_t>(countr_zero(diff)), n);
+        return std::min((index * Bits::bits_per_block) + xstd::ranges::countr_zero(diff), n);
 }
 
 } // namespace xstd::bits::detail

@@ -7,9 +7,9 @@
 #define XSTD_BITS_DETAIL_SLICE_MASKS_HPP
 
 #include <xstd/bits/detail/block_width.hpp>        // block_width, wide_block_t
-#include <xstd/bits/detail/intrinsic.hpp>          // popcount
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask, shl
 #include <xstd/ints/bit/bit_repeat.hpp>            // bit_repeat
+#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <algorithm>                               // min
 #include <array>                                   // array
@@ -72,7 +72,7 @@ public:
                 step();
                 for (auto const p : std::views::iota(0UZ, m_span)) {
                         m_masks[p]  = shl(ones, offset);
-                        m_counts[p] = detail::popcount(static_cast<Block>(m_masks[p]));
+                        m_counts[p] = xstd::ranges::popcount(static_cast<Block>(m_masks[p]));
                         step();
                 }
                 m_last_mask = static_cast<Block>(static_cast<Block>(m_masks[(m_last - m_first - 2UZ) % m_span]) & tail);
@@ -83,7 +83,7 @@ public:
         constexpr auto for_each(F f) const noexcept
                 -> void
         {
-                auto const edge = [&](std::size_t k, wide_block mask) noexcept -> void { f(k, static_cast<Block>(mask), detail::popcount(static_cast<Block>(mask))); };
+                auto const edge = [&](std::size_t k, wide_block mask) noexcept -> void { f(k, static_cast<Block>(mask), xstd::ranges::popcount(static_cast<Block>(mask))); };
                 edge(m_first, m_first_mask);
                 if (m_first + 1UZ == m_last) {
                         return;
