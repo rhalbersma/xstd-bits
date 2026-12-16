@@ -30,7 +30,7 @@ jobs:
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       # The one ladder that builds the benchmark tree; its Release legs run each benchmark once, as a smoke test.
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
@@ -41,7 +41,7 @@ jobs:
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       arch: x86
       tiers: stable
@@ -52,7 +52,7 @@ jobs:
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Release
@@ -63,7 +63,7 @@ jobs:
   gcc_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Release
@@ -74,7 +74,7 @@ jobs:
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Debug
@@ -86,7 +86,7 @@ jobs:
   gcc_cxx26:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: qualification,development
       cmake_args: -DXSTD_BITS_CXX_STANDARD=26
