@@ -47,10 +47,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
 
       - name: Install GCC
-        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
         with:
           version: "15"
           trunk: false
@@ -62,7 +62,7 @@ jobs:
 
       - name: Locate the overlay triplets
         id: overlay
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
 
       - name: Restore vcpkg binary cache
         id: vcpkg-cache
@@ -73,10 +73,10 @@ jobs:
           restore-keys: ${{ env.VCPKG_CACHE_KEY }}
 
       - name: Check out vcpkg at the pinned commit
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
 
       - name: Install the dependencies
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
         with:
           triplet: ${{ env.TRIPLET }}
           overlay_triplets: ${{ steps.overlay.outputs.triplets }}

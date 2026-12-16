@@ -29,7 +29,7 @@ jobs:
   sanitizers_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/sanitizers.yml@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+    uses: rhalbersma/cpp-ci/.github/workflows/sanitizers.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
