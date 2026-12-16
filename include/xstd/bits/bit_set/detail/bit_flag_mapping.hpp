@@ -7,8 +7,8 @@
 #define XSTD_BITS_BIT_SET_DETAIL_BIT_FLAG_MAPPING_HPP
 
 #include <xstd/bits/bit_set/detail/flag_block.hpp> // default_flag_width_v, flag_block_t, flag_mask, flag_width_v, from_block, to_block, word_bit
-#include <xstd/ints/bit/countr_zero.hpp>           // ranges::countr_zero
-#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
+#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <cassert>                                 // assert
 #include <cstddef>                                 // size_t
 

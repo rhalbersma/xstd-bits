@@ -23,7 +23,7 @@ string(TOUPPER ${project_id} project_option_prefix)             # XSTD_BITS
 option(${project_option_prefix}_WARNINGS_AS_ERRORS "Treat warnings as errors in ${PROJECT_NAME} tests and benchmarks" ${PROJECT_IS_TOP_LEVEL})
 
 # Prefer an installed xstd-ints so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
-find_package(xstd-ints 0.3.0 CONFIG QUIET)
+find_package(xstd-ints 0.4.0 CONFIG QUIET)
 if(NOT xstd-ints_FOUND)
     include(FetchContent)
     FetchContent_Declare(

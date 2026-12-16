@@ -13,7 +13,7 @@
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask
-#include <xstd/ints/bit/countr_zero.hpp>            // ranges::countr_zero
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <algorithm>                                // max, min
 #include <cassert>                                  // assert
 #include <compare>                                  // strong_ordering

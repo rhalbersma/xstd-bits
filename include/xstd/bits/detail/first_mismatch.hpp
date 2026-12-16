@@ -6,9 +6,9 @@
 #ifndef XSTD_BITS_DETAIL_FIRST_MISMATCH_HPP
 #define XSTD_BITS_DETAIL_FIRST_MISMATCH_HPP
 
-#include <xstd/ints/bit/countr_zero.hpp> // ranges::countr_zero
-#include <algorithm>                     // min
-#include <cstddef>                       // size_t
+#include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
+#include <algorithm>                            // min
+#include <cstddef>                              // size_t
 
 namespace xstd::bits::detail {
 

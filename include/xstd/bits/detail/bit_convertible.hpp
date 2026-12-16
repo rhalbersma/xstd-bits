@@ -14,7 +14,7 @@
 #include <xstd/bits/detail/ownership.hpp>              // owned_bits_t, owner, reads, set_reading_tag, storage_access, view
 #include <xstd/bits/detail/shift.hpp>                  // partial_block_mask, shl
 #include <xstd/bits/detail/throw.hpp>                  // throw_exception
-#include <xstd/ints/bit/popcount.hpp>                  // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>           // ranges::popcount
 #include <xstd/ints/limits.hpp>                        // numeric_limits
 #include <algorithm>                                   // copy, min
 #include <array>                                       // array

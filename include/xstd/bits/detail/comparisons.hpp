@@ -10,7 +10,7 @@
 #include <xstd/bits/detail/block_intersects.hpp>    // block_intersects
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag
 #include <xstd/bits/detail/shift.hpp>               // shl
-#include <xstd/ints/bit/countr_zero.hpp>            // ranges::countr_zero
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <algorithm>                                // equal, max, min
 #include <compare>                                  // strong_ordering
 #include <concepts>                                 // equality_comparable, same_as

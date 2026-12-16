@@ -26,7 +26,7 @@
 #include <xstd/bits/detail/slice_masks.hpp>               // slice_masks
 #include <xstd/bits/detail/stored_masks.hpp>              // stored_masks
 #include <xstd/bits/detail/word_masks.hpp>                // word_masks
-#include <xstd/ints/bit/popcount.hpp>                     // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>              // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp>        // unsigned_integer
 #include <algorithm>                                      // all_of, count
 #include <cassert>                                        // assert

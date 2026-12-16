@@ -11,8 +11,8 @@
 #include <xstd/bits/detail/ownership.hpp>          // storage_access
 #include <xstd/bits/detail/walk_block.hpp>         // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>  // bit_reset_lowest_one
-#include <xstd/ints/bit/countl_zero.hpp>           // ranges::countl_zero
-#include <xstd/ints/bit/countr_zero.hpp>           // ranges::countr_zero
+#include <xstd/ints/bit/ranges/countl_zero.hpp>    // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
 #include <functional>                              // invoke
 #include <optional>                                // nullopt, optional
 #include <ranges>                                  // iota

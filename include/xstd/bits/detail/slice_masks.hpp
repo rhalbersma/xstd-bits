@@ -9,7 +9,7 @@
 #include <xstd/bits/detail/block_width.hpp>        // block_width, wide_block_t
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask, shl
 #include <xstd/ints/bit/bit_repeat.hpp>            // bit_repeat
-#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <algorithm>                               // min
 #include <array>                                   // array

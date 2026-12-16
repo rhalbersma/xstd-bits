@@ -7,7 +7,7 @@
 #define XSTD_BITS_DETAIL_WALK_BLOCK_HPP
 
 #include <xstd/bits/detail/shift.hpp>              // shl
-#include <xstd/ints/bit/countl_zero.hpp>           // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countl_zero.hpp>    // ranges::countl_zero
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <cstddef>                                 // size_t

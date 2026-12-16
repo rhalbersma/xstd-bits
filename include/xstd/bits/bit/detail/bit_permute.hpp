@@ -14,7 +14,7 @@
 #include <xstd/bits/detail/ownership.hpp>          // owner, reads, set_reading_tag, storage_access
 #include <xstd/bits/detail/scatter.hpp>            // scatter_assign
 #include <xstd/bits/detail/stored_masks.hpp>       // stored_masks
-#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <cassert>                                 // assert

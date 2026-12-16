@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_DETAIL_STORED_MASKS_HPP
 #define XSTD_BITS_DETAIL_STORED_MASKS_HPP
 
-#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <ranges>                                  // iota
 #include <span>                                    // span

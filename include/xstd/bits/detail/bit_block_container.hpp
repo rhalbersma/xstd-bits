@@ -25,9 +25,9 @@
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
 #include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
-#include <xstd/ints/bit/countl_zero.hpp>                     // ranges::countl_zero
-#include <xstd/ints/bit/countr_zero.hpp>                     // ranges::countr_zero
-#include <xstd/ints/bit/popcount.hpp>                        // ranges::popcount
+#include <xstd/ints/bit/ranges/countl_zero.hpp>              // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_zero.hpp>              // ranges::countr_zero
+#include <xstd/ints/bit/ranges/popcount.hpp>                 // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp>           // unsigned_integer
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits

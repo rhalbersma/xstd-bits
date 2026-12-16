@@ -8,7 +8,7 @@
 
 #include <xstd/bits/detail/block_width.hpp>        // block_width
 #include <xstd/bits/detail/shift.hpp>              // shl
-#include <xstd/ints/bit/popcount.hpp>              // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <cstddef>                                 // size_t
 #include <cstdint>                                 // uint64_t
