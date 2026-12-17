@@ -1,8 +1,8 @@
 # Bitwise extensions to the C++ Standard Library
 
-> "...and all the pieces matter."
+> "If we wanted, we could smash them to bits."
 >
-> — Lester Freamon, *The Wire* (2002), season 1, episode 6, "The Wire"
+> — Councillor Hamann, *The Matrix Reloaded* (2003)
 
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
