@@ -7,7 +7,6 @@
 #define XSTD_BITS_DETAIL_INTRINSIC_HPP
 
 #include <xstd/bits/detail/bit_layout.hpp>         // bits_per_byte
-#include <xstd/ints/bit/bit_expand.hpp>            // bit_expand
 #include <xstd/ints/bit/detail/intrinsic/bmi2.hpp> // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
 #include <algorithm>                               // copy
 #include <array>                                   // array
@@ -23,7 +22,8 @@
 
 #elifdef XSTD_INTS_HAS_FAST_BMI2
 
-#include <cstring> // memcpy
+#include <xstd/ints/bit/bit_expand.hpp> // bit_expand
+#include <cstring>                      // memcpy
 
 #endif
 
