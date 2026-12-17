@@ -135,7 +135,7 @@ public:
 };
 ```
 
-A member that no parameter sets, as a depth counted from the parent, keeps its place among the members, and a parameter
+A member that no parameter sets, as a ply counted from the parent, keeps its place among the members, and a parameter
 with no member of its own, as a step cost added into a running total, comes after those that have one.
 
 ## What the language already says
