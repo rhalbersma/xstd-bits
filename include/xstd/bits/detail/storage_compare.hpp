@@ -9,11 +9,11 @@
 #include <xstd/bits/detail/comparable_readings.hpp> // static_width
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
-#include <xstd/bits/detail/intrinsic.hpp>           // countr_zero
 #include <xstd/bits/detail/key_order.hpp>           // descends
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <algorithm>                                // max, min
 #include <cassert>                                  // assert
 #include <compare>                                  // strong_ordering
@@ -123,7 +123,7 @@ template<class R1, class R2>
                         auto const yw = word_at(y, yf + k, yf + n);
                         if (xw != yw) {
                                 // The first difference decides, and there one side holds true and the other false.
-                                auto const first = std::uint64_t{1} << countr_zero(static_cast<std::uint64_t>(xw ^ yw));
+                                auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
                                 return (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
                         }
                 }
@@ -170,7 +170,7 @@ template<class X, class Y>
                 auto const yw = word_at(y, k, y.size());
                 if (xw != yw) {
                         // The lower key wins, unless its set ends there and the other goes on.
-                        auto const p = k + countr_zero(static_cast<std::uint64_t>(xw ^ yw));
+                        auto const p = k + xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
                         if ((xw & (std::uint64_t{1} << (p - k))) != 0U) {
                                 return holds_above(y, p) ? std::strong_ordering::less : std::strong_ordering::greater;
                         }

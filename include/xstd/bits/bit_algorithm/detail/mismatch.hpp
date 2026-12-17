@@ -8,8 +8,8 @@
 
 #include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block
 #include <xstd/bits/detail/block_chunks.hpp>       // find_chunk
-#include <xstd/bits/detail/intrinsic.hpp>          // countr_zero
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask
+#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
 #include <cstddef>                                 // size_t
 
 namespace xstd::bits::detail {
@@ -26,7 +26,7 @@ template<class X, class Y>
                 if (diff == block_type{}) {
                         return false;
                 }
-                found = k + countr_zero(diff);
+                found = k + xstd::ranges::countr_zero(diff);
                 return true;
         });
         return found;

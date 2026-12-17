@@ -22,11 +22,11 @@ on:
 jobs:
   # The installed package, found and built against by a consumer of each of CMake's three kinds.
   consumption:
-    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0
+    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       # The consumer opts in to the inplace and ext/ columns, so it find_package()s boost_container from vcpkg.
       vcpkg: true
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
-        https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
+        https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
+        https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a

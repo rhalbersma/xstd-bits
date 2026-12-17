@@ -11,10 +11,10 @@
 #include <xstd/bits/detail/compress_blocks.hpp>    // compress_blocks
 #include <xstd/bits/detail/compressed.hpp>         // compressed
 #include <xstd/bits/detail/expand_blocks.hpp>      // expand_blocks
-#include <xstd/bits/detail/intrinsic.hpp>          // popcount
 #include <xstd/bits/detail/ownership.hpp>          // owner, reads, set_reading_tag, storage_access
 #include <xstd/bits/detail/scatter.hpp>            // scatter_assign
 #include <xstd/bits/detail/stored_masks.hpp>       // stored_masks
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <cassert>                                 // assert
@@ -124,7 +124,7 @@ template<xstd::unsigned_integer U, class Bits>
         auto const pack       = [&](std::size_t k) -> void {
                 // Once U is full, every later mask block is empty and packs nought under any shift, so the shift wraps.
                 result = static_cast<U>(result | static_cast<U>(static_cast<U>(compressed(source[k], masks[k])) << (fill % digits)));
-                fill += detail::popcount(masks[k]);
+                fill += xstd::ranges::popcount(masks[k]);
         };
         if constexpr (Bits::folds_blocks) {
                 // A fold: GCC unrolls constant indices to a PEXT per block and no branch, where it keeps a loop over k.

@@ -7,7 +7,6 @@
 #define XSTD_BITS_DETAIL_INTRINSIC_HPP
 
 #include <xstd/bits/detail/bit_layout.hpp>         // bits_per_byte
-#include <xstd/ints/bit.hpp>                       // bit_expand, countl_zero, countr_zero, popcount
 #include <xstd/ints/bit/detail/intrinsic/bmi2.hpp> // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
 #include <algorithm>                               // copy
 #include <array>                                   // array
@@ -23,15 +22,12 @@
 
 #elifdef XSTD_INTS_HAS_FAST_BMI2
 
-#include <cstring> // memcpy
+#include <xstd/ints/bit/bit_expand.hpp> // bit_expand
+#include <cstring>                      // memcpy
 
 #endif
 
 namespace xstd::bits::detail {
-
-using xstd::countl_zero;
-using xstd::countr_zero;
-using xstd::popcount;
 
 inline constexpr auto bools_per_block = static_cast<std::size_t>(std::numeric_limits<std::uint64_t>::digits);
 
