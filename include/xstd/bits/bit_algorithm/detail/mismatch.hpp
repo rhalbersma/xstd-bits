@@ -44,7 +44,7 @@ template<class X, class Y>
                 if (same == block_type{}) {
                         return false;
                 }
-                found = k + countr_zero(same);
+                found = k + xstd::ranges::countr_zero(same);
                 return true;
         });
         return found;
