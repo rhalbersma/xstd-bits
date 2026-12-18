@@ -123,13 +123,13 @@ BOOST_AUTO_TEST_CASE(RemovesOurWritableSequencesAlone)
 // Between two iterators, as std::ranges::remove and std::remove, keeping as many as the model keeps.
 BOOST_AUTO_TEST_CASE(RemovesBetweenTwoIterators)
 {
-        auto const kept   = [](auto first, auto last) -> std::ptrdiff_t { auto model = std::vector<bool>(first, last); return std::ranges::remove(model, true).begin() - model.begin(); };
-        auto const ranges = [=](auto first, auto last) -> bool {
+        static constexpr auto kept = [](auto first, auto last) -> std::ptrdiff_t { auto model = std::vector<bool>(first, last); return std::ranges::remove(model, true).begin() - model.begin(); };
+        auto const ranges          = [](auto first, auto last) -> bool {
                 auto const n        = kept(first, last);
                 auto const [lo, hi] = xstd::ranges::bit_remove(first, last, true);
                 return lo - first == n and hi == last;
         };
-        auto const classic = [=](auto first, auto last) -> bool { auto const n = kept(first, last); return xstd::bit_remove(first, last, true) - first == n; };
+        auto const classic = [](auto first, auto last) -> bool { auto const n = kept(first, last); return xstd::bit_remove(first, last, true) - first == n; };
         auto const window  = [](auto w) -> void { static_cast<void>(xstd::ranges::bit_remove(w, true)); };
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), ranges, window), 0);
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), classic, window), 0);
