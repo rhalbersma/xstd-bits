@@ -13,7 +13,8 @@
 #include <algorithm>                                // ranges::search_n
 #include <cstddef>                                  // ptrdiff_t
 #include <cstdint>                                  // uint8_t
-#include <ranges>                                   // begin, distance, iota, iterator_t, ssize
+#include <iterator>                                 // distance
+#include <ranges>                                   // begin, iota, iterator_t, ssize
 #include <utility>                                  // pair
 #include <vector>                                   // vector
 
@@ -42,7 +43,7 @@ template<class R>
 {
         auto const x = std::vector<bool>(r.begin(), r.end());
         auto right   = true;
-        for (auto const count : std::views::iota(std::ptrdiff_t(-1), std::ranges::ssize(x) + 2)) {
+        for (auto const count : std::views::iota(std::ptrdiff_t{-1}, std::ranges::ssize(x) + 2)) {
                 for (auto const value : {false, true}) {
                         right = right and offsets(r, xstd::ranges::bit_search_n(r, count, value)) == offsets(x, std::ranges::search_n(x, count, value));
                 }
@@ -76,7 +77,7 @@ BOOST_AUTO_TEST_CASE(AnswersBetweenTwoIterators)
         auto const a              = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 13>());
         auto const agrees_between = [](auto first, auto last, auto const& w) -> bool {
                 auto right = true;
-                for (auto const count : {std::ptrdiff_t(0), std::ptrdiff_t(1), std::ptrdiff_t(2), std::ptrdiff_t(3)}) {
+                for (auto const count : {std::ptrdiff_t{0}, std::ptrdiff_t{1}, std::ptrdiff_t{2}, std::ptrdiff_t{3}}) {
                         auto const sub   = xstd::ranges::bit_search_n(w, count, true);
                         auto const found = xstd::ranges::bit_search_n(first, last, count, true);
                         right            = right and std::ranges::distance(first, found.begin()) == std::ranges::distance(w.begin(), sub.begin()) and std::ranges::distance(first, found.end()) == std::ranges::distance(w.begin(), sub.end()) and xstd::bit_search_n(first, last, count, true) == found.begin();

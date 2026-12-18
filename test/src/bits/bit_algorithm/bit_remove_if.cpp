@@ -15,7 +15,7 @@
 #include <cstddef>                                   // ptrdiff_t
 #include <cstdint>                                   // uint8_t
 #include <functional>                                // identity, logical_not
-#include <ranges>                                    // begin, dangling, drop, end, iota, iterator_t, take
+#include <ranges>                                    // begin, dangling, drop, end, iota, iterator_t, size, take
 #include <tuple>                                     // apply, tuple
 #include <utility>                                   // declval, forward
 #include <vector>                                    // vector
@@ -86,8 +86,8 @@ BOOST_AUTO_TEST_CASE(AWindowWritesItsOwnPositionsAlone)
 {
         auto const a = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>());
         auto wrong   = 0;
-        for (auto const lo : std::views::iota(0UZ, a.size() + 1UZ)) {
-                for (auto const hi : std::views::iota(lo, a.size() + 1UZ)) {
+        for (auto const lo : std::views::iota(0UZ, std::ranges::size(a) + 1UZ)) {
+                for (auto const hi : std::views::iota(lo, std::ranges::size(a) + 1UZ)) {
                         std::apply([&](auto const&... sets) -> void {
                                 ((wrong += std::apply([&](auto... args) -> int {
                                           auto b          = a;

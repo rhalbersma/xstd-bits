@@ -13,7 +13,8 @@
 #include <algorithm>                                   // ranges::sort
 #include <concepts>                                    // same_as
 #include <cstdint>                                     // uint8_t
-#include <ranges>                                      // begin, dangling, distance, end, iterator_t, next
+#include <iterator>                                    // distance, next
+#include <ranges>                                      // begin, dangling, end, iterator_t
 #include <utility>                                     // declval, forward
 #include <vector>                                      // vector
 
@@ -55,7 +56,7 @@ BOOST_AUTO_TEST_CASE(AgreesOverEveryColumn)
 BOOST_AUTO_TEST_CASE(AWindowPermutesItsOwnPositionsAlone)
 {
         auto const a = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>());
-        BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(a, [](auto w) -> void { static_cast<void>(xstd::ranges::bit_nth_element(w, w.begin() + (w.end() - w.begin()) / 2)); }, [](auto model) -> void { std::ranges::sort(model); }), 0);
+        BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(a, [](auto w) -> void { static_cast<void>(xstd::ranges::bit_nth_element(w, w.begin() + ((w.end() - w.begin()) / 2))); }, [](auto model) -> void { std::ranges::sort(model); }), 0);
 }
 
 // In a constant expression, and over writable bools of ours alone: never a const owner, a set or std::vector<bool>.
@@ -73,7 +74,7 @@ BOOST_AUTO_TEST_CASE(PermutesBetweenIterators)
 {
         auto const ranges  = [](auto first, auto last) -> bool { return xstd::ranges::bit_nth_element(first, first + ((last - first) / 2), last) == last; };
         auto const classic = [](auto first, auto last) -> bool { xstd::bit_nth_element(first, first + ((last - first) / 2), last); return true; };
-        auto const window  = [](auto w) -> void { static_cast<void>(xstd::ranges::bit_nth_element(w, w.begin() + (w.end() - w.begin()) / 2)); };
+        auto const window  = [](auto w) -> void { static_cast<void>(xstd::ranges::bit_nth_element(w, w.begin() + ((w.end() - w.begin()) / 2))); };
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), ranges, window), 0);
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), classic, window), 0);
         static_assert(nth_element_between<std::ranges::iterator_t<xstd::bit_array<8>>> and not nth_element_between<std::ranges::iterator_t<xstd::bit_array<8> const>>);

@@ -13,7 +13,8 @@
 #include <algorithm>                                // ranges::find_end
 #include <cstddef>                                  // ptrdiff_t
 #include <cstdint>                                  // uint16_t, uint8_t
-#include <ranges>                                   // begin, distance, iterator_t
+#include <iterator>                                 // distance
+#include <ranges>                                   // begin, iterator_t
 #include <utility>                                  // pair
 #include <vector>                                   // vector
 
