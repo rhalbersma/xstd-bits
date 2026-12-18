@@ -148,6 +148,7 @@ class Target:
         object: str
         link: list[str]
         executable: str
+        options: list[str] = field(default_factory=list)
         baseline: float = 0.0
         headers: set[str] = field(default_factory=set)
 
@@ -307,16 +308,16 @@ def load_targets(build):
                         path = (build / path).resolve() if not path.is_absolute() else path.resolve()
                         if path.is_relative_to(INCLUDE):
                                 headers_of[current].add(path.relative_to(INCLUDE).as_posix())
-        # A target counts only where CTest runs it plainly: no arguments and the default pass rule. A death test that passes
+        # A target counts only where CTest runs it plainly: options alone and the default pass rule. A death test that passes
         # by aborting on an argument it is handed, as the hardened preconditions do, would read as failing when run bare.
         registered = json.loads(subprocess.run(["ctest", "--test-dir", str(build), "--show-only=json-v1"], stdout=subprocess.PIPE, text=True, check=True).stdout)
         special = {"WILL_FAIL", "PASS_REGULAR_EXPRESSION", "FAIL_REGULAR_EXPRESSION", "SKIP_RETURN_CODE", "SKIP_REGULAR_EXPRESSION"}
-        plain = set()
+        plain = {}
         for test in registered.get("tests", []):
             command = test.get("command") or []
             properties = {p["name"] for p in test.get("properties", [])}
-            if len(command) == 1 and not (properties & special):
-                plain.add(Path(command[0]).resolve().as_posix())
+            if command and all(option.startswith("-") for option in command[1:]) and not (properties & special):
+                plain[Path(command[0]).resolve().as_posix()] = command[1:]
         targets = {}
         for entry in database.values():
                 command = entry.get("command")
@@ -333,9 +334,10 @@ def load_targets(build):
                         if link[at] == "-Xlinker" and link[at + 1].startswith("--dependency-file="):
                                 del link[at:at + 2]
                 executable = link[link.index("-o") + 1]
-                if (build / executable).resolve().as_posix() not in plain:
+                options = plain.get((build / executable).resolve().as_posix())
+                if options is None:
                         continue
-                targets[name] = Target(name, entry["file"], arguments, obj, link, executable, headers=headers_of.get(obj, set()))
+                targets[name] = Target(name, entry["file"], arguments, obj, link, executable, options, headers=headers_of.get(obj, set()))
         return targets
 
 
@@ -403,7 +405,7 @@ class Worker:
                 returncode, output = run(link_command, self.build, link_timeout)
                 if returncode != 0:
                         return "stillborn", "link failed"
-                returncode, output = run([exe], self.build, timeout(target))
+                returncode, output = run([exe, *target.options], self.build, timeout(target))
                 if returncode is None:
                         return "killed", "timed out"
                 if returncode != 0:
@@ -528,7 +530,7 @@ def main():
                 for target in chain:
                         if target.baseline == 0.0:
                                 start = time.monotonic()
-                                returncode, output = run([target.executable], build, None)
+                                returncode, output = run([target.executable, *target.options], build, None)
                                 target.baseline = time.monotonic() - start
                                 if returncode != 0:
                                         print(f"error: {target.name} fails unmutated:\n{output[-2000:]}", file=sys.stderr)
