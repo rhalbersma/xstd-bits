@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE(PermutesOurWritableSequencesAlone)
 BOOST_AUTO_TEST_CASE(PermutesBetweenIterators)
 {
         auto const ranges  = [](auto first, auto last) -> bool { return xstd::ranges::bit_stable_partition(first, last).end() == last; };
-        auto const classic = [](auto first, auto last) -> bool { return xstd::bit_stable_partition(first, last) == xstd::ranges::bit_partition_point(first, last); };
+        auto const classic = [](auto first, auto last) -> bool { auto const lo = xstd::bit_stable_partition(first, last); return lo == xstd::ranges::bit_partition_point(first, last); };
         auto const window  = [](auto w) -> void { static_cast<void>(xstd::ranges::bit_stable_partition(w)); };
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), ranges, window), 0);
         BOOST_CHECK_EQUAL(test::algorithm::writes_through_iterators_as_window(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), classic, window), 0);
