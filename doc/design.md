@@ -2443,8 +2443,21 @@ window's included; a set's iterators get theirs once the set reading has a windo
 | `bit_find_last(r, value)` | `find_last(r, value)` | sequence | yes |
 | `bit_mismatch(r1, r2)` | `mismatch(r1, r2)` | sequence | yes |
 | `bit_is_sorted(r)` | `is_sorted(r)` | sequence | yes |
+| `bit_is_sorted_until(r)` | `is_sorted_until(r)` | sequence | yes |
 | `bit_is_partitioned(r)` | `is_partitioned(r, std::identity())` | sequence | yes |
 | `bit_partition_point(r)` | `partition_point(r, std::identity())` | sequence | yes |
+| `bit_lower_bound(r, value)` | `lower_bound(r, value)` | sequence | yes |
+| `bit_upper_bound(r, value)` | `upper_bound(r, value)` | sequence | yes |
+| `bit_equal_range(r, value)` | `equal_range(r, value)` | sequence | yes |
+| `bit_binary_search(r, value)` | `binary_search(r, value)` | sequence | yes |
+| `bit_is_heap(r)` | `is_heap(r)` | sequence | yes |
+| `bit_is_heap_until(r)` | `is_heap_until(r)` | sequence | yes |
+| `bit_min(r)` | `min(r)` | sequence | yes |
+| `bit_max(r)` | `max(r)` | sequence | yes |
+| `bit_minmax(r)` | `minmax(r)` | sequence | yes |
+| `bit_min_element(r)` | `min_element(r)` | sequence | yes |
+| `bit_max_element(r)` | `max_element(r)` | sequence | yes |
+| `bit_minmax_element(r)` | `minmax_element(r)` | sequence | yes |
 | `bit_copy(r, out)` | `copy(r, out)` | sequence | yes, either side |
 | `bit_copy_backward(r, out)` | `copy_backward(r, out)` | sequence | yes, either side |
 | `bit_move(r, out)` | `move(r, out)` | sequence | yes, either side |
@@ -2456,10 +2469,17 @@ window's included; a set's iterators get theirs once the set reading has a windo
 | `bit_fill(r, value)` | `fill(r, value)` | sequence | yes |
 | `bit_sort(r)` | `sort(r)` | sequence | yes |
 | `bit_partition(r)` | `partition(r, std::identity())` | sequence | yes |
+| `bit_partial_sort_copy(r, result)` | `partial_sort_copy(r, result)` | sequence | yes, either side |
+| `bit_partition_copy(r, out_true, out_false)` | `partition_copy(r, out_true, out_false, std::identity())` | sequence | yes, every side |
+| `bit_merge(r1, r2, out)` | `merge(r1, r2, out)` | sequence | yes, every side |
 | `bit_reverse(r)` | `reverse(r)` | sequence | yes |
 | `bit_rotate(r, middle)` | `rotate(r, middle)` | sequence | yes |
 | `bit_shift_left(r, n)` | `shift_left(r, n)` | sequence | yes |
 | `bit_shift_right(r, n)` | `shift_right(r, n)` | sequence | yes |
+| `bit_push_heap(r)` | `push_heap(r)` | sequence | yes |
+| `bit_pop_heap(r)` | `pop_heap(r)` | sequence | yes |
+| `bit_next_permutation(r)` | `next_permutation(r)` | sequence | yes |
+| `bit_prev_permutation(r)` | `prev_permutation(r)` | sequence | yes |
 | `bit_for_each(r, f)` | `for_each(r, f)`, and over `std::views::reverse(r)` | both | yes |
 | `bit_equal(r1, r2)` | `equal(r1, r2)` | both | yes |
 | `bit_lexicographical_compare_three_way(r1, r2)` | `lexicographical_compare_three_way` over both ranges | both | yes |
