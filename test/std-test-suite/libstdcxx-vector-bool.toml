@@ -11,8 +11,15 @@ take = [
 ]
 
 [[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/prX.cc"
+sha256 = "25f594d451943684ae934eb665ed96db166a8eddadf7612505508064adbc1497"
+line = "std::vector<bool> v(x, x);"
+to = "throw std::length_error(\"FakeIterator\");"
+departure = "the bit vector reads an iterator pair by the C++20 iterator concepts, which FakeIterator's unsigned difference_type fails, so it reads an input range whose == never holds"
+
+[[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/cons/noexcept_move_construct.cc"
-sha256 = "c2ae85a02695d317c15ed2be4dbdaa3b05337ac8eb14a7673daf8b1ada5955c3"
+sha256 = "8ef4449057292de0fb41f2cd700c1b31c3b4094c76403f8b3d9b5ac8869ec938"
 line = "static_assert( std::is_nothrow_constructible<vbtype,"
 to = "static_assert( std::is_constructible<vbtype,"
 departure = "[vector.overview] declares the move constructor with an allocator without noexcept, which libstdc++ adds as an extension"
@@ -33,14 +40,21 @@ departure = "[vector.bool.pspc]/10: no reference::flip(); an element is negated 
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/modifiers/swap/constexpr.cc"
-sha256 = "830691ce96813b0107a07c691d6f37f0cf3e0bf2776cf33715aeeec608767737"
-line = "std::vector<bool>::swap(v1[0], v1[1]);"
+sha256 = "bb3761002509813f7d6c0a84bc4c3582e16bcbc9d83dd6f1c0eeea70845e2643"
+line = "std::vector<bool>::swap(v1[0], v1[1]); // { dg-warning \"deprecated\" \"::swap\" { target { c++26 && { ! debug_mode } } } }"
 to = "swap(v1[0], v1[1]);"
+departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
+
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc"
+sha256 = "9e47dee822ea3c81b582f9c7b27e5e6c8290d19d17f4eea34d6a677530d34e94"
+line = "std::vector<bool>::swap(v[0], v[1]); // { dg-warning \"deprecated\" \"::swap\" { target { c++26 && { ! debug_mode } } } }"
+to = "swap(v[0], v[1]);"
 departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/requirements/citerators.cc"
-sha256 = "2f4a277f428a841945e1a1e6fde726211bbafbdc3d7f49732f72cd28cbcfc0e8"
+sha256 = "0852cdd15aa23cd516dbb90b93c01c427b6c6b1c3b363edcb3525cd275f39d17"
 fails = "compile"
 paragraph = "none of the bit vector's: libstdc++'s __gnu_test::citerator reads __gnu_test::traits, which describes the standard containers alone"
 

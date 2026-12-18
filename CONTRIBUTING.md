@@ -354,16 +354,15 @@ types. [doc/vendor.md](doc/vendor.md) records what became of each test against e
 job fails when it no longer matches the build. They need git and Python 3.11:
 
 ```sh
-cmake -S . -B build/suites -DCMAKE_CXX_COMPILER=g++-15 -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
+cmake -S . -B build/suites -DCMAKE_CXX_COMPILER=g++-17 -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
 cmake --build build/suites --parallel
 ctest --test-dir build/suites --output-on-failure
 ```
 
-The `std_test_suites` jobs of the GCC, Clang libc++ and MSVC workflows run them on every pull request, on the stable
-rung in Debug, since what is under test is the mapping onto the subjects rather than the compiler. The
-[Test-suite trunk workflow](.github/workflows/std-test-suite-trunk.yml) runs libstdc++'s at GCC trunk weekly, against
-the same mappings, as an early warning of what the next release's tests change; it reports an entry trunk has edited
-rather than failing configuration, and is no gate.
+The `std_test_suites` jobs of the GCC, Clang libc++ and MSVC workflows run them on every pull request, on the
+development rung in Debug: GCC trunk, Clang trunk with libc++, and the MSVC preview, each against its library's suite at
+the trunk commit cpp-ci pins and moves monthly. Trunk's tests are where the next standard's additions first appear, so
+the mappings track trunk, and a monthly move that edits a mapped test is fixed in the mapping.
 
 ## Proofs
 

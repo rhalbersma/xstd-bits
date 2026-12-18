@@ -17,6 +17,20 @@ rewrite = [
     { regex = '(?<![\w:])vector<bool>', to = 'xstd::bit_vector' },
 ]
 
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc"
+sha256 = "2abacbbcaff783aa4b2abb53dd25541ffe56b158b84bb7fb264b633526458ac7"
+line = "VERIFY( vb.capacity() < old_capacity );"
+to = "VERIFY( vb.capacity() <= old_capacity );"
+departure = "the capacity is the block vector's, and libstdc++'s allocate_at_least rounds one 64-bit block up to the two it held"
+
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc"
+sha256 = "2abacbbcaff783aa4b2abb53dd25541ffe56b158b84bb7fb264b633526458ac7"
+line = "VERIFY( vb.size() == vb.capacity() );"
+to = "VERIFY( vb.size() <= vb.capacity() );"
+departure = "the capacity is the block vector's, and libstdc++'s allocate_at_least rounds one 64-bit block up to the two it held"
+
 [msvc-stl]
 rewrite = [
     { from = "std::vector<bool>", to = "xstd::bit_vector" },

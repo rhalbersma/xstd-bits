@@ -30,7 +30,7 @@ jobs:
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
       # The one ladder that builds the benchmark tree; its Release legs run each benchmark once, as a smoke test.
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
@@ -41,7 +41,7 @@ jobs:
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
       arch: x86
       tiers: stable
@@ -52,7 +52,7 @@ jobs:
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
       tiers: stable
       build_types: Release
@@ -63,20 +63,21 @@ jobs:
   gcc_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
       tiers: stable
       build_types: Release
       cxx_flags: -march=x86-64-v3
 
-  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
-  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
+  # The standard libraries' own tests of the entities with a counterpart, at the trunk commits the development rung
+  # pins, those the caller's mappings name: trunk tests what the next standard adds. One rung in Debug, since what is
+  # under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
-      tiers: stable
+      tiers: development
       build_types: Debug
       cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
 
@@ -86,7 +87,7 @@ jobs:
   gcc_cxx26:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@d352894a78a9f512764392976248f621fd30cab0 # v0.23.0
     with:
       tiers: qualification,development
       cmake_args: -DXSTD_BITS_CXX_STANDARD=26

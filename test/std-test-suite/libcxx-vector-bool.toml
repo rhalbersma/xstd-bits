@@ -40,7 +40,7 @@ departure = "libc++'s internal __invariants()"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/construct_size.pass.cpp"
-sha256 = "cadd143ad1be3268aa333f3240255cae78980589795db98fbc680735fba9b93b"
+sha256 = "77edfa17212e5d9084f98b77e2478cec35bc07e750970e1219105ab7ccb720e8"
 line = "LIBCPP_ASSERT(c.__invariants());"
 drop = true
 departure = "libc++'s internal __invariants()"
@@ -91,7 +91,7 @@ departure = "no == between a bit vector and std::vector<bool>"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/insert_range.pass.cpp"
-sha256 = "74eee090d5000e2a38e986e39895e7b29b944e3dbde136aedb6787ed56640152"
+sha256 = "cfc17f6714957c380d01f0644cd07b1d0eca67fdc6382a526aa797e054dcd550"
 line = "assert(v == (std::vector{true, true, false}));"
 to = "assert(std::ranges::equal(v, std::vector{true, true, false}));"
 departure = "no == between a bit vector and std::vector<bool>"
@@ -121,11 +121,18 @@ departure = "const_reference is the bit vector's own proxy"
 
 # [vector.bool.pspc] gives allocator_type as Allocator over bool; bit_vector's is its block container's.
 [[libcxx.assertion]]
-file = "libcxx/test/std/containers/sequences/vector.bool/types.pass.cpp"
-sha256 = "174730a46512add8952033d489f06d7df3fe22ebbc4dab7c40b353382e58103f"
+file = "libcxx/test/std/containers/sequences/vector.bool/types.compile.pass.cpp"
+sha256 = "ff4fd575111450d7898d339f0bc2651d63491d261fb912d53fdeef33300aa18c"
 line = "static_assert((std::is_same<std::vector<bool>::allocator_type, std::allocator<bool> >::value), \"\");"
 drop = true
 departure = "allocator_type is the block container's allocator"
+
+# bit_vector's reference takes its address as an iterator to the bit it names, where libc++'s keeps the built-in &.
+[[libcxx.expect]]
+file = "libcxx/test/std/containers/sequences/vector.bool/reference/builtin_address_of.pass.cpp"
+sha256 = "56223ce9e5be9744d420f667d7f88073fc0f5d6d2ac7358d62047478e588f204"
+fails = "compile"
+paragraph = "[vector.bool.pspc] declares no operator& on reference; the bit reference's & yields an iterator to its bit"
 
 # [vector.bool.pspc] gives reference a flip(); bit_vector's reference assigns its negation instead.
 [[libcxx.assertion]]
@@ -144,14 +151,21 @@ paragraph = "[vector.bool.pspc]/10: no reference::flip(); an element is negated 
 # The draft's [vector.bool.pspc] makes swap(reference, reference) three hidden friends of reference, found by argument-dependent lookup.
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/reference.swap.pass.cpp"
-sha256 = "61152ce772dcfb1ff7ac8f64e0d270416a4bb27f2317fbcfccfb2d15414aee2d"
-line = "static_assert((noexcept(v.swap(r1, r2))), \"\");"
-to = "static_assert((noexcept(swap(r1, r2))), \"\");"
+sha256 = "e88c28c8327871338aa6d655ffae9c68dcb648b698be1c45907708920a5d6fad"
+line = "ASSERT_SAME_TYPE(void, decltype(v.swap(r1, r2)));"
+to = "ASSERT_SAME_TYPE(void, decltype(swap(r1, r2)));"
 departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/reference.swap.pass.cpp"
-sha256 = "61152ce772dcfb1ff7ac8f64e0d270416a4bb27f2317fbcfccfb2d15414aee2d"
+sha256 = "e88c28c8327871338aa6d655ffae9c68dcb648b698be1c45907708920a5d6fad"
+line = "ASSERT_NOEXCEPT(v.swap(r1, r2));"
+to = "ASSERT_NOEXCEPT(swap(r1, r2));"
+departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
+
+[[libcxx.assertion]]
+file = "libcxx/test/std/containers/sequences/vector.bool/reference.swap.pass.cpp"
+sha256 = "e88c28c8327871338aa6d655ffae9c68dcb648b698be1c45907708920a5d6fad"
 line = "v.swap(r1, r2);"
 to = "swap(r1, r2);"
 departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"

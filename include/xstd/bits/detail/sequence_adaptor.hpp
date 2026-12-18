@@ -570,6 +570,10 @@ public:
                 if constexpr (bits_type::has_zero_capacity) {
                         refuse_any(first != last);
                 } else {
+                        // A measured range too wide for the storage is refused before any element is read.
+                        if constexpr (std::sized_sentinel_for<S, I> and requires (Bits& b) { b.reserve(0UZ); }) {
+                                m_bits.reserve(bits_type::check_addressable_width(static_cast<size_type>(last - first)));
+                        }
                         for (; first != last; ++first) {
                                 m_bits.push_back(static_cast<value_type>(*first));
                         }

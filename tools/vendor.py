@@ -46,7 +46,7 @@ when the section no longer matches it.
 
 - **Mappings:** `test/std-test-suite/<suite>-<directory>.toml` name the directories a suite takes and each departure
   from their tests, and `<subject>.toml` the rewrites onto one of this library's types.
-- **Hashes:** the first twelve hexadecimal digits of the test file's SHA-256 at the pinned tag.
+- **Hashes:** the first twelve hexadecimal digits of the test file's SHA-256 at the pinned trunk commit.
 - **Taken from:** each suite's own tests of `vector<bool>` and `set`, and its tests elsewhere that use `vector<bool>`: the
   algorithms, and libc++'s utilities or libstdc++'s iterators, range adaptors and hash.
 

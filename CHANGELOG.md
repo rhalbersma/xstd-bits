@@ -4,6 +4,13 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
+  element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
+- The std test suites run against GCC trunk, libc++ trunk and the MSVC STL's main branch, pinned and bumped monthly.
+  CI runs on rhalbersma/cpp-ci v0.23.0.
+
 ## 0.2.0 (2026-12-16)
 
 - **Breaking:** xstd-bits requires xstd-ints 0.4.0 and xstd-misc 0.3.0, and the supplied project fetches them at

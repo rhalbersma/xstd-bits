@@ -26,42 +26,42 @@ departure = "no reference::flip()"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = 'static_assert(blockSize == _VBITS, "Invalid block size");'
 drop = true
 departure = "the MSVC STL's internal _VBITS, the width of its words; the test's data crosses word boundaries at any width"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = "input_true[length + 1].flip();"
 to = "input_true[length + 1] = !input_true[length + 1];"
 departure = "no reference::flip()"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = "input_false[length + 1].flip();"
 to = "input_false[length + 1] = !input_false[length + 1];"
 departure = "no reference::flip()"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = "input_true[0].flip();"
 to = "input_true[0] = !input_true[0];"
 departure = "no reference::flip()"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = "input_false[0].flip();"
 to = "input_false[0] = !input_false[0];"
 departure = "no reference::flip()"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
-sha256 = "f8a75dba8e3465bc78fae3a63b25fde409220551a2e264c8fcb9967d859e2430"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
 line = "void print_vec(const char* const name, const vector<T>& v) {"
 to = "void print_vec(const char* const name, const T& v) {"
 departure = "the test's diagnostic helper takes a std::vector<T>, which a bit vector is not, so it deduces the container instead"
@@ -70,28 +70,28 @@ departure = "the test's diagnostic helper takes a std::vector<T>, which a bit ve
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked == _Range_verifiable_v<vector<bool>::iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked == _Range_verifiable_v<vector<bool>::const_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked == _Range_verifiable_v<vector<bool>::reverse_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked == _Range_verifiable_v<vector<bool>::const_reverse_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
@@ -100,28 +100,28 @@ departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iter
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0433R2_deduction_guides/test.cpp"
-sha256 = "c5fde58179929c96e18f076ec237c7ee0e6950ed65bf24b15d8a0a995c66fc12"
+sha256 = "6474805f456293e0b398c4ae8c666ee0caa777a677d3c272374c71e6e9c14ab6"
 line = "static_assert(is_same_v<decltype(vb1), vector<bool>>);"
 drop = true
 departure = "class template argument deduction names std::vector, which deduces std::vector<bool> where the rewrite names the bit vector"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0433R2_deduction_guides/test.cpp"
-sha256 = "c5fde58179929c96e18f076ec237c7ee0e6950ed65bf24b15d8a0a995c66fc12"
+sha256 = "6474805f456293e0b398c4ae8c666ee0caa777a677d3c272374c71e6e9c14ab6"
 line = "static_assert(is_same_v<decltype(vb3), vector<bool>>);"
 drop = true
 departure = "class template argument deduction names std::vector, which deduces std::vector<bool> where the rewrite names the bit vector"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0433R2_deduction_guides/test.cpp"
-sha256 = "c5fde58179929c96e18f076ec237c7ee0e6950ed65bf24b15d8a0a995c66fc12"
+sha256 = "6474805f456293e0b398c4ae8c666ee0caa777a677d3c272374c71e6e9c14ab6"
 line = "static_assert(is_same_v<decltype(vb5), vector<bool>>);"
 drop = true
 departure = "class template argument deduction names std::vector, which deduces std::vector<bool> where the rewrite names the bit vector"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0433R2_deduction_guides/test.cpp"
-sha256 = "c5fde58179929c96e18f076ec237c7ee0e6950ed65bf24b15d8a0a995c66fc12"
+sha256 = "6474805f456293e0b398c4ae8c666ee0caa777a677d3c272374c71e6e9c14ab6"
 line = "static_assert(is_same_v<decltype(vb8), vector<bool>>);"
 drop = true
 departure = "class template argument deduction names std::vector, which deduces std::vector<bool> where the rewrite names the bit vector"
@@ -130,7 +130,7 @@ departure = "class template argument deduction names std::vector, which deduces 
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0513R0_poisoning_the_hash/test.cpp"
-sha256 = "242167bcf11d228848d0ecc4957facbc0738fcfe2c03e6d06fd20ced92297bc3"
+sha256 = "99db665d469e47a2a1a8e0dd488bede5acda2abea04415b3a614c0516313ac36"
 line = "STATIC_ASSERT(standard_hash_enabled<vector<bool>>());"
 to = "STATIC_ASSERT(is_trivially_copyable_v<hash<vector<bool>>> && is_trivially_default_constructible_v<hash<vector<bool>>> && noexcept(hash<vector<bool>>{}(declval<const vector<bool>&>())) && hash_disabled<const vector<bool>>() && hash_disabled<volatile vector<bool>>() && hash_disabled<const volatile vector<bool>>());"
 departure = "argument_type and result_type, deprecated in C++17 and removed in C++20; the rest of the check is kept"
@@ -139,7 +139,7 @@ departure = "argument_type and result_type, deprecated in C++17 and removed in C
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0896R4_ranges_range_machinery/test.cpp"
-sha256 = "7478f5a6fe7285d61e75ac3438c7a520e70af38f7cf144741821c574a809773a"
+sha256 = "8a21ea56d94b74d5869758edd57316ff6201e30ffb127c5402eb81432f3c0c22"
 line = "static_assert(test_std_container<std::vector<bool>, std::random_access_iterator_tag>());"
 to = "static_assert(test_begin<std::vector<bool>>() && test_end<std::vector<bool>>() && test_rbegin<std::vector<bool>>() && test_rend<std::vector<bool>>() && test_size<std::vector<bool>, std::size_t>() && test_empty<std::vector<bool>, true>() && !ranges::view<std::vector<bool>> && test_begin<std::vector<bool> const>() && test_end<std::vector<bool> const>() && test_rbegin<std::vector<bool> const>() && test_rend<std::vector<bool> const>() && test_size<std::vector<bool> const, std::size_t>() && test_empty<std::vector<bool> const, true>());"
 departure = "const_reference is the bit vector's own proxy, so ranges::cbegin, cend, crbegin and crend wrap its iterators in basic_const_iterator; the container's other range accesses are kept"
@@ -195,7 +195,7 @@ departure = "const_reference is the bit vector's own proxy, so const_iterator is
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/VSO_0000000_instantiate_containers/test.compile.pass.cpp"
-sha256 = "690dfaa178c5a86134618366a36bd40526bc843bc817dd1b877fdff305357b80"
+sha256 = "a622586e867bb5212b221bb4befdbfcad3f318d65870bfe0e09bcdcd6ba3f187"
 line = "std::erase(vb, true);"
 to = "xstd::erase(vb, true);"
 departure = "erase is xstd's, called qualified as the test calls std's"
@@ -203,14 +203,14 @@ departure = "erase is xstd's, called qualified as the test calls std's"
 # The test's helpers call std::erase_if qualified over every container it instantiates, the bit vector among them.
 [[msvc-stl.assertion]]
 file = "tests/std/tests/VSO_0000000_instantiate_containers/test.compile.pass.cpp"
-sha256 = "690dfaa178c5a86134618366a36bd40526bc843bc817dd1b877fdff305357b80"
+sha256 = "a622586e867bb5212b221bb4befdbfcad3f318d65870bfe0e09bcdcd6ba3f187"
 line = "std::erase_if(value, pr1);"
 to = "if constexpr (is_same_v<T, vector<bool>>) { xstd::erase_if(value, pr1); } else { std::erase_if(value, pr1); }"
 departure = "erase_if is xstd's, called qualified as the test calls std's, so that no argument-dependent lookup completes its predicate's type"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/VSO_0000000_instantiate_containers/test.compile.pass.cpp"
-sha256 = "690dfaa178c5a86134618366a36bd40526bc843bc817dd1b877fdff305357b80"
+sha256 = "a622586e867bb5212b221bb4befdbfcad3f318d65870bfe0e09bcdcd6ba3f187"
 line = "std::erase_if(value, validating_falsity{});"
 to = "if constexpr (is_same_v<T, vector<bool>>) { xstd::erase_if(value, validating_falsity{}); } else { std::erase_if(value, validating_falsity{}); }"
 departure = "erase_if is xstd's, called qualified as the test calls std's, so that no argument-dependent lookup completes its predicate's type"

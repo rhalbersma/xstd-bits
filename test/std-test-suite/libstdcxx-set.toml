@@ -14,35 +14,35 @@ take = [
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/set/cons/noexcept_move_construct.cc"
-sha256 = "c85c45fb35708fdf211038d32e8bd4925a9a8eda600f1d92645c45aa07264a8d"
+sha256 = "3d7bcb8f456a58a686320f03a51d4bd21fb18dac159690b67564234d08d7508a"
 line = "static_assert( std::is_nothrow_constructible<stype,"
 to = "static_assert( std::is_constructible<stype,"
 departure = "[set.overview] declares the move constructor with an allocator without noexcept, which libstdc++ adds as an extension"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/set/capacity/29134.cc"
-sha256 = "1b0c36dcf5862e294457b19e592abdd482f058270e2b487dda9847cc4d3e6037"
+sha256 = "69acf66f1460fad2cc45c9d27535a7502fa10c744160f3d18b9ec10dce1a41bb"
 line = "VERIFY( s.max_size() == __gnu_test::max_size(a) );"
 to = "VERIFY( s.max_size() >= s.size() );"
 departure = "max_size(), which [container.reqmts] leaves to the implementation, is libstdc++'s tree node count here"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/set/init-list.cc"
-sha256 = "1a32d769c68fbdb6243ad88a179bd56f4024cda7f39c606378684695406ba01e"
+sha256 = "9677de2b2cc3398128ff9dcde0108a91680f039ef106f5b0c5c5c8d1871bc775"
 line = "__gnu_test::set_memory_limits();"
 drop = true
 departure = "none of the set's: the memory limit is set by libstdc++'s test support library, which no consumer links"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/set/erasure.cc"
-sha256 = "f1448b4a42c4f1d6759ae09178452fe17b30169400edfc5867b63d6ece4e8295"
+sha256 = "83e1869408fb82e3da8dc822dc663241087859a63cfb6cb566951fb745e548f9"
 line = "auto num = std::erase_if(s, is_odd);"
 to = "auto num = erase_if(s, is_odd);"
 departure = "erase_if is xstd's, found by argument-dependent lookup"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/set/erasure.cc"
-sha256 = "f1448b4a42c4f1d6759ae09178452fe17b30169400edfc5867b63d6ece4e8295"
+sha256 = "83e1869408fb82e3da8dc822dc663241087859a63cfb6cb566951fb745e548f9"
 line = "std::erase_if(s, pred);"
 to = "erase_if(s, pred);"
 departure = "erase_if is xstd's, found by argument-dependent lookup"
@@ -55,48 +55,54 @@ paragraph = "[associative.reqmts.general]/181: the rewrite names the subject whe
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/modifiers/extract.cc"
-sha256 = "3898dc149ffb6b9b4225b86d67941479f7b7f068f1fce7243b5ddb2ffdffc966"
+sha256 = "c256a2ae0d8e5ce3e63da33953cc514facaa649e78a26907a574e11bcc40be84"
 fails = "compile"
 paragraph = "[associative.reqmts.general]/17: no nodes; a key is a bit in a block, so there is no node_type to extract or swap"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/modifiers/node_swap.cc"
-sha256 = "63fba8bfd4ad817eaccb3e80547721b34b53e0854c95ed19c8160eea56546f48"
+sha256 = "54c1cd768c1d0fa80e694941687a6ad94e41689b2720a779dde525e44ef96b82"
 fails = "compile"
 paragraph = "[associative.reqmts.general]/17: no nodes; a key is a bit in a block, so there is no node_type to extract or swap"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/modifiers/merge.cc"
-sha256 = "64cd1d48163c44aeb4ecee5e22244ed4fec2bdd31e5223286c33399c18434afb"
+sha256 = "caea2ffa78c5b7f1f71032f7c5488ece3d849b0cfd73e961434839053d27b34d"
 fails = "compile"
 paragraph = "[associative.reqmts.general]/112-117: no nodes to splice; a |= b inserts every key of b and leaves b unchanged"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/requirements/citerators.cc"
-sha256 = "582b06fee64bb6ca33ecb63906b363fdb054e0f0cae705386ccb87a7c1a1c238"
+sha256 = "b4db4e98e6b9b4377c231b426e0b6fcbe690a0ea5c126efbe8922da82eced9a4"
 fails = "compile"
 paragraph = "none of the set's: libstdc++'s __gnu_test::citerator reads __gnu_test::traits, which describes the standard containers alone"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/requirements/typedefs.cc"
-sha256 = "0a0a7a569ecb913abe22871f2da97bc300cdf70f480f7d98a2d33fb097f91e68"
+sha256 = "664c256331ae32d715f8bf4e6d6288c829793aee6c465b0474bfb13cbb2560f3"
 fails = "compile"
 paragraph = "none of the set's: libstdc++'s __gnu_test::types reads __gnu_test::traits, which describes the standard containers alone"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/debug/90102.cc"
-sha256 = "53b22a10de5d23d7dd96a4850ac5d302a175ca67ca3f532bbb73aaabeb35f361"
+sha256 = "3045a9dd362bd23b109c65a7ace4f695a3e76935002189ea9a1ccb69d5eaa2d0"
 fails = "compile"
 paragraph = "none of the set's: a test of libstdc++'s debug-mode std::__debug::set"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/debug/invalidation/1.cc"
-sha256 = "916785fa1b1f287cd2f077e4c8c523f592373a804ef361ada188a18bbb737a46"
+sha256 = "ef173f6e5e6982267f0ba425f4b389a690eafc926640c3cf4ca41bce92d9b38c"
 fails = "compile"
 paragraph = "none of the set's: a test of libstdc++'s debug-mode iterator invalidation"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc"
-sha256 = "9e5c00d1e9e03e5df12d27d30f7852596ba41baa2543dc85e473f016b99d3fca"
+sha256 = "8553f7614b71d1c8aaa859f3af38ef67812efdb13c2f04363e5a7ada980d8d34"
+fails = "compile"
+paragraph = "none of the set's: a test of libstdc++'s debug-mode iterator invalidation"
+
+[[libstdcxx.expect]]
+file = "libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc"
+sha256 = "fbc11301a866af2122b9fd4fa6b2e7b82997994d01f880122c3f21293e2f3203"
 fails = "compile"
 paragraph = "none of the set's: a test of libstdc++'s debug-mode iterator invalidation"
