@@ -51,14 +51,14 @@ template<key_iterator I>
         -> key_bounds
 {
         if (first == last) {
-                return {0UZ, 0UZ};
+                return {.lo = 0UZ, .hi = 0UZ};
         }
-        auto const f = storage_access::position(first);
-        auto const l = storage_access::position(last);
+        auto const first_pos = storage_access::position(first);
+        auto const last_pos  = storage_access::position(last);
         if constexpr (descends<key_adaptor_t<I>>) {
-                return {l == storage_access::iterated_bits(first).size() ? 0UZ : l + 1UZ, f + 1UZ};
+                return {.lo = last_pos == storage_access::iterated_bits(first).size() ? 0UZ : last_pos + 1UZ, .hi = first_pos + 1UZ};
         } else {
-                return {f, l};
+                return {.lo = first_pos, .hi = last_pos};
         }
 }
 
@@ -67,7 +67,7 @@ template<class Bits>
 [[nodiscard]] constexpr auto bounds_of(Bits const& c) noexcept
         -> key_bounds
 {
-        return {0UZ, c.size()};
+        return {.lo = 0UZ, .hi = c.size()};
 }
 
 // The positions [k, k + 64) of c that lie within b, as one word.
@@ -92,7 +92,7 @@ template<class Bits>
         if (b2.hi <= b2.lo) {
                 return b1;
         }
-        return {std::ranges::min(b1.lo, b2.lo), std::ranges::max(b1.hi, b2.hi)};
+        return {.lo = std::ranges::min(b1.lo, b2.lo), .hi = std::ranges::max(b1.hi, b2.hi)};
 }
 
 // The first position within b, in the order Descending names, that stop accepts, a word at a time.
