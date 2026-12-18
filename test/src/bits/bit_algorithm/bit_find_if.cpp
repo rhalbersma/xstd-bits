@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE(AgreesWithRangesFindIfOverWindowsOfSets)
                 auto wrong = 0;
                 test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
                         test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto, auto, auto const& k1, auto const&) -> void {
-                                auto const pred     = [](typename X::key_type key) -> bool { return static_cast<std::size_t>(key) % 3UZ == 1UZ; };
+                                auto const pred     = [](X::key_type key) -> bool { return static_cast<std::size_t>(key) % 3UZ == 1UZ; };
                                 auto const index    = std::ranges::find_if(k1, pred) - k1.begin();
                                 auto const expected = std::ranges::next(f1, index);
                                 wrong += static_cast<int>(xstd::ranges::bit_find_if(f1, l1, pred) != expected or xstd::bit_find_if(f1, l1, pred) != expected);

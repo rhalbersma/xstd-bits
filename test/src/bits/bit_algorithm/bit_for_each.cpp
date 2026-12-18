@@ -178,9 +178,9 @@ BOOST_AUTO_TEST_CASE(AgreesWithRangesForEachOverWindowsOfSets)
                 test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
                         test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto, auto, auto const& k1, auto const&) -> void {
                                 auto seen         = std::vector<typename X::key_type>();
-                                auto const result = xstd::ranges::bit_for_each(f1, l1, [&](typename X::key_type key) -> void { seen.push_back(key); });
+                                auto const result = xstd::ranges::bit_for_each(f1, l1, [&](X::key_type key) -> void { seen.push_back(key); });
                                 auto classic      = std::vector<typename X::key_type>();
-                                xstd::bit_for_each(f1, l1, [&](typename X::key_type key) -> void { classic.push_back(key); });
+                                xstd::bit_for_each(f1, l1, [&](X::key_type key) -> void { classic.push_back(key); });
                                 wrong += static_cast<int>(result.in != l1 or seen != k1 or classic != k1);
                         });
                 });
