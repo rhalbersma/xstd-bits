@@ -6,8 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_FIND_IF_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_FIND_IF_HPP
 
-#include <xstd/bits/bit_algorithm/detail/find.hpp>            // find_value
-#include <xstd/bits/bit_algorithm/detail/find_if.hpp>         // find_key_if
+#include <xstd/bits/bit_algorithm/detail/find_if.hpp>         // find_if_iterator
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp>      // bounds_of, find_position, key_adaptor_t, key_sentinel_for, window_word
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator, key_iterator
@@ -30,22 +29,7 @@ template<class R, class Pred>
 [[nodiscard]] constexpr auto bit_find_if(R&& r, Pred pred)
         -> std::ranges::borrowed_iterator_t<R>
 {
-        using result_type = std::ranges::borrowed_iterator_t<R>;
-        if constexpr (bits::detail::reads_keys<R>) {
-                auto const key = bits::detail::find_key_if(r, pred);
-                return key ? result_type(r.find(*key)) : result_type(std::ranges::end(r));
-        } else {
-                // An equality-preserving pred answers each bool alike, so two calls decide what one per element would.
-                auto const n = std::ranges::size(r);
-                if (n < 2UZ) {
-                        return n == 1UZ and std::invoke(pred, static_cast<bool>(*std::ranges::begin(r))) ? result_type(std::ranges::begin(r)) : result_type(std::ranges::end(r));
-                }
-                auto const on_false = static_cast<bool>(std::invoke(pred, false));
-                auto const on_true  = static_cast<bool>(std::invoke(pred, true));
-                // A conditional, not an if: a stateless pred makes both answers constant, which C4127 refuses in an if.
-                return on_false != on_true ? result_type(std::ranges::begin(r) + static_cast<std::ptrdiff_t>(bits::detail::find_value(bits::detail::storage_access::bits(r), bits::detail::first_position(r), n, on_true))) : on_true ? result_type(std::ranges::begin(r))
-                                                                                                                                                                                                                                      : result_type(std::ranges::end(r));
-        }
+        return bits::detail::find_if_iterator<false>(r, pred);
 }
 
 // std::ranges::find_if(first, last, pred) over a range of keys, a word at a time: the first key pred accepts.

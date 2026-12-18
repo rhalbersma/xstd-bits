@@ -1,4 +1,4 @@
-# `<xstd/bits/bit_algorithm/bit_for_each.hpp>`
+# `<xstd/bits/bit_algorithm/bit_for_each.hpp>`, `<xstd/bits/bit_algorithm/bit_for_each_n.hpp>`
 
 ## `bit_for_each`
 
@@ -35,3 +35,13 @@ template<see below I, class F>
 - *Returns:* `{last, std::move(f)}`, and `f` alone from the classic form.
 - *Complexity:* Exactly as many applications of `f` as there are keys, and O(`N`/64) reads, where `N` is the number of
   positions the range spans.
+
+## `bit_for_each_n`
+
+As `ranges::for_each_n` and `for_each_n` in [[alg.foreach]](https://eel.is/c++draft/alg.foreach), with:
+
+- *Constraints:* `I` is an iterator of a sequence of ours, and `invocable<F&, bool>` is modeled.
+- *Preconditions:* `n` is non-negative, and `[first, first + n)` is a range of positions.
+- *Effects:* Calls `f` with each of the `n` `bool`s from `first` by value, in order.
+- *Returns:* `{first + n, std::move(f)}` for `ranges::bit_for_each_n`, and `first + n` for `xstd::bit_for_each_n`.
+- *Complexity:* Exactly `n` applications of `f`, and one load per block.

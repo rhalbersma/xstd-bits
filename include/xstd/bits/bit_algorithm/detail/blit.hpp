@@ -8,6 +8,7 @@
 
 #include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
+#include <xstd/ints/limits.hpp>              // numeric_limits
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
 #include <type_traits>                       // invoke_result_t, remove_cvref_t
@@ -21,6 +22,8 @@ template<class Block, class Bits>
 {
         if constexpr (std::same_as<Block, typename Bits::block_type>) {
                 return c.block_at(n);
+        } else if constexpr (static_cast<std::size_t>(xstd::numeric_limits<Block>::digits) <= Bits::bits_per_block) {
+                return static_cast<Block>(c.block_at(n));
         } else {
                 auto block = Block{};
                 for (auto j = 0UZ; j < count; j += Bits::bits_per_block) {

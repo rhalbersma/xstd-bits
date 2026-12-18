@@ -32,6 +32,24 @@ template<class X, class Y>
         return found;
 }
 
+// The first of the len positions where x from position i and y from position j agree, or len: a block of x at a time.
+template<class X, class Y>
+[[nodiscard]] constexpr auto match_bools(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
+        -> std::size_t
+{
+        using block_type = X::block_type;
+        auto found       = len;
+        find_chunk<X::bits_per_block>(i, len, [&](std::size_t k, std::size_t count) -> bool {
+                auto const same = static_cast<block_type>(static_cast<block_type>(~(read_block<block_type>(x, i + k, count) ^ read_block<block_type>(y, j + k, count))) & partial_block_mask<block_type>(count));
+                if (same == block_type{}) {
+                        return false;
+                }
+                found = k + countr_zero(same);
+                return true;
+        });
+        return found;
+}
+
 } // namespace xstd::bits::detail
 
 #endif // XSTD_BITS_BIT_ALGORITHM_DETAIL_MISMATCH_HPP
