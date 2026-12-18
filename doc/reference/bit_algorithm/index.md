@@ -31,6 +31,9 @@ namespace xstd::ranges {
   template<see below I, see below S, class F>
       requires invocable<F&, bool>
     constexpr auto bit_for_each(I first, S last, F f) -> ranges::for_each_result<I, F>;
+  template<see below I, see below S, class F>
+      requires invocable<F&, iter_value_t<I>>
+    constexpr auto bit_for_each(I first, S last, F f) -> ranges::for_each_result<I, F>;
 
   // [alg.find], find
   template<see below R>
@@ -42,6 +45,9 @@ namespace xstd::ranges {
     constexpr auto bit_find_if(R&& r, Pred pred) -> ranges::borrowed_iterator_t<R>;
   template<see below I, see below S, class Pred>
       requires predicate<Pred&, bool>
+    constexpr auto bit_find_if(I first, S last, Pred pred) -> I;
+  template<see below I, see below S, class Pred>
+      requires predicate<Pred&, iter_value_t<I>>
     constexpr auto bit_find_if(I first, S last, Pred pred) -> I;
 
   // [alg.find.last], find last
@@ -186,8 +192,23 @@ namespace xstd::ranges {
     constexpr auto bit_intersects(const S& s1, const type_identity_t<S>& s2) noexcept -> bool;
   template<see below S>
     constexpr auto bit_disjoint(const S& s1, const type_identity_t<S>& s2) noexcept -> bool;
+  template<class S1, class S2>
+      requires see below
+    constexpr auto bit_includes(const S1& s1, const S2& s2) noexcept -> bool;
+  template<class S1, class S2>
+      requires see below
+    constexpr auto bit_intersects(const S1& s1, const S2& s2) noexcept -> bool;
+  template<class S1, class S2>
+      requires see below
+    constexpr auto bit_disjoint(const S1& s1, const S2& s2) noexcept -> bool;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_includes(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> bool;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_intersects(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> bool;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_disjoint(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> bool;
 
-  // [alg.set.operations], set operations, each returning the set
+  // [alg.set.operations], set operations, each returning the set or writing its keys
   template<see below S>
       requires requires (const S& s) { { s | s } -> same_as<S>; }
     constexpr auto bit_set_union(const S& s1, const type_identity_t<S>& s2) noexcept(see below) -> S;
@@ -200,6 +221,28 @@ namespace xstd::ranges {
   template<see below S>
       requires requires (const S& s) { { s ^ s } -> same_as<S>; }
     constexpr auto bit_set_symmetric_difference(const S& s1, const type_identity_t<S>& s2) noexcept(see below) -> S;
+  template<see below I1, see below S1, see below I2, see below S2, output_iterator<iter_value_t<I1>> O>
+    constexpr auto bit_set_union(I1 first1, S1 last1, I2 first2, S2 last2, O out) -> ranges::set_union_result<I1, I2, O>;
+  template<see below R1, see below R2, see below O>
+    constexpr auto bit_set_union(R1&& r1, R2&& r2, O out)
+      -> ranges::set_union_result<ranges::borrowed_iterator_t<R1>, ranges::borrowed_iterator_t<R2>, O>;
+  template<see below I1, see below S1, see below I2, see below S2, output_iterator<iter_value_t<I1>> O>
+    constexpr auto bit_set_intersection(I1 first1, S1 last1, I2 first2, S2 last2, O out)
+      -> ranges::set_intersection_result<I1, I2, O>;
+  template<see below R1, see below R2, see below O>
+    constexpr auto bit_set_intersection(R1&& r1, R2&& r2, O out)
+      -> ranges::set_intersection_result<ranges::borrowed_iterator_t<R1>, ranges::borrowed_iterator_t<R2>, O>;
+  template<see below I1, see below S1, see below I2, see below S2, output_iterator<iter_value_t<I1>> O>
+    constexpr auto bit_set_difference(I1 first1, S1 last1, I2 first2, S2 last2, O out) -> ranges::set_difference_result<I1, O>;
+  template<see below R1, see below R2, see below O>
+    constexpr auto bit_set_difference(R1&& r1, R2&& r2, O out)
+      -> ranges::set_difference_result<ranges::borrowed_iterator_t<R1>, O>;
+  template<see below I1, see below S1, see below I2, see below S2, output_iterator<iter_value_t<I1>> O>
+    constexpr auto bit_set_symmetric_difference(I1 first1, S1 last1, I2 first2, S2 last2, O out)
+      -> ranges::set_symmetric_difference_result<I1, I2, O>;
+  template<see below R1, see below R2, see below O>
+    constexpr auto bit_set_symmetric_difference(R1&& r1, R2&& r2, O out)
+      -> ranges::set_symmetric_difference_result<ranges::borrowed_iterator_t<R1>, ranges::borrowed_iterator_t<R2>, O>;
 
   // [alg.three.way], three-way comparison algorithms
   template<class R1, class R2>
@@ -211,13 +254,13 @@ namespace xstd::ranges {
 }
 
 namespace xstd {
-  // the classic forms, of the sequence reading's iterators
+  // the classic forms, of the sequence reading's iterators and, where noted, the set reading's
   template<see below I> constexpr auto bit_all_of(I first, I last) noexcept -> bool;
   template<see below I> constexpr auto bit_any_of(I first, I last) noexcept -> bool;
   template<see below I> constexpr auto bit_none_of(I first, I last) noexcept -> bool;
-  template<see below I, class F> constexpr auto bit_for_each(I first, I last, F f) -> F;
+  template<see below I, class F> constexpr auto bit_for_each(I first, I last, F f) -> F; // also keys
   template<see below I> constexpr auto bit_find(I first, I last, bool value) noexcept -> I;
-  template<see below I, class Pred> constexpr auto bit_find_if(I first, I last, Pred pred) -> I;
+  template<see below I, class Pred> constexpr auto bit_find_if(I first, I last, Pred pred) -> I; // also keys
   template<see below I> constexpr auto bit_count(I first, I last, bool value) noexcept -> iter_difference_t<I>;
   template<see below I1, see below I2>
     constexpr auto bit_mismatch(I1 first1, I1 last1, I2 first2) noexcept -> pair<I1, I2>;
@@ -226,7 +269,7 @@ namespace xstd {
   template<see below I1, see below I2>
     constexpr auto bit_equal(I1 first1, I1 last1, I2 first2) noexcept -> bool;
   template<see below I1, see below I2>
-    constexpr auto bit_equal(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool;
+    constexpr auto bit_equal(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool; // also keys
   template<see below I, see below O> constexpr auto bit_copy(I first, I last, O out) noexcept -> O;
   template<see below I1, see below I2> constexpr auto bit_copy_backward(I1 first, I1 last, I2 out_last) noexcept -> I2;
   template<see below I, see below O> constexpr auto bit_move(I first, I last, O out) noexcept -> O;
@@ -246,9 +289,20 @@ namespace xstd {
   template<see below I> constexpr auto bit_is_partitioned(I first, I last) noexcept -> bool;
   template<see below I> constexpr auto bit_partition(I first, I last) noexcept -> I;
   template<see below I> constexpr auto bit_partition_point(I first, I last) noexcept -> I;
+  // the set reading's iterators alone
+  template<see below I1, see below I2>
+    constexpr auto bit_includes(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool;
+  template<see below I1, see below I2, see below O>
+    constexpr auto bit_set_union(I1 first1, I1 last1, I2 first2, I2 last2, O out) -> O;
+  template<see below I1, see below I2, see below O>
+    constexpr auto bit_set_intersection(I1 first1, I1 last1, I2 first2, I2 last2, O out) -> O;
+  template<see below I1, see below I2, see below O>
+    constexpr auto bit_set_difference(I1 first1, I1 last1, I2 first2, I2 last2, O out) -> O;
+  template<see below I1, see below I2, see below O>
+    constexpr auto bit_set_symmetric_difference(I1 first1, I1 last1, I2 first2, I2 last2, O out) -> O;
   template<see below I1, see below I2>
     constexpr auto bit_lexicographical_compare_three_way(I1 first1, I1 last1, I2 first2, I2 last2) noexcept
-      -> strong_ordering;
+      -> strong_ordering; // also keys
 }
 ```
 
@@ -301,11 +355,15 @@ What every one of them changes is stated here once:
   types at the same positions; the classic forms return what `<algorithm>`'s do, so `bit_copy` returns the output
   iterator, `bit_fill`, `bit_reverse` and `bit_sort` return nothing, and `bit_mismatch` returns a `pair`. A
   classic form given a second range's start alone takes as many positions from it as the first range has.
+- **Ranges of keys.** `bit_for_each`, `bit_find_if`, `bit_equal`, `bit_lexicographical_compare_three_way`,
+  `bit_includes`, `bit_intersects`, `bit_disjoint` and the set operations also take ranges of keys, and read them
+  64 positions at a time from the storage the iterators step over. Two ranges, or two sets written out, need keys
+  that mean the same positions in the same order, whatever their blocks, storages and widths.
 - **No function object but the caller's.** None takes a projection. Where the counterpart takes a predicate it is
   `identity()`, so `bit_all_of(r)` is `ranges::all_of(r, identity())`; where it takes a comparison it is
   `ranges::less`, so `bit_sort(r)` is `ranges::sort(r)`; a value searched, counted or filled is a `bool`. Only
-  `bit_for_each` and `bit_transform` take a function, and the set operations return a set where
-  [[alg.set.operations]](https://eel.is/c++draft/alg.set.operations) writes through an output iterator.
+  `bit_for_each` and `bit_transform` take a function. The set operations write through an output iterator as
+  [[alg.set.operations]](https://eel.is/c++draft/alg.set.operations) does, and also return a set.
 - **Ranges of ours alone.** The constraints admit the library's own owners, views and iterators, whose blocks the
   algorithm reads, and nothing else: `vector<bool>`, `set<size_t>` and their iterators are turned away, as is a
   sequence where a set is asked for and a set where a sequence is. The `std::ranges` algorithms run over those and
@@ -329,5 +387,8 @@ The constraints are exposition-only concepts in the code, written below as these
 - An *iterator of ours* is `iterator` or `const_iterator` of a sequence of ours, a view's or a window's included,
   and a *sentinel* for it is another such iterator over the same storage. `first` precedes `last`, checked by an
   `assert`. A writing algorithm takes an iterator whose storage is writable, never a `const_iterator`.
+- A *range of keys* is `[first, last)` where both are the `const_iterator` of one set of ours, a view's included.
+  Two ranges of keys, or two sets, *share their keys* where their sets have one key type, one key mapping and one
+  comparator: a set under `less` and one under `greater` do not.
 - An *output iterator of ours* is an iterator of a sequence of ours that is `indirectly_writable<O, bool>`, a
   view's or a window's included: `iterator`, never `const_iterator`.

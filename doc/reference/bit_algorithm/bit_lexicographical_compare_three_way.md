@@ -13,3 +13,19 @@ rather than two iterator pairs, the shape [P2022R3](https://wg21.link/P2022R3) p
   ascending keys position by position, and descending ones as their masks compared as numbers.
 - *Complexity:* As for `bit_equal`.
 - *Remarks:* `lexicographical_compare(r1, r2)` is `bit_lexicographical_compare_three_way(r1, r2) < 0`.
+
+### Over ranges of keys
+
+```cpp
+template<see below I1, see below S1, see below I2, see below S2>
+  constexpr auto ranges::bit_lexicographical_compare_three_way(I1 first1, S1 last1, I2 first2, S2 last2) noexcept
+    -> strong_ordering;
+template<see below I1, see below I2>
+  constexpr auto bit_lexicographical_compare_three_way(I1 first1, I1 last1, I2 first2, I2 last2) noexcept
+    -> strong_ordering;
+```
+
+- *Constraints:* As for `bit_equal` over ranges of keys.
+- *Returns:* `lexicographical_compare_three_way(first1, last1, first2, last2)`: the keys compared in the order the
+  sets iterate, the first difference deciding and a prefix preceding the longer range.
+- *Complexity:* O(`N`/64), where `N` is the number of positions the two ranges span between them.

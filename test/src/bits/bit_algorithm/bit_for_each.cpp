@@ -3,8 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <test/algorithm/partner.hpp>               // partner_t
 #include <test/algorithm/sequences.hpp>             // agrees_through_iterators, for_each_sequence, for_each_window, patterned, sequences
-#include <test/algorithm/sets.hpp>                  // for_each_set, sets
+#include <test/algorithm/sets.hpp>                  // for_each_input_pair, for_each_set, for_each_window_pair, sets
 #include <test/for_each_type.hpp>                   // for_each_type
 #include <xstd/bits/bit_algorithm/bit_for_each.hpp> // bit_for_each
 #include <xstd/bits/bit_array.hpp>                  // basic_bit_array, bit_array
@@ -166,6 +167,25 @@ BOOST_AUTO_TEST_CASE(WalksBetweenTwoIterators)
                 return agrees(a.begin() + 3, a.end() - 1, xstd::bit_span(a).subspan(3UZ, 9UZ));
         }());
         static_assert(for_each_between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not for_each_between<std::vector<bool>::const_iterator>);
+}
+
+// Windows of every set column of ours, each key handed over once in the order the set iterates.
+BOOST_AUTO_TEST_CASE(AgreesWithRangesForEachOverWindowsOfSets)
+{
+        test::for_each_type<test::algorithm::sets>([]<class X> -> void {
+                using Y    = test::algorithm::partner_t<X>;
+                auto wrong = 0;
+                test::algorithm::for_each_input_pair<X, Y>([&](X const& x, Y const& y) -> void {
+                        test::algorithm::for_each_window_pair(x, y, [&](auto f1, auto l1, auto, auto, auto const& k1, auto const&) -> void {
+                                auto seen         = std::vector<typename X::key_type>();
+                                auto const result = xstd::ranges::bit_for_each(f1, l1, [&](typename X::key_type key) -> void { seen.push_back(key); });
+                                auto classic      = std::vector<typename X::key_type>();
+                                xstd::bit_for_each(f1, l1, [&](typename X::key_type key) -> void { classic.push_back(key); });
+                                wrong += static_cast<int>(result.in != l1 or seen != k1 or classic != k1);
+                        });
+                });
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()
