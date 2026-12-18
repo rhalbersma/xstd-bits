@@ -16,11 +16,11 @@ by what a user of the library meets. The numbers are this repository's pull requ
   returning a set stay.
 - `bit_includes`, `bit_intersects` and `bit_disjoint` compare two sets over different blocks or storages, under the
   rule `bit_equal` has.
-- **[alg.nonmodifying] complete,** but the subrange searches: `bit_contains`, `bit_for_each_n`, `bit_find_if_not`,
-  `bit_find_last_if`, `bit_find_last_if_not`, `bit_find_first_of`, `bit_adjacent_find`, `bit_count_if`,
-  `bit_is_permutation`, `bit_starts_with`, `bit_ends_with` and the six folds, each in every shape the standard gives
-  it (#535). A predicate over a sequence is asked about each `bool` once and the answer found a block at a time;
-  over a set it, and a fold, take each key.
+- **[alg.nonmodifying] complete:** `bit_contains`, `bit_for_each_n`, `bit_find_if_not`, `bit_find_last_if`,
+  `bit_find_last_if_not`, `bit_find_end`, `bit_find_first_of`, `bit_adjacent_find`, `bit_count_if`,
+  `bit_is_permutation`, `bit_search`, `bit_search_n`, `bit_starts_with`, `bit_ends_with` and the six folds, each in
+  every shape the standard gives it (#535). A predicate over a sequence is asked about each `bool` once and the answer
+  found a block at a time; over a set it, and a fold, take each key.
 - **[alg.modifying.operations] complete:** `bit_copy_n`, `bit_copy_if`, `bit_move_backward`, `bit_replace`,
   `bit_replace_if`, `bit_replace_copy`, `bit_replace_copy_if`, `bit_fill_n`, `bit_generate`, `bit_generate_n`,
   `bit_remove`, `bit_remove_if`, `bit_remove_copy`, `bit_remove_copy_if`, `bit_unique`, `bit_unique_copy`,

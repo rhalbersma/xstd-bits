@@ -86,6 +86,12 @@ namespace xstd::ranges {
       requires predicate<Pred&, bool>
     constexpr auto bit_find_last_if_not(I first, S last, Pred pred) -> ranges::subrange<I>;
 
+  // [alg.find.end], find end
+  template<see below R1, see below R2>
+    constexpr auto bit_find_end(R1&& r1, const R2& r2) noexcept -> ranges::borrowed_subrange_t<R1>;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_find_end(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> ranges::subrange<I1>;
+
   // [alg.find.first.of], find first of
   template<see below R1, see below R2>
     constexpr auto bit_find_first_of(R1&& r1, const R2& r2) noexcept -> ranges::borrowed_iterator_t<R1>;
@@ -131,6 +137,17 @@ namespace xstd::ranges {
     constexpr auto bit_is_permutation(const R1& r1, const R2& r2) noexcept -> bool;
   template<see below I1, see below S1, see below I2, see below S2>
     constexpr auto bit_is_permutation(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> bool;
+
+  // [alg.search], search
+  template<see below R1, see below R2>
+    constexpr auto bit_search(R1&& r1, const R2& r2) noexcept -> ranges::borrowed_subrange_t<R1>;
+  template<see below I1, see below S1, see below I2, see below S2>
+    constexpr auto bit_search(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> ranges::subrange<I1>;
+  template<see below R>
+    constexpr auto bit_search_n(R&& r, ranges::range_difference_t<R> count, bool value) noexcept
+      -> ranges::borrowed_subrange_t<R>;
+  template<see below I, see below S>
+    constexpr auto bit_search_n(I first, S last, iter_difference_t<I> count, bool value) noexcept -> ranges::subrange<I>;
 
   // [alg.starts.with], starts with
   template<see below R1, see below R2>
@@ -601,6 +618,8 @@ namespace xstd {
   template<see below I, class Pred> constexpr auto bit_find_if(I first, I last, Pred pred) -> I; // also keys
   template<see below I, class Pred> constexpr auto bit_find_if_not(I first, I last, Pred pred) -> I;
   template<see below I1, see below I2>
+    constexpr auto bit_find_end(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> I1;
+  template<see below I1, see below I2>
     constexpr auto bit_find_first_of(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> I1;
   template<see below I> constexpr auto bit_adjacent_find(I first, I last) noexcept -> I;
   template<see below I> constexpr auto bit_count(I first, I last, bool value) noexcept -> iter_difference_t<I>;
@@ -617,6 +636,10 @@ namespace xstd {
     constexpr auto bit_is_permutation(I1 first1, I1 last1, I2 first2) noexcept -> bool;
   template<see below I1, see below I2>
     constexpr auto bit_is_permutation(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool;
+  template<see below I1, see below I2>
+    constexpr auto bit_search(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> I1;
+  template<see below I>
+    constexpr auto bit_search_n(I first, I last, iter_difference_t<I> count, bool value) noexcept -> I;
   template<see below I, see below O> constexpr auto bit_copy(I first, I last, O out) noexcept -> O;
   template<see below I, see below O> constexpr auto bit_copy_n(I first, iter_difference_t<I> n, O out) noexcept -> O;
   template<see below I, see below O, class Pred> constexpr auto bit_copy_if(I first, I last, O out, Pred pred) -> O;
@@ -716,6 +739,7 @@ namespace xstd {
 | [`<xstd/bits/bit_algorithm/bit_find_last.hpp>`](bit_find.md) | `bit_find_last` |
 | [`<xstd/bits/bit_algorithm/bit_find_last_if.hpp>`](bit_find.md) | `bit_find_last_if` |
 | [`<xstd/bits/bit_algorithm/bit_find_last_if_not.hpp>`](bit_find.md) | `bit_find_last_if_not` |
+| [`<xstd/bits/bit_algorithm/bit_find_end.hpp>`](bit_search.md) | `bit_find_end` |
 | [`<xstd/bits/bit_algorithm/bit_find_first_of.hpp>`](bit_find_first_of.md) | `bit_find_first_of` |
 | [`<xstd/bits/bit_algorithm/bit_adjacent_find.hpp>`](bit_adjacent_find.md) | `bit_adjacent_find` |
 | [`<xstd/bits/bit_algorithm/bit_count.hpp>`](bit_count.md) | `bit_count` |
@@ -723,6 +747,8 @@ namespace xstd {
 | [`<xstd/bits/bit_algorithm/bit_mismatch.hpp>`](bit_mismatch.md) | `bit_mismatch` |
 | [`<xstd/bits/bit_algorithm/bit_equal.hpp>`](bit_equal.md) | `bit_equal` |
 | [`<xstd/bits/bit_algorithm/bit_is_permutation.hpp>`](bit_is_permutation.md) | `bit_is_permutation` |
+| [`<xstd/bits/bit_algorithm/bit_search.hpp>`](bit_search.md) | `bit_search` |
+| [`<xstd/bits/bit_algorithm/bit_search_n.hpp>`](bit_search.md) | `bit_search_n` |
 | [`<xstd/bits/bit_algorithm/bit_starts_with.hpp>`](bit_starts_with.md) | `bit_starts_with` |
 | [`<xstd/bits/bit_algorithm/bit_ends_with.hpp>`](bit_starts_with.md) | `bit_ends_with` |
 | [`<xstd/bits/bit_algorithm/bit_fold_left.hpp>`](bit_fold_left.md) | `bit_fold_left` |

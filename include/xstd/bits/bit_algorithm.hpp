@@ -19,6 +19,7 @@
 #include <xstd/bits/bit_algorithm/bit_find_last.hpp>                 // IWYU pragma: export; bit_find_last
 #include <xstd/bits/bit_algorithm/bit_find_last_if.hpp>              // IWYU pragma: export; bit_find_last_if
 #include <xstd/bits/bit_algorithm/bit_find_last_if_not.hpp>          // IWYU pragma: export; bit_find_last_if_not
+#include <xstd/bits/bit_algorithm/bit_find_end.hpp>                  // IWYU pragma: export; bit_find_end
 #include <xstd/bits/bit_algorithm/bit_find_first_of.hpp>             // IWYU pragma: export; bit_find_first_of
 #include <xstd/bits/bit_algorithm/bit_adjacent_find.hpp>             // IWYU pragma: export; bit_adjacent_find
 #include <xstd/bits/bit_algorithm/bit_count.hpp>                     // IWYU pragma: export; bit_count
@@ -26,6 +27,8 @@
 #include <xstd/bits/bit_algorithm/bit_mismatch.hpp>                  // IWYU pragma: export; bit_mismatch
 #include <xstd/bits/bit_algorithm/bit_equal.hpp>                     // IWYU pragma: export; bit_equal
 #include <xstd/bits/bit_algorithm/bit_is_permutation.hpp>            // IWYU pragma: export; bit_is_permutation
+#include <xstd/bits/bit_algorithm/bit_search.hpp>                    // IWYU pragma: export; bit_search
+#include <xstd/bits/bit_algorithm/bit_search_n.hpp>                  // IWYU pragma: export; bit_search_n
 #include <xstd/bits/bit_algorithm/bit_starts_with.hpp>               // IWYU pragma: export; bit_starts_with
 #include <xstd/bits/bit_algorithm/bit_ends_with.hpp>                 // IWYU pragma: export; bit_ends_with
 #include <xstd/bits/bit_algorithm/bit_fold_left.hpp>                 // IWYU pragma: export; bit_fold_left

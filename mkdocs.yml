@@ -55,6 +55,7 @@ nav:
       - bit_fill.hpp: reference/bit_algorithm/bit_fill.md
       - bit_fill_n.hpp: /xstd-bits/reference/bit_algorithm/bit_fill/
       - bit_find.hpp: reference/bit_algorithm/bit_find.md
+      - bit_find_end.hpp: /xstd-bits/reference/bit_algorithm/bit_search/
       - bit_find_first_of.hpp: reference/bit_algorithm/bit_find_first_of.md
       - bit_find_if.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
       - bit_find_if_not.hpp: /xstd-bits/reference/bit_algorithm/bit_find/
@@ -118,6 +119,8 @@ nav:
       - bit_rotate.hpp: reference/bit_algorithm/bit_rotate.md
       - bit_rotate_copy.hpp: reference/bit_algorithm/bit_rotate_copy.md
       - bit_sample.hpp: reference/bit_algorithm/bit_sample.md
+      - bit_search.hpp: reference/bit_algorithm/bit_search.md
+      - bit_search_n.hpp: /xstd-bits/reference/bit_algorithm/bit_search/
       - bit_set_difference.hpp: /xstd-bits/reference/bit_algorithm/bit_set_union/
       - bit_set_intersection.hpp: /xstd-bits/reference/bit_algorithm/bit_set_union/
       - bit_set_symmetric_difference.hpp: /xstd-bits/reference/bit_algorithm/bit_set_union/

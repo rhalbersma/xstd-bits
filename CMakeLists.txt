@@ -141,6 +141,7 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_fill.hpp
         include/xstd/bits/bit_algorithm/bit_fill_n.hpp
         include/xstd/bits/bit_algorithm/bit_find.hpp
+        include/xstd/bits/bit_algorithm/bit_find_end.hpp
         include/xstd/bits/bit_algorithm/bit_find_first_of.hpp
         include/xstd/bits/bit_algorithm/bit_find_if.hpp
         include/xstd/bits/bit_algorithm/bit_find_if_not.hpp
@@ -204,6 +205,8 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_rotate.hpp
         include/xstd/bits/bit_algorithm/bit_rotate_copy.hpp
         include/xstd/bits/bit_algorithm/bit_sample.hpp
+        include/xstd/bits/bit_algorithm/bit_search.hpp
+        include/xstd/bits/bit_algorithm/bit_search_n.hpp
         include/xstd/bits/bit_algorithm/bit_set_difference.hpp
         include/xstd/bits/bit_algorithm/bit_set_intersection.hpp
         include/xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp
