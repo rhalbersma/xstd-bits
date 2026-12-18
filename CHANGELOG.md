@@ -4,6 +4,10 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- xstd-bits requires xstd-ints 0.5.0, whose `uabs` takes over from `unsigned_abs` in the shifts by a signed count.
+
 ## 0.2.0 (2026-12-16)
 
 - **Breaking:** xstd-bits requires xstd-ints 0.4.0 and xstd-misc 0.3.0, and the supplied project fetches them at

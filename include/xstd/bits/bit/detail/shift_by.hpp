@@ -8,7 +8,7 @@
 
 #include <xstd/bits/detail/ownership.hpp>        // owner, reads_keys
 #include <xstd/ints/concepts/signed_integer.hpp> // signed_integer
-#include <xstd/ints/cstdlib/unsigned_abs.hpp>    // unsigned_abs
+#include <xstd/ints/cstdlib/uabs.hpp>            // uabs
 #include <xstd/ints/limits/numeric_limits.hpp>   // numeric_limits
 #include <concepts>                              // same_as
 #include <cstddef>                               // size_t
@@ -58,7 +58,7 @@ template<bool Upward, class X, class S>
 [[nodiscard]] constexpr auto shift_by(X x, S s) noexcept(noexcept(shift_one_way<Upward>(std::move(x), std::size_t{})))
         -> X
 {
-        auto const n = saturated_size(xstd::unsigned_abs(s));
+        auto const n = saturated_size(xstd::uabs(s));
         if constexpr (xstd::signed_integer<S>) {
                 if (s < S{0}) {
                         return shift_one_way<not Upward>(std::move(x), n);
