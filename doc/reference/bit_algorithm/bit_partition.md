@@ -1,4 +1,4 @@
-# `<xstd/bits/bit_algorithm/bit_partition.hpp>`, `<xstd/bits/bit_algorithm/bit_partition_copy.hpp>`
+# `<xstd/bits/bit_algorithm/bit_partition.hpp>`, `<xstd/bits/bit_algorithm/bit_partition_copy.hpp>`, `<xstd/bits/bit_algorithm/bit_stable_partition.hpp>`
 
 ## `bit_partition`, `bit_partition_copy`
 
@@ -18,3 +18,13 @@ over `identity()`, with:
     - For `bit_partition`, `{ranges::begin(r) + k, ranges::end(r)}`.
     - For `bit_partition_copy`, `{ranges::end(r), out_true + k, out_false + (N - k)}`.
 - *Complexity:* O(`N`/`D`): a count and, for `bit_partition_copy`, a fill of each output.
+
+## `bit_stable_partition`
+
+As `ranges::stable_partition` in [[alg.partitions]](https://eel.is/c++draft/alg.partitions), with:
+
+- *Constraints:* `R` is a writable sequence of ours, a window included.
+- *Effects:* As `bit_partition`: every `true` is like every other, so the partition is stable.
+- *Returns:* As `bit_partition`: `{ranges::begin(r) + k, ranges::end(r)}`, where `k` is the number of positions that
+  are `true`, and the first iterator alone from the classic form.
+- *Complexity:* O(`N`/`D`), a count and two fills.

@@ -158,6 +158,7 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_generate.hpp
         include/xstd/bits/bit_algorithm/bit_generate_n.hpp
         include/xstd/bits/bit_algorithm/bit_includes.hpp
+        include/xstd/bits/bit_algorithm/bit_inplace_merge.hpp
         include/xstd/bits/bit_algorithm/bit_intersects.hpp
         include/xstd/bits/bit_algorithm/bit_is_heap.hpp
         include/xstd/bits/bit_algorithm/bit_is_heap_until.hpp
@@ -165,8 +166,10 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_is_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted_until.hpp
+        include/xstd/bits/bit_algorithm/bit_lexicographical_compare.hpp
         include/xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp
         include/xstd/bits/bit_algorithm/bit_lower_bound.hpp
+        include/xstd/bits/bit_algorithm/bit_make_heap.hpp
         include/xstd/bits/bit_algorithm/bit_max.hpp
         include/xstd/bits/bit_algorithm/bit_max_element.hpp
         include/xstd/bits/bit_algorithm/bit_merge.hpp
@@ -179,6 +182,8 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_move_backward.hpp
         include/xstd/bits/bit_algorithm/bit_next_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_none_of.hpp
+        include/xstd/bits/bit_algorithm/bit_nth_element.hpp
+        include/xstd/bits/bit_algorithm/bit_partial_sort.hpp
         include/xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp
         include/xstd/bits/bit_algorithm/bit_partition.hpp
         include/xstd/bits/bit_algorithm/bit_partition_copy.hpp
@@ -207,6 +212,9 @@ target_sources(
         include/xstd/bits/bit_algorithm/bit_shift_right.hpp
         include/xstd/bits/bit_algorithm/bit_shuffle.hpp
         include/xstd/bits/bit_algorithm/bit_sort.hpp
+        include/xstd/bits/bit_algorithm/bit_sort_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_stable_partition.hpp
+        include/xstd/bits/bit_algorithm/bit_stable_sort.hpp
         include/xstd/bits/bit_algorithm/bit_starts_with.hpp
         include/xstd/bits/bit_algorithm/bit_swap_ranges.hpp
         include/xstd/bits/bit_algorithm/bit_transform.hpp

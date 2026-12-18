@@ -72,6 +72,7 @@ nav:
       - bit_generate.hpp: reference/bit_algorithm/bit_generate.md
       - bit_generate_n.hpp: /xstd-bits/reference/bit_algorithm/bit_generate/
       - bit_includes.hpp: reference/bit_algorithm/bit_includes.md
+      - bit_inplace_merge.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
       - bit_intersects.hpp: /xstd-bits/reference/bit_algorithm/bit_includes/
       - bit_is_heap.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
       - bit_is_heap_until.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
@@ -79,8 +80,10 @@ nav:
       - bit_is_permutation.hpp: reference/bit_algorithm/bit_is_permutation.md
       - bit_is_sorted.hpp: reference/bit_algorithm/bit_is_sorted.md
       - bit_is_sorted_until.hpp: /xstd-bits/reference/bit_algorithm/bit_is_sorted/
+      - bit_lexicographical_compare.hpp: /xstd-bits/reference/bit_algorithm/bit_lexicographical_compare_three_way/
       - bit_lexicographical_compare_three_way.hpp: reference/bit_algorithm/bit_lexicographical_compare_three_way.md
       - bit_lower_bound.hpp: reference/bit_algorithm/bit_lower_bound.md
+      - bit_make_heap.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
       - bit_max.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
       - bit_max_element.hpp: /xstd-bits/reference/bit_algorithm/bit_min/
       - bit_merge.hpp: reference/bit_algorithm/bit_merge.md
@@ -93,6 +96,8 @@ nav:
       - bit_move_backward.hpp: /xstd-bits/reference/bit_algorithm/bit_copy/
       - bit_next_permutation.hpp: reference/bit_algorithm/bit_next_permutation.md
       - bit_none_of.hpp: /xstd-bits/reference/bit_algorithm/bit_all_of/
+      - bit_nth_element.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
+      - bit_partial_sort.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
       - bit_partial_sort_copy.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
       - bit_partition.hpp: reference/bit_algorithm/bit_partition.md
       - bit_partition_copy.hpp: /xstd-bits/reference/bit_algorithm/bit_partition/
@@ -121,6 +126,9 @@ nav:
       - bit_shift_right.hpp: /xstd-bits/reference/bit_algorithm/bit_shift_left/
       - bit_shuffle.hpp: /xstd-bits/reference/bit_algorithm/bit_sample/
       - bit_sort.hpp: reference/bit_algorithm/bit_sort.md
+      - bit_sort_heap.hpp: /xstd-bits/reference/bit_algorithm/bit_push_heap/
+      - bit_stable_partition.hpp: /xstd-bits/reference/bit_algorithm/bit_partition/
+      - bit_stable_sort.hpp: /xstd-bits/reference/bit_algorithm/bit_sort/
       - bit_starts_with.hpp: reference/bit_algorithm/bit_starts_with.md
       - bit_swap_ranges.hpp: reference/bit_algorithm/bit_swap_ranges.md
       - bit_transform.hpp: reference/bit_algorithm/bit_transform.md
