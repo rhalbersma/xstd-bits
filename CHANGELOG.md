@@ -37,6 +37,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
   - `bit_min_element`, `bit_max_element` and `bit_minmax_element`, and `bit_min`, `bit_max` and `bit_minmax`, which
     take a range alone;
   - `bit_next_permutation` and `bit_prev_permutation`.
+- **[alg.sorting] complete:** `bit_stable_sort`, `bit_partial_sort`, `bit_nth_element`, `bit_inplace_merge` and
+  `bit_sort_heap` sort, `bit_stable_partition` and `bit_make_heap` partition, and `bit_lexicographical_compare` asks
+  the three-way comparison, each in every shape the standard gives it (#535). Over bools a sort or a partition meets
+  each one's postcondition, at O(`N`/`D`) whatever the middle.
 
 ## 0.2.0 (2026-12-16)
 
