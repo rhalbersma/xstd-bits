@@ -16,7 +16,6 @@
 #include <cstddef>                                     // ptrdiff_t, size_t
 #include <cstdint>                                     // uint64_t, uint8_t
 #include <ranges>                                      // dangling, end, iterator_t
-#include <tuple>                                       // apply, tuple
 #include <utility>                                     // declval
 #include <vector>                                      // vector
 
@@ -30,34 +29,28 @@ concept unique_copy_between = requires (I i) { xstd::ranges::bit_unique_copy(i, 
 template<class R, class O>
 concept copyable = requires (R const& r, O out) { xstd::ranges::bit_unique_copy(r, out); };
 
-// No argument beyond the range and the destination.
-constexpr auto argument_sets = std::tuple(std::tuple<>());
-
 // The algorithm and std::ranges::unique_copy from r into a striped destination over Block at an offset.
-template<class Block, class R, class... Args>
-[[nodiscard]] auto agrees(R const& r, std::size_t offset, Args... args)
+template<class Block, class R>
+[[nodiscard]] auto agrees(R const& r, std::size_t offset)
         -> bool
 {
         auto const source = test::algorithm::bools_of(r);
         auto dst          = test::algorithm::striped_vector<Block>(source.size() + offset + 5UZ);
         auto model        = test::algorithm::bools_of(dst);
         auto const d      = static_cast<std::ptrdiff_t>(offset);
-        auto const want   = std::ranges::unique_copy(source, model.begin() + d, args...);
-        auto const got    = xstd::ranges::bit_unique_copy(r, dst.begin() + d, args...);
+        auto const want   = std::ranges::unique_copy(source, model.begin() + d);
+        auto const got    = xstd::ranges::bit_unique_copy(r, dst.begin() + d);
         return got.in == std::ranges::end(r) and got.out - dst.begin() == want.out - model.begin() and test::algorithm::bools_of(dst) == model;
 }
 
-// Every argument set, into either block width at every offset.
+// Into either block width at every offset.
 template<class R>
 [[nodiscard]] auto disagreements(R const& r)
         -> int
 {
         auto wrong = 0;
         for (auto const offset : test::algorithm::offsets) {
-                std::apply([&](auto const&... sets) -> void {
-                        ((wrong += static_cast<int>(not std::apply([&](auto... args) -> bool { return agrees<std::uint8_t>(r, offset, args...) and agrees<std::uint64_t>(r, offset, args...); }, sets))), ...);
-                },
-                           argument_sets);
+                wrong += static_cast<int>(not(agrees<std::uint8_t>(r, offset) and agrees<std::uint64_t>(r, offset)));
         }
         return wrong;
 }
