@@ -7,9 +7,9 @@
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_HEAP_HPP
 
 #include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block
-#include <xstd/bits/detail/intrinsic.hpp>          // countr_zero
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask
 #include <xstd/ints/bit.hpp>                       // bit_expand
+#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
 #include <algorithm>                               // min
 #include <cstddef>                                 // size_t
 
@@ -31,7 +31,7 @@ template<class Bits>
                 auto const parented = static_cast<block_type>(spread | static_cast<block_type>(spread << 1U));
                 auto const orphans  = static_cast<block_type>(read_block<block_type>(c, s + first, count) & static_cast<block_type>(~parented) & partial_block_mask<block_type>(count));
                 if (orphans != block_type{}) {
-                        return first + countr_zero(orphans);
+                        return first + xstd::ranges::countr_zero(orphans);
                 }
         }
         return len;

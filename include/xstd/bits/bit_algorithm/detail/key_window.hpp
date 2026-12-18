@@ -7,7 +7,6 @@
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_KEY_WINDOW_HPP
 
 #include <xstd/bits/bit_algorithm/detail/walk.hpp> // decay_copy
-#include <xstd/bits/detail/intrinsic.hpp>          // countl_zero, countr_zero
 #include <xstd/bits/detail/iterator_concepts.hpp>  // key_iterator
 #include <xstd/bits/detail/key_order.hpp>          // descends, same_keys
 #include <xstd/bits/detail/ownership.hpp>          // storage_access
@@ -15,6 +14,8 @@
 #include <xstd/bits/detail/storage_compare.hpp>    // word_at, word_digits
 #include <xstd/bits/detail/walk_block.hpp>         // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>  // bit_reset_lowest_one
+#include <xstd/ints/bit/ranges/countl_zero.hpp>    // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
 #include <algorithm>                               // max, min
 #include <compare>                                 // strong_ordering
 #include <concepts>                                // same_as
@@ -109,7 +110,7 @@ template<bool Descending, class Word, class Stop>
                 for (auto j = words - 1UZ; j < words; --j) {
                         auto const k = first_word + (j * word_digits);
                         for (auto w = word(k); w != 0U; w = drop_highest(w)) {
-                                if (auto const p = k + left_bit - countl_zero(w); stop(p)) {
+                                if (auto const p = k + left_bit - xstd::ranges::countl_zero(w); stop(p)) {
                                         return p;
                                 }
                         }
@@ -117,7 +118,7 @@ template<bool Descending, class Word, class Stop>
         } else {
                 for (auto k = first_word; k < b.hi; k += word_digits) {
                         for (auto w = word(k); w != 0U; w = xstd::bit_reset_lowest_one(w)) {
-                                if (auto const p = k + countr_zero(w); stop(p)) {
+                                if (auto const p = k + xstd::ranges::countr_zero(w); stop(p)) {
                                         return p;
                                 }
                         }

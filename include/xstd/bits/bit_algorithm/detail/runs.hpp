@@ -8,8 +8,8 @@
 
 #include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block, write_up
 #include <xstd/bits/detail/block_chunks.hpp>       // for_each_chunk
-#include <xstd/bits/detail/intrinsic.hpp>          // popcount
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask
+#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
 #include <cstddef>                                 // size_t
 #include <type_traits>                             // remove_cvref_t
 
@@ -26,7 +26,7 @@ template<class Bits>
         using block_type = Bits::block_type;
         auto changes     = 0UZ;
         for_each_chunk<Bits::bits_per_block>(s, len - 1UZ, [&](std::size_t k, std::size_t count) -> void {
-                changes += popcount(static_cast<block_type>(static_cast<block_type>(read_block<block_type>(c, s + k, count) ^ read_block<block_type>(c, s + k + 1UZ, count)) & partial_block_mask<block_type>(count)));
+                changes += xstd::ranges::popcount(static_cast<block_type>(static_cast<block_type>(read_block<block_type>(c, s + k, count) ^ read_block<block_type>(c, s + k + 1UZ, count)) & partial_block_mask<block_type>(count)));
         });
         return changes + 1UZ;
 }

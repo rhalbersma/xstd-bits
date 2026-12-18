@@ -11,7 +11,7 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>              // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>                  // bit_span
 #include <boost/test/unit_test.hpp>                         // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                                        // ranges::stable_partition
+#include <algorithm>                                        // ranges::partition
 #include <concepts>                                         // same_as
 #include <functional>                                       // identity
 #include <cstdint>                                          // uint8_t
@@ -29,13 +29,13 @@ concept stable_partition_between = requires (I i) { xstd::ranges::bit_stable_par
 template<class R>
 concept permutable = requires (R&& r) { xstd::ranges::bit_stable_partition(std::forward<R>(r)); };
 
-// The algorithm on x, as an owner or through a whole view, against std::ranges::stable_partition on its bools by their own value.
+// The algorithm on x, as an owner or through a whole view, against its bools partitioned by their own value, which is stable.
 template<class X>
 [[nodiscard]] constexpr auto agrees(X x, bool through_view)
         -> bool
 {
         auto model = test::algorithm::bools_of(x);
-        static_cast<void>(std::ranges::stable_partition(model, std::identity()));
+        static_cast<void>(std::ranges::partition(model, std::identity()));
         auto const ends  = [](auto&& r) -> bool { return xstd::ranges::bit_stable_partition(r).end() == std::ranges::end(r); };
         auto const ended = through_view ? ends(xstd::bit_span(x)) : ends(x);
         return ended and test::algorithm::bools_of(x) == model;
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE(AgreesOverEveryColumn)
 BOOST_AUTO_TEST_CASE(AWindowPermutesItsOwnPositionsAlone)
 {
         auto const a = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>());
-        BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(a, [](auto w) -> void { static_cast<void>(xstd::ranges::bit_stable_partition(w)); }, [](auto model) -> void { static_cast<void>(std::ranges::stable_partition(model, std::identity())); }), 0);
+        BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(a, [](auto w) -> void { static_cast<void>(xstd::ranges::bit_stable_partition(w)); }, [](auto model) -> void { static_cast<void>(std::ranges::partition(model, std::identity())); }), 0);
 }
 
 // In a constant expression, and over writable bools of ours alone: never a const owner, a set or std::vector<bool>.
