@@ -16,7 +16,7 @@
 #include <cstdint>                                                   // uint8_t
 #include <iterator>                                                  // next
 #include <optional>                                                  // optional
-#include <ranges>                                                    // begin, end, iterator_t, range_value_t, reverse
+#include <ranges>                                                    // begin, end, iterator_t, range_value_t
 #include <type_traits>                                               // decay_t, invoke_result_t
 #include <vector>                                                    // vector
 

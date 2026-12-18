@@ -356,6 +356,9 @@ target_sources(
         include/xstd/bits/detail/ownership.hpp
         include/xstd/bits/detail/rebind.hpp
         include/xstd/bits/bit_algorithm/detail/bit_intersects.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_lexicographical_compare_three_way.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_partition.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_sort.hpp
         include/xstd/bits/bit_array/detail/bit_array.hpp
         include/xstd/bits/bit_array/detail/container_hash.hpp
         include/xstd/bits/bit_iterator/detail/bit_advance.hpp

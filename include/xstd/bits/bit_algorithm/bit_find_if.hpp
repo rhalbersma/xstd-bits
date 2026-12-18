@@ -12,13 +12,12 @@
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator, key_iterator
 #include <xstd/bits/detail/key_order.hpp>                     // descends
 #include <xstd/bits/detail/ownership.hpp>                     // reads_bools, reads_keys, storage_access
-#include <xstd/bits/detail/sequence_storage.hpp>              // first_position
 #include <concepts>                                           // predicate
-#include <cstddef>                                            // ptrdiff_t, size_t
+#include <cstddef>                                            // size_t
 #include <cstdint>                                            // uint64_t
 #include <functional>                                         // invoke
 #include <iterator>                                           // iter_value_t
-#include <ranges>                                             // begin, borrowed_iterator_t, end, range_value_t, size
+#include <ranges>                                             // borrowed_iterator_t, range_value_t
 #include <utility>                                            // move
 
 namespace xstd::ranges {

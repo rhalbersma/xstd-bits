@@ -48,6 +48,7 @@ template<class X>
 {
         auto x = xstd::bit_array<9>();
         x[5UZ] = x[6UZ] = x[7UZ] = x[8UZ] = true;
+
         auto model = test::algorithm::bools_of(x);
         for ([[maybe_unused]] auto const i : std::views::iota(0, 127)) {
                 if (xstd::ranges::bit_next_permutation(x).found != std::ranges::next_permutation(model).found or test::algorithm::bools_of(x) != model) {

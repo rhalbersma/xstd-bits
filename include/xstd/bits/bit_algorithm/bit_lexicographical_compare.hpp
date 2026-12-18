@@ -6,11 +6,11 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_LEXICOGRAPHICAL_COMPARE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_LEXICOGRAPHICAL_COMPARE_HPP
 
-#include <xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp> // bit_lexicographical_compare_three_way
-#include <xstd/bits/bit_algorithm/detail/iterator_window.hpp>                // bool_sentinel_for
-#include <xstd/bits/bit_algorithm/detail/key_window.hpp>                     // key_sentinel_for, same_key_iterators
-#include <xstd/bits/detail/iterator_concepts.hpp>                            // bool_iterator, key_iterator
-#include <xstd/bits/detail/comparable_readings.hpp>                          // comparable_readings
+#include <xstd/bits/bit_algorithm/detail/bit_lexicographical_compare_three_way.hpp> // bit_lexicographical_compare_three_way
+#include <xstd/bits/bit_algorithm/detail/iterator_window.hpp>                       // bool_sentinel_for
+#include <xstd/bits/bit_algorithm/detail/key_window.hpp>                            // key_sentinel_for, same_key_iterators
+#include <xstd/bits/detail/comparable_readings.hpp>                                 // comparable_readings
+#include <xstd/bits/detail/iterator_concepts.hpp>                                   // bool_iterator, key_iterator
 
 namespace xstd::ranges {
 

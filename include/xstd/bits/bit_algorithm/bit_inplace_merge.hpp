@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_INPLACE_MERGE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_INPLACE_MERGE_HPP
 
-#include <xstd/bits/bit_algorithm/bit_sort.hpp>               // bit_sort
+#include <xstd/bits/bit_algorithm/detail/bit_sort.hpp>        // bit_sort
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window_t
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/sequence_storage.hpp>              // writable_bools
