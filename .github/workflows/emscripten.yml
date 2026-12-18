@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Emscripten
 
 permissions:
@@ -15,10 +17,29 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # wasm32 under node: a 32-bit size_t like i686, but 8-byte alignment for 64-bit integers and a native __int128, so it catches what i686 cannot.
-  wasm32:
-    uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+  # Whether this pull request changes anything a ladder builds.
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  # Every rung the shared workflow resolves.
+  wasm32_ladder:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/emscripten.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
+  all:
+    name: wasm32 / all
+    needs: [ changes, wasm32_ladder ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every leg succeeded, or none was needed
+        env:
+          BUILD: ${{ needs.changes.outputs.build }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Audit
 
 permissions:
@@ -18,24 +20,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Every paragraph an inventory under doc/audit/ lists is accounted for, every paragraph a test cites is listed, every name an include comment lists is used, and every ranges:: names its namespace.
+  # The stubs render from the manifest, every name an include comment lists is used, every ranges:: names its namespace,
+  # and the headers are layered.
   audit:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check the inventories against the citations
-        run: python3 tools/audit.py
-
-      - name: Check the include comments against the names their files use
-        run: python3 tools/include_comments.py
-
-      - name: "Check that every ranges:: says whose ranges it means"
-        run: python3 tools/qualified_ranges.py
-
-      - name: Check that the headers are layered and no container family includes another
-        uses: rhalbersma/cpp-ci/.github/actions/layering@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
-        with:
-          config: tools/layering.toml
+    uses: rhalbersma/cpp-ci/.github/workflows/audit.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    with:
+      run: python3 -I tools/audit.py

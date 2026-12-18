@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: Coverage
 
@@ -17,22 +19,17 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # The Codecov CLI only queues an upload, so the daily re-upload self-heals a report dropped on their side.
+  # The Codecov CLI only queues an upload, so the weekly re-upload self-heals a report dropped on their side.
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 * * 4'
   workflow_dispatch:
 
 jobs:
   coverage:
-    # Ahead of v0.8.1, for the unwind-resume exclusion on a bare closing brace, without which 100 can never be met.
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
-      # Not built here at all, which the exclude alone could not achieve: gcovr drops benchmark/ as a SOURCE path, but a benchmark TU instantiates the library's templates and those instantiations are counted in include/. This job configures Debug, where benchmark/CMakeLists.txt registers no test, so they would compile and never run -- every branch of an instantiation no test also makes, uncovered by construction.
-      # The hardened test is left out for the same reason: built with NDEBUG, its instantiations are counted apart from the Debug ones, and every branch they add is uncovered by construction.
-      # So is the no-exceptions test: its -fno-exceptions instantiations are counted apart too, and each refusal aborts before gcov writes its run.
+      # No benchmarks, hardened or no-exceptions tests: their instantiations count apart, uncovered by construction.
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=OFF -DXSTD_BITS_BUILD_HARDENED_TESTS=OFF -DXSTD_BITS_BUILD_NO_EXCEPTIONS_TESTS=OFF
-      # Kept even so: correct if the option is ever turned back on here, and free when it is not.
       exclude: "test/.* benchmark/.* build/.*"
-      # Enforced, not reported: code arriving without a test fails this job, and commenting the untested part out is how to land it.
       fail_under_line: 100
       fail_under_branch: 100

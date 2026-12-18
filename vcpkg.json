@@ -1,6 +1,6 @@
 {
   "name": "xstd-bits",
-  "version-string": "0.1.0",
+  "version-string": "0.1.1",
   "description": "Bitwise extensions to the C++ Standard Library",
   "homepage": "https://github.com/rhalbersma/xstd-bits",
   "license": "BSL-1.0",

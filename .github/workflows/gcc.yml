@@ -1,7 +1,9 @@
-#          Copyright Rein Halbersma 2014-2025.
+#          Copyright Rein Halbersma 2014-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
 name: GCC
 
@@ -15,87 +17,89 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # Every rung, and the rungs move with cpp-ci rather than with a local matrix. The one ladder that builds the benchmark tree, now that XSTD_BITS_BUILD_BENCHMARKS is off by default. Its Release legs run the smoke test benchmark/CMakeLists.txt registers -- --benchmark_min_time=1x, that it runs rather than what it costs -- so the benchmarks keep compiling and executing against the current API without every other leg paying to build them.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
+      # The one ladder that builds the benchmark tree; its Release legs run each benchmark once, as a smoke test.
       cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
-      # A pull request builds only the floor and ceiling rungs, in Debug. The all gate cannot see what was skipped, so
-      # the nightly canary covers it, building every rung and build type on main.
       reduce_on_pr: true
 
-  # The inplace column over std::inplace_vector: __cpp_lib_inplace_vector is C++26, so at the standard every other
-  # leg compiles as, the two inplace cells stand on boost::container::static_vector instead and are never
-  # constant-evaluated. CMakeLists.txt raises the standard for the test tree alone -- the INTERFACE a consumer
-  # inherits stays at 23 -- and this is the leg that asks it to. No benchmarks: the ladder above builds those, and
-  # this one is here for the storage it is the only leg to reach.
-  #
-  # Two rungs rather than one. The qualification rung is GCC 16, the oldest GCC carrying the header, and it is what
-  # the storage has to keep working on. The development rung is where a storage this new earns the snapshot: C++26 is
-  # a draft the library tracks rather than a standard it targets, and 17-SVN is the only leg that reports a change
-  # to std::inplace_vector, or to anything else this column leans on, while it is still a change. The stable rung
-  # stays out -- GCC 15 has no such header, so it would configure and then test static_vector a second time.
-  gcc_cxx26:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
-    with:
-      tiers: qualification,development
-      cmake_args: -DXSTD_BITS_CXX_STANDARD=26
-
-  # 32-bit x86: a 32-bit size_t, 4-byte alignment for 64-bit integers, and no __int128. One rung in Debug, since what is under test is the target.
+  # 32-bit x86: a 32-bit size_t, 4-byte alignment for 64-bit integers, and no __int128. One rung in Debug, since what is
+  # under test is the target.
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       arch: x86
       tiers: stable
       build_types: Debug
 
-  # A release against libstdc++ with _GLIBCXX_ASSERTIONS, as several distributions build: NDEBUG turns assert off, and
-  # the hardened library turns XSTD_BITS_ASSERT back on, so std::vector<bool> and bit_vector trap on the same misuse.
+  # A release against libstdc++ with _GLIBCXX_ASSERTIONS: NDEBUG turns assert off, and the hardened library turns
+  # XSTD_BITS_ASSERT back on, so std::vector<bool> and bit_vector trap on the same misuse.
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Release
       cxx_flags: -D_GLIBCXX_ASSERTIONS
 
-  # libstdc++'s own tests of the containers with a counterpart, at the stable rung's tag. One rung in Debug, since what is
-  # under test is the mapping onto the subjects, not the compiler.
+  # x86-64-v3 turns on BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out. One rung
+  # and one build type suffice, the instructions being the processor's rather than the compiler's.
+  gcc_bmi2:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -march=x86-64-v3
+
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Debug
       cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
 
-  # The name branch protection requires: green when the ladder and the suites passed, or when the pull request changes
-  # nothing they build.
+  # The inplace column over std::inplace_vector, which is C++26: every other leg stands it on
+  # boost::container::static_vector. The qualification rung is the oldest GCC carrying the header, and the development
+  # rung reports a change to it while it is still a change.
+  gcc_cxx26:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    with:
+      tiers: qualification,development
+      cmake_args: -DXSTD_BITS_CXX_STANDARD=26
+
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, std_test_suites ]
+    needs: [ changes, gcc_ladder, i686, hardened, gcc_bmi2, std_test_suites, gcc_cxx26 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.gcc_ladder.result }}
-          SUITES: ${{ needs.std_test_suites.result }}
-        run: test "${BUILD}" = false || { test "${RESULT}" = success && test "${SUITES}" = success; }
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

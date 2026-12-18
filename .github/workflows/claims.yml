@@ -1,0 +1,58 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Claims
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Weekly: what this repository claims can go false with nothing here changing, when cpp-ci's toolchain table moves. A
+# failure opens an issue, or comments on the open one.
+on:
+  schedule:
+    - cron: '41 10 * * 4'
+  workflow_dispatch:
+
+jobs:
+  # The README's CI matrix against the toolchain table cpp-ci's ladders resolve, at the commit every workflow here calls
+  # and at cpp-ci's main: the first is what CI runs, the second what a repin would run.
+  matrix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+
+  report:
+    needs: [ matrix ]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULTS: matrix=${{ needs.matrix.result }}
+        run: |
+          set -euo pipefail
+          title="The weekly claims check failed"
+          body="$(printf '[This run](%s) failed:\n\n' "${RUN}"; for result in ${RESULTS}; do printf -- '- %s: %s\n' "${result%%=*}" "${result#*=}"; done)"
+          open="$(gh issue list --repo "${REPO}" --state open --search "in:title \"${title}\"" --json number --jq '.[0].number // empty')"
+          if [ -n "${open}" ]; then
+            gh issue comment "${open}" --repo "${REPO}" --body "${body}"
+          else
+            gh issue create --repo "${REPO}" --title "${title}" --body "${body}"
+          fi

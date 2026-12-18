@@ -685,8 +685,8 @@ private:
         {
                 if constexpr (reserve_checks_max_size<X>) {
                         throws_length_error(b, n);
-                } else if constexpr (not has_address_sanitizer) {
-                        // No allocator serves that many blocks, and AddressSanitizer aborts on the request.
+                } else if constexpr (not has_address_sanitizer and sizeof(std::size_t) > 4UZ) {
+                        // Only a 32-bit address space can serve that many blocks; AddressSanitizer aborts on asking.
                         throws_bad_alloc(b, n);
                 }
         }

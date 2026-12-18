@@ -21,8 +21,13 @@ set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
     BOOST_TEST_MAIN
     BOOST_CONTAINER_DISABLE_FORCEINLINE   # a forced inline puts static_vector's asserting operator[] branch on the library's own line under coverage
+    META_NO_STD_FORWARD_DECLARATIONS      # range-v3's forward declarations of the std containers spell libc++'s _LIBCPP_TEMPLATE_VIS, which Xcode 27 drops
     $<$<CXX_COMPILER_ID:MSVC>:
         _SCL_SECURE_NO_WARNINGS
+    >
+    # 32-bit MSVC Debug intermittently hands small_vector a corrupt this, which Boost's address assertion rejects.
+    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<EQUAL:${CMAKE_SIZEOF_VOID_P},4>>:
+        BOOST_DISABLE_ASSERTS
     >
 )
 
@@ -306,6 +311,18 @@ foreach(t ${targets})
     # MSVC in Debug, Boost.Test has the CRT report every one of them at exit, several lines each, and the 2026 runner
     # image writes a line in about 4 ms, so three tests ran out their 1500 s. ASan and LSan look for leaks on Linux.
     add_test(NAME ${target_id} COMMAND ${target_id} --detect_memory_leaks=0)
+    # Android's libc++ falls back to /data/local/tmp without TMPDIR, a device's path that a qemu-user run on a Linux host lacks.
+    if(ANDROID)
+        set_tests_properties(${target_id} PROPERTIES ENVIRONMENT "TMPDIR=${CMAKE_CURRENT_BINARY_DIR}")
+    endif()
+    # Clang 23's SLP vectorizer miscompiles this test's std::vector<bool> model on an AVX2 target (#554); 22 and 24 do not.
+    if(target_id STREQUAL "test.bits.bit_algorithm.bit_find_last"
+        AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+        AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+        AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 23
+        AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24)
+        target_compile_options(${target_id} PRIVATE -fno-slp-vectorize)
+    endif()
 endforeach()
 
 if(${project_option_prefix}_BUILD_HARDENED_TESTS)

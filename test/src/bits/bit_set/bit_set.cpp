@@ -187,7 +187,7 @@ BOOST_AUTO_TEST_CASE(TheKeyCountIsKeptThroughEveryHandle)
 
         auto s = T({1, 3, 200});
         BOOST_CHECK_EQUAL(s.size(), 3UZ);
-        auto v = xstd::bit_set_view(s);
+        auto const v = xstd::bit_set_view(s);
         static_cast<void>(v.insert(7));
         static_cast<void>(v.erase(1));
         BOOST_CHECK_EQUAL(s.size(), 3UZ);

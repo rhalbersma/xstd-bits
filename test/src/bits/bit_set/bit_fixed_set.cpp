@@ -290,6 +290,21 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ItRoundTripsAtCompileTime, T, Types)
         }
 }
 
+// A constant set read by another constant's initializer, as a board's squares fill its move tables at compile time.
+inline constexpr auto board_squares      = fixed_set_of<std::uint64_t, 50>{0, 7, 49};
+inline constexpr auto board_square_count = [] -> std::size_t {
+        auto count = 0UZ;
+        for ([[maybe_unused]] auto const square : board_squares) {
+                ++count;
+        }
+        return count;
+}();
+
+BOOST_AUTO_TEST_CASE(AnInlineConstantIteratesAtCompileTime)
+{
+        static_assert(board_square_count == 3UZ);
+}
+
 // Explicit both ways, not because either could fail: a reader picks the reading rather than a conversion picking it.
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheConversionsAreExplicitBothWays, T, Types)
 {
@@ -387,9 +402,9 @@ BOOST_AUTO_TEST_CASE(AStrongIndexWithItsOwnMappingKeysItAsStdSetIsKeyed)
         test::set::agrees_with_std_set_of_strong_indices<X>({10UZ, 17UZ, 18UZ, 29UZ}, 10UZ, 30UZ);
         test::set::agrees_with_std_set_of_strong_indices<X>({10UZ, 11UZ, 12UZ, 13UZ, 14UZ, 15UZ, 16UZ, 17UZ, 18UZ, 19UZ, 20UZ, 21UZ, 22UZ, 23UZ, 24UZ, 25UZ, 26UZ, 27UZ, 28UZ, 29UZ}, 10UZ, 30UZ);
 
+#ifdef TEST_BYTES_ARE_POSITIONS
         // The positions are the keys less 10, which is what the blocks hold.
         auto const x = X({test::set::strong_index{.value = 10UZ}, test::set::strong_index{.value = 19UZ}});
-#ifdef TEST_BYTES_ARE_POSITIONS
         BOOST_CHECK(xstd::bit_convert<std::bitset<20>>(x) == std::bitset<20>(0x201ULL));
 #endif
         BOOST_CHECK_THROW(static_cast<void>(X({test::set::strong_index{.value = 30UZ}})), std::out_of_range);

@@ -6,11 +6,11 @@
 #ifndef XSTD_BITS_DETAIL_ADAPTED_BITS_HPP
 #define XSTD_BITS_DETAIL_ADAPTED_BITS_HPP
 
-#include <xstd/misc/type_traits/empty_base_type.hpp>   // empty_base_type
-#include <xstd/misc/type_traits/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
-#include <concepts>                                    // same_as
-#include <type_traits>                                 // is_nothrow_constructible_v
-#include <utility>                                     // forward, in_place_t
+#include <xstd/misc/attributes/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
+#include <xstd/misc/type_traits/empty_base_type.hpp>  // empty_base_type
+#include <concepts>                                   // same_as
+#include <type_traits>                                // is_nothrow_constructible_v
+#include <utility>                                    // forward, in_place_t
 
 namespace xstd::bits::detail {
 

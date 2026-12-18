@@ -17,7 +17,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 jobs="${1:-$(nproc)}"
-cmake="$(command -v "${HOME}/.local/bin/cmake" || command -v cmake)"
+cmake="$(command -v cmake)"
 detail=xstd/bits/detail
 status=0
 

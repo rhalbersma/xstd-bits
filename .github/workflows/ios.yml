@@ -1,0 +1,24 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: iOS
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  # The weekly canary dispatches this on main; GitHub's macOS arm64 runners are too scarce for pull requests.
+  workflow_dispatch:
+
+jobs:
+  # Every rung the shared workflow resolves.
+  ios_ladder:
+    uses: rhalbersma/cpp-ci/.github/workflows/ios.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0

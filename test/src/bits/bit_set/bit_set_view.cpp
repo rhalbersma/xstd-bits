@@ -25,6 +25,7 @@
 #include <ranges>                                   // borrowed_range, range, range_value_t, view
 #include <set>                                      // set
 #include <tuple>                                    // tuple
+#include <type_traits>                              // remove_const_t
 #include <utility>                                  // as_const, declval
 #include <vector>                                   // vector
 
@@ -96,9 +97,9 @@ BOOST_AUTO_TEST_CASE(AViewCombinesWithAnySetOverItsStorage)
         static_assert(not combines_with<xstd::bit_fixed_set<8>, view_of<xstd::bit_fixed_set<8>>> and not combines_with<view_of<xstd::bit_fixed_set<8> const>, xstd::bit_fixed_set<8>>);
         static_assert(not combines_with<view_of<xstd::bit_fixed_set<8>>, xstd::bit_fixed_set<16>>);
 
-        auto s       = xstd::bit_fixed_set<8>{1, 2, 3};
-        auto const t = xstd::bit_fixed_set<8>{2, 3, 4};
-        auto view    = xstd::bit_set_view(s);
+        auto s          = xstd::bit_fixed_set<8>{1, 2, 3};
+        auto const t    = xstd::bit_fixed_set<8>{2, 3, 4};
+        auto const view = xstd::bit_set_view(s);
 
         view &= t;
         BOOST_CHECK((s == xstd::bit_fixed_set<8>{2, 3}));
@@ -110,10 +111,28 @@ BOOST_AUTO_TEST_CASE(AViewCombinesWithAnySetOverItsStorage)
         BOOST_CHECK((s == xstd::bit_fixed_set<8>{5}));
 
         // Over a growing owner, a union grows the storage the view refers into.
-        auto g      = xstd::bit_set{1};
-        auto grower = xstd::bit_set_view(g);
+        auto g            = xstd::bit_set{1};
+        auto const grower = xstd::bit_set_view(g);
         grower |= xstd::bit_set{100};
         BOOST_CHECK(g.contains(1UZ) and g.contains(100UZ));
+}
+
+// A view writes through when const or temporary, as span's elements and slice_array's compound assignments do.
+BOOST_AUTO_TEST_CASE(AConstOrTemporaryViewWritesThrough)
+{
+        auto s          = xstd::bit_fixed_set<8>{1, 2};
+        auto const view = xstd::bit_set_view(s);
+        static_assert(std::same_as<decltype(s |= s), xstd::bit_fixed_set<8>&>);
+        static_assert(std::same_as<decltype(view |= s), std::remove_const_t<decltype(view)>>);
+
+        view |= xstd::bit_fixed_set<8>{3};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{1, 2, 3}));
+        view -= xstd::bit_fixed_set<8>{1};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{2, 3}));
+        xstd::bit_set_view(s) ^= xstd::bit_fixed_set<8>{3, 4};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{2, 4}));
+        xstd::bit_set_view(s) &= xstd::bit_fixed_set<8>{4, 5};
+        BOOST_CHECK((s == xstd::bit_fixed_set<8>{4}));
 }
 
 // Viewing an owner is implicit, viewing raw storage is not: the first claims nothing the owner does not carry.

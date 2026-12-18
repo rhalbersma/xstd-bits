@@ -17,6 +17,30 @@ by what a user of the library meets. The numbers are this repository's pull requ
 - `bit_includes`, `bit_intersects` and `bit_disjoint` compare two sets over different blocks or storages, under the
   rule `bit_equal` has.
 
+## 0.2.0 (2026-12-16)
+
+- **Breaking:** xstd-bits requires xstd-ints 0.4.0 and xstd-misc 0.3.0, and the supplied project fetches them at
+  those tags (#569). The kernels count, rank and select bits through xstd-ints' `xstd::ranges` overloads, which
+  answer in `std::size_t`, so a set's positions stay unsigned throughout.
+- **Breaking:** a `std::span` of dynamic extent reports `std::dynamic_extent` as its width, and the `blocks_extent`
+  constant is gone. `static_capacity()` is declared only by the owners that have a static capacity (#566).
+- On a big-endian target, `bit_convert` to a word wider than a block reads the blocks as the word's value, as on a
+  little-endian one (#557).
+- Android, iOS and s390x run, and the canary runs weekly (#551). CI runs on rhalbersma/cpp-ci v0.22.0 (#568, #569).
+
+## 0.1.1 (2026-12-11)
+
+- **Boost.Container and ContainerHash are opt-in,** as Boost.Hash2 is (#549). The target links neither. Below C++26,
+  the inplace column holds its blocks in Boost's `static_vector` only for a consumer who includes its headers and links
+  `Boost::container`, and the umbrellas include the column under `__cpp_lib_inplace_vector`. The ContainerHash traits
+  move into each family's opt-in `container_hash.hpp`.
+- **A set's one-key operators take any key no integer passes for,** such as a strong index over a position, not
+  enumerations alone (#548). Integer keys still meet no key as a set.
+- The supplied project fetches xstd-ints and xstd-misc at their v0.2.4 and v0.2.2 tags (#550).
+- The nightly canary reports how its dispatched runs ended, in one issue labelled `canary` kept open while any of them
+  fails (#550).
+- CI runs on rhalbersma/cpp-ci v0.18.0 (#550).
+
 ## 0.1.0 (2026-12-09)
 
 The first release: packed bit containers that each speak the vocabulary of the standard container they pack. There

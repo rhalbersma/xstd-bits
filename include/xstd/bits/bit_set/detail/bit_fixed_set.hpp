@@ -133,30 +133,30 @@ public:
                 x.swap(y);
         }
 
-        // Total, as the binary & and - are: the value's bits at or above N meet nothing in this set.
-        friend constexpr auto operator&=(basic_bit_fixed_set& lhs, key_type const& rhs) noexcept
+        // Total, as the binary & and - are; a mask exactly, as a set converting to one takes the base's operator.
+        friend constexpr auto operator&=(basic_bit_fixed_set& lhs, std::same_as<key_type> auto const& rhs) noexcept
                 -> basic_bit_fixed_set&
                 requires is_mask
         {
                 return lhs &= low_bits_of(rhs);
         }
 
-        friend constexpr auto operator-=(basic_bit_fixed_set& lhs, key_type const& rhs) noexcept
+        friend constexpr auto operator-=(basic_bit_fixed_set& lhs, std::same_as<key_type> auto const& rhs) noexcept
                 -> basic_bit_fixed_set&
                 requires is_mask
         {
                 return lhs -= low_bits_of(rhs);
         }
 
-        // These two would bring the value's bits above N into the set, which they must not have.
-        friend constexpr auto operator|=(basic_bit_fixed_set& lhs, key_type const& rhs) noexcept
+        // A mask exactly; these two would bring the value's bits above N into the set, which they must not have.
+        friend constexpr auto operator|=(basic_bit_fixed_set& lhs, std::same_as<key_type> auto const& rhs) noexcept
                 -> basic_bit_fixed_set&
                 requires is_mask
         {
                 return lhs |= basic_bit_fixed_set(rhs);
         }
 
-        friend constexpr auto operator^=(basic_bit_fixed_set& lhs, key_type const& rhs) noexcept
+        friend constexpr auto operator^=(basic_bit_fixed_set& lhs, std::same_as<key_type> auto const& rhs) noexcept
                 -> basic_bit_fixed_set&
                 requires is_mask
         {

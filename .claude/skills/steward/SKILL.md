@@ -19,8 +19,8 @@ file covers the rest: what happens between opening a pull request and merging it
   - which `tools/ci-local.sh` legs ran, and on which commit;
   - which `main` was merged in;
   - which tests `tools/msvc-check.py` compiled on MSVC, and on which commit;
-  - what local CI cannot cover, named as CI's alone: MSVC beyond those tests, clang-cl, MinGW, Apple Clang and
-    Emscripten; the sanitizer, CodeQL, consumption, fuzzing and mutation jobs; and libc++ on the two newer rungs.
+  - what local CI cannot cover, named as CI's alone: MSVC beyond those tests, clang-cl, MinGW, Apple Clang,
+    Emscripten, s390x, Android and iOS; the sanitizer, CodeQL, consumption, fuzzing and mutation jobs; and libc++ on the two newer rungs.
 - **Keep the body current.** A fix round that changes what the pull request does updates the body in the same round.
 - **Open it as a draft.** It leaves draft only to merge.
 
