@@ -10,14 +10,17 @@
 #include <xstd/bits/bit_array.hpp>                         // basic_bit_array, bit_array
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>             // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>                 // bit_span
-#include <boost/test/unit_test.hpp>                        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp>                        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_ERROR
 #include <algorithm>                                       // fold_left
 #include <cstddef>                                         // size_t
 #include <cstdint>                                         // uint8_t
 #include <iterator>                                        // next
 #include <optional>                                        // optional
 #include <ranges>                                          // begin, end, iterator_t, range_value_t
+#include <string>                                          // string
+#include <string_view>                                     // string_view
 #include <type_traits>                                     // decay_t, invoke_result_t
+#include <typeinfo>                                        // typeid
 #include <vector>                                          // vector
 
 BOOST_AUTO_TEST_SUITE(BitFoldLeftFirst)
@@ -68,6 +71,41 @@ template<class R>
         return agrees_with(r, on_keys);
 }
 
+// The same fold as a hand-written loop, a third answer that names whichever of the other two is wrong.
+template<class R, class F>
+[[nodiscard]] auto looped_left_first(R const& r, F f)
+{
+        using U  = std::decay_t<std::invoke_result_t<F&, std::ranges::range_value_t<R>, std::ranges::range_value_t<R>>>;
+        auto acc = std::optional<U>();
+        for (auto const x : r) {
+                acc = acc ? std::optional<U>(f(*acc, static_cast<std::ranges::range_value_t<R>>(x))) : std::optional<U>(U(x));
+        }
+        return acc;
+}
+
+[[nodiscard]] auto spelled(std::optional<bool> const& b)
+        -> std::string_view
+{
+        return not b ? "nullopt" : *b ? "true"
+                                      : "false";
+}
+
+// Whether r folds as the standard does, and what each answer was where it does not.
+template<class R>
+[[nodiscard]] auto agrees_or_reports(R const& r)
+        -> bool
+{
+        if (agrees_on_bools(r)) {
+                return true;
+        }
+        auto bits = std::string();
+        for (auto const x : r) {
+                bits += static_cast<bool>(x) ? '1' : '0';
+        }
+        BOOST_ERROR(typeid(R).name() << " [" << bits << "]: ours " << spelled(xstd::ranges::bit_fold_left_first(r, on_bools)) << ", std " << spelled(model_left_first(r, on_bools)) << ", loop " << spelled(looped_left_first(r, on_bools)));
+        return false;
+}
+
 } // namespace
 
 // Every input of every sequence column of ours, owners and the whole views over them.
@@ -75,7 +113,7 @@ BOOST_AUTO_TEST_CASE(AgreesWithTheStandardOverEverySequenceColumn)
 {
         test::for_each_type<test::algorithm::sequences>([]<class X> -> void {
                 auto wrong = 0;
-                test::algorithm::for_each_sequence<X>([&](X const& x) -> void { wrong += static_cast<int>(not agrees_on_bools(x)) + static_cast<int>(not agrees_on_bools(xstd::bit_span(x))); });
+                test::algorithm::for_each_sequence<X>([&](X const& x) -> void { wrong += static_cast<int>(wrong < 3 ? not agrees_or_reports(x) : not agrees_on_bools(x)) + static_cast<int>(wrong < 3 ? not agrees_or_reports(xstd::bit_span(x)) : not agrees_on_bools(xstd::bit_span(x))); });
                 BOOST_CHECK_EQUAL(wrong, 0);
         });
 }
