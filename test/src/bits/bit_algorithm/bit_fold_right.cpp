@@ -37,7 +37,7 @@ template<class R, class F>
 concept callable = requires (R const& r, F f) { xstd::ranges::bit_fold_right(r, 0ULL, f); };
 
 constexpr auto on_bools = [](bool x, unsigned long long acc) -> unsigned long long { return (acc * 3ULL) + (x ? 2ULL : 1ULL); };
-constexpr auto on_keys  = [](std::size_t k, std::size_t acc) -> std::size_t { return (acc * 131UZ) + k + 1UZ; };
+constexpr auto on_keys  = [](std::size_t k, unsigned long long acc) -> unsigned long long { return (acc * 131ULL) + k + 1ULL; };
 
 // The fold of r, each element by value, as std::ranges::fold_right folds it.
 template<class R, class F>
