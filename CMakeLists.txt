@@ -343,6 +343,7 @@ target_sources(
         include/xstd/bits/detail/range_const_reference.hpp
         include/xstd/bits/detail/shift.hpp
         include/xstd/bits/detail/walk_block.hpp
+        include/xstd/bits/detail/word_at.hpp
         include/xstd/bits/detail/storage_ptr.hpp
         include/xstd/bits/detail/throw.hpp
         include/xstd/bits/detail/refusal_message.hpp
