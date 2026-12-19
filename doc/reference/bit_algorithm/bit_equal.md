@@ -19,3 +19,17 @@ As `ranges::equal` in [[alg.equal]](https://eel.is/c++draft/alg.equal), with:
 - *Remarks:* The constraints admit exactly the pairs `bit_hash` hashes alike where their values are equal, so what
   compares equal hashes equal. `bit_equal_to` is the transparent comparison over it.
 - A capacity of zero against a run-time width that holds bools compares their sizes.
+
+### Over ranges of keys
+
+```cpp
+template<see below I1, see below S1, see below I2, see below S2>
+  constexpr auto ranges::bit_equal(I1 first1, S1 last1, I2 first2, S2 last2) noexcept -> bool;
+template<see below I1, see below I2>
+  constexpr auto bit_equal(I1 first1, I1 last1, I2 first2, I2 last2) noexcept -> bool;
+```
+
+- *Constraints:* `[first1, last1)` and `[first2, last2)` are ranges of keys whose sets' keys mean the same positions
+  in the same order: one key type, one key mapping, one comparator. Their blocks, storages and widths may differ.
+- *Returns:* Whether the two ranges hold the same keys.
+- *Complexity:* O(`N`/64), where `N` is the number of positions the two ranges span between them.

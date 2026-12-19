@@ -6,6 +6,44 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+### The algorithms: `<xstd/bits/bit_algorithm.hpp>`
+
+- `bit_for_each`, `bit_find_if`, `bit_equal`, `bit_lexicographical_compare_three_way`, `bit_includes`,
+  `bit_intersects` and `bit_disjoint` take ranges of a set's iterators, in the `ranges::` iterator-sentinel shape and
+  the classic one, read 64 positions at a time.
+- The four set operations write through an output iterator, as their counterparts do, over two ranges of keys or two
+  whole sets, returning `set_union_result` and its siblings, or the output iterator from the classic form. The forms
+  returning a set stay.
+- `bit_includes`, `bit_intersects` and `bit_disjoint` compare two sets over different blocks or storages, under the
+  rule `bit_equal` has.
+- **[alg.nonmodifying] complete:** `bit_contains`, `bit_for_each_n`, `bit_find_if_not`, `bit_find_last_if`,
+  `bit_find_last_if_not`, `bit_find_end`, `bit_find_first_of`, `bit_adjacent_find`, `bit_count_if`,
+  `bit_is_permutation`, `bit_search`, `bit_search_n`, `bit_starts_with`, `bit_ends_with` and the six folds, each in
+  every shape the standard gives it (#535). A predicate over a sequence is asked about each `bool` once and the answer
+  found a block at a time; over a set it, and a fold, take each key.
+- **[alg.modifying.operations] complete:** `bit_copy_n`, `bit_copy_if`, `bit_move_backward`, `bit_replace`,
+  `bit_replace_if`, `bit_replace_copy`, `bit_replace_copy_if`, `bit_fill_n`, `bit_generate`, `bit_generate_n`,
+  `bit_remove`, `bit_remove_if`, `bit_remove_copy`, `bit_remove_copy_if`, `bit_unique`, `bit_unique_copy`,
+  `bit_sample` and `bit_shuffle`, each in every shape the standard gives it (#535). A predicate is asked about each
+  `bool` once, and what remains of a removal or a `unique` is counted and written a block at a time. `bit_sample` and
+  `bit_shuffle` give every outcome the same chance, but not the draws `std::ranges::sample` and `std::ranges::shuffle`
+  make from the same generator.
+- **The rest of `[alg.sorting]` over a sequence,** a block at a time where the work allows, each in the range, the
+  iterator-sentinel and the classic shape:
+  - `bit_partial_sort_copy`, `bit_is_sorted_until`, `bit_partition_copy` and `bit_merge`;
+  - the binary searches `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_binary_search`, each a
+    search for the first `true`;
+  - the heap operations `bit_push_heap`, `bit_pop_heap`, `bit_is_heap` and `bit_is_heap_until`;
+  - `bit_min_element`, `bit_max_element` and `bit_minmax_element`, and `bit_min`, `bit_max` and `bit_minmax`, which
+    take a range alone;
+  - `bit_next_permutation` and `bit_prev_permutation`.
+- **[alg.sorting] complete:** `bit_stable_sort`, `bit_partial_sort`, `bit_nth_element`, `bit_inplace_merge` and
+  `bit_sort_heap` sort, `bit_stable_partition` and `bit_make_heap` partition, and `bit_lexicographical_compare` asks
+  the three-way comparison, each in every shape the standard gives it (#535). Over bools a sort or a partition meets
+  each one's postcondition, at O(`N`/`D`) whatever the middle.
+
+### Dependencies
+
 - xstd-bits requires xstd-ints 0.5.1, whose `uabs` takes over from `unsigned_abs` in the shifts by a signed count.
 
 ## 0.2.0 (2026-12-16)

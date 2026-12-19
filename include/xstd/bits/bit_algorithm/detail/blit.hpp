@@ -8,6 +8,7 @@
 
 #include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
+#include <xstd/ints/limits.hpp>              // numeric_limits
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
 #include <type_traits>                       // invoke_result_t, remove_cvref_t
@@ -21,6 +22,8 @@ template<class Block, class Bits>
 {
         if constexpr (std::same_as<Block, typename Bits::block_type>) {
                 return c.block_at(n);
+        } else if constexpr (static_cast<std::size_t>(xstd::numeric_limits<Block>::digits) <= Bits::bits_per_block) {
+                return static_cast<Block>(c.block_at(n));
         } else {
                 auto block = Block{};
                 for (auto j = 0UZ; j < count; j += Bits::bits_per_block) {
@@ -126,6 +129,16 @@ template<class Block, class F>
         return [if_false = at(false), if_true = at(true)](Block x) noexcept -> Block {
                 return static_cast<Block>(static_cast<Block>(x & if_true) | static_cast<Block>(static_cast<Block>(~x) & if_false));
         };
+}
+
+// The len bools of src from position s, each through f, written to dst from position d a block at a time.
+template<class Dst, class Src, class F>
+constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::size_t len, F& f)
+        -> void
+{
+        using block_type = std::remove_cvref_t<Dst>::block_type;
+        auto const op    = unary_table<block_type>(f);
+        write_up(dst, d, len, [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); });
 }
 
 // A function of two bools as a block expression: its truth table, asked once at each of the four pairs.

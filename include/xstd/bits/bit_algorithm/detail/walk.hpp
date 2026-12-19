@@ -132,6 +132,31 @@ constexpr auto walk(R const& r, F& f)
         }
 }
 
+// The same walk over a non-empty r with the first element it meets left out.
+template<bool Reverse, class R, class F>
+constexpr auto walk_after_first(R const& r, F& f)
+        -> void
+{
+        using bits_type = std::remove_cvref_t<decltype(storage_access::bits(r))>;
+        if constexpr (reads_keys<R>) {
+                auto is_first = true;
+                auto g        = [&](auto x) -> void {
+                        if (is_first) {
+                                is_first = false;
+                        } else {
+                                f(x);
+                        }
+                };
+                walk<Reverse>(r, g);
+        } else if constexpr (bits_type::has_zero_capacity or bits_type::extent == 0UZ) {
+                // A storage with no bits has no non-empty sequence, so nothing reaches this.
+        } else if constexpr (Reverse) {
+                walk_bools_down(storage_access::bits(r), first_position(r), std::ranges::size(r) - 1UZ, f);
+        } else {
+                walk_bools_up(storage_access::bits(r), first_position(r) + 1UZ, std::ranges::size(r) - 1UZ, f);
+        }
+}
+
 // What std::views::reverse was applied to, where that is a view of ours: the view itself.
 template<class V>
 struct reversed_base

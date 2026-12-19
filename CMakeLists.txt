@@ -105,49 +105,125 @@ target_sources(
         include/xstd/bits/detail/bit_storage_rebind.hpp
         include/xstd/bits/detail/from_blocks.hpp
         include/xstd/bits/bit_algorithm.hpp
-        include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/blit.hpp
+        include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/count.hpp
+        include/xstd/bits/bit_algorithm/detail/fill.hpp
+        include/xstd/bits/bit_algorithm/detail/fill_out.hpp
         include/xstd/bits/bit_algorithm/detail/find.hpp
         include/xstd/bits/bit_algorithm/detail/find_if.hpp
+        include/xstd/bits/bit_algorithm/detail/fold.hpp
+        include/xstd/bits/bit_algorithm/detail/generate.hpp
+        include/xstd/bits/bit_algorithm/detail/heap.hpp
         include/xstd/bits/bit_algorithm/detail/iterator_window.hpp
+        include/xstd/bits/bit_algorithm/detail/key_window.hpp
         include/xstd/bits/bit_algorithm/detail/mismatch.hpp
+        include/xstd/bits/bit_algorithm/detail/permutation.hpp
+        include/xstd/bits/bit_algorithm/detail/random.hpp
+        include/xstd/bits/bit_algorithm/detail/runs.hpp
+        include/xstd/bits/bit_algorithm/detail/select.hpp
         include/xstd/bits/bit_algorithm/detail/walk.hpp
+        include/xstd/bits/bit_algorithm/bit_adjacent_find.hpp
         include/xstd/bits/bit_algorithm/bit_all_of.hpp
         include/xstd/bits/bit_algorithm/bit_any_of.hpp
+        include/xstd/bits/bit_algorithm/bit_binary_search.hpp
+        include/xstd/bits/bit_algorithm/bit_contains.hpp
         include/xstd/bits/bit_algorithm/bit_copy.hpp
         include/xstd/bits/bit_algorithm/bit_copy_backward.hpp
+        include/xstd/bits/bit_algorithm/bit_copy_if.hpp
+        include/xstd/bits/bit_algorithm/bit_copy_n.hpp
         include/xstd/bits/bit_algorithm/bit_count.hpp
+        include/xstd/bits/bit_algorithm/bit_count_if.hpp
         include/xstd/bits/bit_algorithm/bit_disjoint.hpp
+        include/xstd/bits/bit_algorithm/bit_ends_with.hpp
         include/xstd/bits/bit_algorithm/bit_equal.hpp
+        include/xstd/bits/bit_algorithm/bit_equal_range.hpp
         include/xstd/bits/bit_algorithm/bit_fill.hpp
+        include/xstd/bits/bit_algorithm/bit_fill_n.hpp
         include/xstd/bits/bit_algorithm/bit_find.hpp
+        include/xstd/bits/bit_algorithm/bit_find_end.hpp
+        include/xstd/bits/bit_algorithm/bit_find_first_of.hpp
         include/xstd/bits/bit_algorithm/bit_find_if.hpp
+        include/xstd/bits/bit_algorithm/bit_find_if_not.hpp
         include/xstd/bits/bit_algorithm/bit_find_last.hpp
+        include/xstd/bits/bit_algorithm/bit_find_last_if.hpp
+        include/xstd/bits/bit_algorithm/bit_find_last_if_not.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_first.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_first_with_iter.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_left_with_iter.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_right.hpp
+        include/xstd/bits/bit_algorithm/bit_fold_right_last.hpp
         include/xstd/bits/bit_algorithm/bit_for_each.hpp
+        include/xstd/bits/bit_algorithm/bit_for_each_n.hpp
+        include/xstd/bits/bit_algorithm/bit_generate.hpp
+        include/xstd/bits/bit_algorithm/bit_generate_n.hpp
         include/xstd/bits/bit_algorithm/bit_includes.hpp
+        include/xstd/bits/bit_algorithm/bit_inplace_merge.hpp
         include/xstd/bits/bit_algorithm/bit_intersects.hpp
+        include/xstd/bits/bit_algorithm/bit_is_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_is_heap_until.hpp
         include/xstd/bits/bit_algorithm/bit_is_partitioned.hpp
+        include/xstd/bits/bit_algorithm/bit_is_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_is_sorted.hpp
+        include/xstd/bits/bit_algorithm/bit_is_sorted_until.hpp
+        include/xstd/bits/bit_algorithm/bit_lexicographical_compare.hpp
         include/xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp
+        include/xstd/bits/bit_algorithm/bit_lower_bound.hpp
+        include/xstd/bits/bit_algorithm/bit_make_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_max.hpp
+        include/xstd/bits/bit_algorithm/bit_max_element.hpp
+        include/xstd/bits/bit_algorithm/bit_merge.hpp
+        include/xstd/bits/bit_algorithm/bit_min.hpp
+        include/xstd/bits/bit_algorithm/bit_min_element.hpp
+        include/xstd/bits/bit_algorithm/bit_minmax.hpp
+        include/xstd/bits/bit_algorithm/bit_minmax_element.hpp
         include/xstd/bits/bit_algorithm/bit_mismatch.hpp
         include/xstd/bits/bit_algorithm/bit_move.hpp
+        include/xstd/bits/bit_algorithm/bit_move_backward.hpp
+        include/xstd/bits/bit_algorithm/bit_next_permutation.hpp
         include/xstd/bits/bit_algorithm/bit_none_of.hpp
+        include/xstd/bits/bit_algorithm/bit_nth_element.hpp
+        include/xstd/bits/bit_algorithm/bit_partial_sort.hpp
+        include/xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp
         include/xstd/bits/bit_algorithm/bit_partition.hpp
+        include/xstd/bits/bit_algorithm/bit_partition_copy.hpp
         include/xstd/bits/bit_algorithm/bit_partition_point.hpp
+        include/xstd/bits/bit_algorithm/bit_pop_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_prev_permutation.hpp
+        include/xstd/bits/bit_algorithm/bit_push_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_remove.hpp
+        include/xstd/bits/bit_algorithm/bit_remove_copy.hpp
+        include/xstd/bits/bit_algorithm/bit_remove_copy_if.hpp
+        include/xstd/bits/bit_algorithm/bit_remove_if.hpp
+        include/xstd/bits/bit_algorithm/bit_replace.hpp
+        include/xstd/bits/bit_algorithm/bit_replace_copy.hpp
+        include/xstd/bits/bit_algorithm/bit_replace_copy_if.hpp
+        include/xstd/bits/bit_algorithm/bit_replace_if.hpp
         include/xstd/bits/bit_algorithm/bit_reverse.hpp
         include/xstd/bits/bit_algorithm/bit_reverse_copy.hpp
         include/xstd/bits/bit_algorithm/bit_rotate.hpp
         include/xstd/bits/bit_algorithm/bit_rotate_copy.hpp
+        include/xstd/bits/bit_algorithm/bit_sample.hpp
+        include/xstd/bits/bit_algorithm/bit_search.hpp
+        include/xstd/bits/bit_algorithm/bit_search_n.hpp
         include/xstd/bits/bit_algorithm/bit_set_difference.hpp
         include/xstd/bits/bit_algorithm/bit_set_intersection.hpp
         include/xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp
         include/xstd/bits/bit_algorithm/bit_set_union.hpp
         include/xstd/bits/bit_algorithm/bit_shift_left.hpp
         include/xstd/bits/bit_algorithm/bit_shift_right.hpp
+        include/xstd/bits/bit_algorithm/bit_shuffle.hpp
         include/xstd/bits/bit_algorithm/bit_sort.hpp
+        include/xstd/bits/bit_algorithm/bit_sort_heap.hpp
+        include/xstd/bits/bit_algorithm/bit_stable_partition.hpp
+        include/xstd/bits/bit_algorithm/bit_stable_sort.hpp
+        include/xstd/bits/bit_algorithm/bit_starts_with.hpp
         include/xstd/bits/bit_algorithm/bit_swap_ranges.hpp
         include/xstd/bits/bit_algorithm/bit_transform.hpp
+        include/xstd/bits/bit_algorithm/bit_unique.hpp
+        include/xstd/bits/bit_algorithm/bit_unique_copy.hpp
+        include/xstd/bits/bit_algorithm/bit_upper_bound.hpp
         include/xstd/bits/bit_array.hpp
         include/xstd/bits/bit_array/bit_array.hpp
         include/xstd/bits/bit_array/to_array.hpp
@@ -267,6 +343,7 @@ target_sources(
         include/xstd/bits/detail/range_const_reference.hpp
         include/xstd/bits/detail/shift.hpp
         include/xstd/bits/detail/walk_block.hpp
+        include/xstd/bits/detail/word_at.hpp
         include/xstd/bits/detail/storage_ptr.hpp
         include/xstd/bits/detail/throw.hpp
         include/xstd/bits/detail/refusal_message.hpp
@@ -280,6 +357,9 @@ target_sources(
         include/xstd/bits/detail/ownership.hpp
         include/xstd/bits/detail/rebind.hpp
         include/xstd/bits/bit_algorithm/detail/bit_intersects.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_lexicographical_compare_three_way.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_partition.hpp
+        include/xstd/bits/bit_algorithm/detail/bit_sort.hpp
         include/xstd/bits/bit_array/detail/bit_array.hpp
         include/xstd/bits/bit_array/detail/container_hash.hpp
         include/xstd/bits/bit_iterator/detail/bit_advance.hpp
