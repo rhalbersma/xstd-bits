@@ -11,6 +11,7 @@
 #include <xstd/bits/bit_span/bit_span.hpp>          // bit_span
 #include <boost/test/unit_test.hpp>                 // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                                // ranges::search_n
+#include <array>                                    // array
 #include <cstddef>                                  // ptrdiff_t
 #include <cstdint>                                  // uint8_t
 #include <iterator>                                 // distance
@@ -36,19 +37,35 @@ template<class R, class Sub>
         return {std::ranges::distance(std::ranges::begin(r), sub.begin()), std::ranges::distance(std::ranges::begin(r), sub.end())};
 }
 
-// The algorithm and std::ranges::search_n on r's bools, for every count from -1 past the size and both values.
-template<class R>
-[[nodiscard]] constexpr auto agrees(R const& r)
+// The algorithm and std::ranges::search_n on r's bools, for each of counts and both values.
+template<class R, class Counts>
+[[nodiscard]] constexpr auto agrees_on(R const& r, Counts const& counts)
         -> bool
 {
         auto const x = std::vector<bool>(r.begin(), r.end());
         auto right   = true;
-        for (auto const count : std::views::iota(std::ptrdiff_t{-1}, std::ranges::ssize(x) + 2)) {
+        for (auto const count : counts) {
                 for (auto const value : {false, true}) {
                         right = right and offsets(r, xstd::ranges::bit_search_n(r, count, value)) == offsets(x, std::ranges::search_n(x, count, value));
                 }
         }
         return right;
+}
+
+// The same for every count from -1 past the size.
+template<class R>
+[[nodiscard]] constexpr auto agrees(R const& r)
+        -> bool
+{
+        return agrees_on(r, std::views::iota(std::ptrdiff_t{-1}, std::ranges::ssize(r) + 2));
+}
+
+// The same for the counts at the block boundary and the size of 70 bools, within a constant evaluation's step limit.
+template<class R>
+[[nodiscard]] constexpr auto agrees_at_edges(R const& r)
+        -> bool
+{
+        return agrees_on(r, std::array<std::ptrdiff_t, 12>{-1, 0, 1, 2, 5, 63, 64, 65, 69, 70, 71, 72});
 }
 
 } // namespace
@@ -66,7 +83,7 @@ BOOST_AUTO_TEST_CASE(AgreesWithTheStandardOverEverySequenceColumn)
 // In a constant expression too, and over bools of ours alone.
 BOOST_AUTO_TEST_CASE(AnswersAsTheStandardDoes)
 {
-        static_assert(agrees(test::algorithm::patterned(xstd::bit_array<70>())) and agrees(xstd::bit_array<0>()));
+        static_assert(agrees_at_edges(test::algorithm::patterned(xstd::bit_array<70>())) and agrees(xstd::bit_array<0>()));
         static_assert(callable<xstd::bit_array<8>> and not callable<std::vector<bool>> and not callable<xstd::bit_fixed_set<8>>);
         BOOST_CHECK(true); // silence Boost.Test's "test case did not check any assertions"
 }

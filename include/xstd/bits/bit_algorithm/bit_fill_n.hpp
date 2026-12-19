@@ -19,12 +19,12 @@ template<bits::detail::bool_iterator O>
 constexpr auto bit_fill_n(O first, std::iter_difference_t<O> n, bool value) noexcept
         -> O
 {
-        if (n <= 0) {
-                return first;
+        auto last = first;
+        if (n > 0) {
+                last += n;
+                auto w = bits::detail::iterator_window(first, last);
+                bits::detail::fill_bools(w, value);
         }
-        auto const last = first + n;
-        auto w          = bits::detail::iterator_window(first, last);
-        bits::detail::fill_bools(w, value);
         return last;
 }
 
