@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(AgreesWithTheStandardOverEverySequenceColumn)
                 test::algorithm::for_each_sequence<X>([&](X const& x) -> void {
                         auto const s    = xstd::bit_span(x);
                         auto const half = s.size() / 2UZ;
-                        wrong += static_cast<int>(not agrees(x, x)) + static_cast<int>(not agrees(x, s.subspan(half / 2UZ, half))) + static_cast<int>(not agrees(x, xstd::bit_array<0>()));
+                        wrong += static_cast<int>(not agrees(x, x)) + static_cast<int>(not agrees(x, s.subspan(half / 2UZ, half))) + static_cast<int>(not agrees(x, s.subspan(0UZ, 0UZ)));
                         for (auto const& p : patterns) {
                                 wrong += static_cast<int>(not agrees(x, p)) + static_cast<int>(not agrees(x, xstd::bit_span(p).subspan(0UZ, 2UZ)));
                         }
