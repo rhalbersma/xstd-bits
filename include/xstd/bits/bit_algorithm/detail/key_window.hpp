@@ -11,8 +11,8 @@
 #include <xstd/bits/detail/key_order.hpp>          // descends, same_keys
 #include <xstd/bits/detail/ownership.hpp>          // storage_access
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask
-#include <xstd/bits/detail/storage_compare.hpp>    // word_at, word_digits
 #include <xstd/bits/detail/walk_block.hpp>         // drop_highest
+#include <xstd/bits/detail/word_at.hpp>            // word_at, word_digits
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>  // bit_reset_lowest_one
 #include <xstd/ints/bit/ranges/countl_zero.hpp>    // ranges::countl_zero
 #include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
