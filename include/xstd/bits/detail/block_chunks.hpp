@@ -26,13 +26,14 @@ constexpr auto find_chunk(std::size_t n, std::size_t len, Pred pred)
         if (head != 0UZ and pred(0UZ, head)) {
                 return true;
         }
-        auto const tail = head + (((len - head) / Digits) * Digits);
+        auto const rest = (len - head) % Digits;
+        auto const tail = len - rest;
         for (auto k = head; k < tail; k += Digits) {
                 if (pred(k, Digits)) {
                         return true;
                 }
         }
-        return tail < len and pred(tail, len - tail);
+        return rest != 0UZ and pred(tail, rest);
 }
 
 // The mirror, highest first: what lies above the last multiple of Digits, whole blocks, then the head below the first.
@@ -41,8 +42,9 @@ constexpr auto find_chunk_down(std::size_t n, std::size_t len, Pred pred)
         -> bool
 {
         auto const head = min_count(len, (Digits - (n % Digits)) % Digits);
-        auto const tail = head + (((len - head) / Digits) * Digits);
-        if (tail < len and pred(tail, len - tail)) {
+        auto const rest = (len - head) % Digits;
+        auto const tail = len - rest;
+        if (rest != 0UZ and pred(tail, rest)) {
                 return true;
         }
         for (auto k = tail - Digits, m = (tail - head) / Digits; m != 0UZ; k -= Digits, --m) {
