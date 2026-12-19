@@ -138,9 +138,7 @@ constexpr auto walk_after_first(R const& r, F& f)
         -> void
 {
         using bits_type = std::remove_cvref_t<decltype(storage_access::bits(r))>;
-        if constexpr (bits_type::has_zero_capacity or bits_type::extent == 0UZ) {
-                return;
-        } else if constexpr (reads_keys<R>) {
+        if constexpr (reads_keys<R>) {
                 auto is_first = true;
                 auto g        = [&](auto x) -> void {
                         if (is_first) {
@@ -150,6 +148,8 @@ constexpr auto walk_after_first(R const& r, F& f)
                         }
                 };
                 walk<Reverse>(r, g);
+        } else if constexpr (bits_type::has_zero_capacity or bits_type::extent == 0UZ) {
+                // A storage with no bits has no non-empty sequence, so nothing reaches this.
         } else if constexpr (Reverse) {
                 walk_bools_down(storage_access::bits(r), first_position(r), std::ranges::size(r) - 1UZ, f);
         } else {
