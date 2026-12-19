@@ -24,12 +24,12 @@ template<bits::detail::bool_iterator O, bits::detail::bool_function F>
 constexpr auto bit_generate_n(O first, std::iter_difference_t<O> n, F gen)
         -> O
 {
-        if (n <= 0) {
-                return first;
+        auto last = first;
+        if (n > 0) {
+                last += n;
+                auto const w = bits::detail::iterator_window(first, last);
+                bits::detail::generate_bools(bits::detail::storage_access::bits(w), bits::detail::first_position(w), std::ranges::size(w), gen);
         }
-        auto const last = first + n;
-        auto w          = bits::detail::iterator_window(first, last);
-        bits::detail::generate_bools(bits::detail::storage_access::bits(w), bits::detail::first_position(w), std::ranges::size(w), gen);
         return last;
 }
 
