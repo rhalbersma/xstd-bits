@@ -42,6 +42,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
   the three-way comparison, each in every shape the standard gives it (#535). Over bools a sort or a partition meets
   each one's postcondition, at O(`N`/`D`) whatever the middle.
 
+### Dependencies
+
+- xstd-bits requires xstd-ints 0.5.1, whose `uabs` takes over from `unsigned_abs` in the shifts by a signed count.
+
 ## 0.2.0 (2026-12-16)
 
 - **Breaking:** xstd-bits requires xstd-ints 0.4.0 and xstd-misc 0.3.0, and the supplied project fetches them at
