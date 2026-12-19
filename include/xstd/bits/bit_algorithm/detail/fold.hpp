@@ -9,7 +9,9 @@
 #include <xstd/bits/bit_algorithm/detail/walk.hpp> // walk
 #include <concepts>                                // assignable_from, convertible_to, copy_constructible, invocable, movable
 #include <functional>                              // invoke
-#include <optional>                                // optional
+#include <iterator>                                // prev
+#include <optional>                                // nullopt, optional
+#include <ranges>                                  // begin, empty, end, range_value_t
 #include <type_traits>                             // decay_t, invoke_result_t
 #include <utility>                                 // move
 
@@ -46,23 +48,39 @@ template<bool Reverse, class U, class R, class T, class F>
         return acc;
 }
 
+// The element a walk over a non-empty r meets first, by value: r's first, or Reverse its last.
+template<bool Reverse, class R>
+[[nodiscard]] constexpr auto first_walked(R const& r)
+        -> std::ranges::range_value_t<R const>
+{
+        if constexpr (Reverse) {
+                return *std::ranges::prev(std::ranges::end(r));
+        } else {
+                return *std::ranges::begin(r);
+        }
+}
+
 // The same fold from the first element walked, or nothing over an empty range.
 template<bool Reverse, class U, class R, class F>
 [[nodiscard]] constexpr auto fold_first(R const& r, F& f)
         -> std::optional<U>
 {
-        auto acc = std::optional<U>();
-        auto g   = [&](auto x) -> void {
-                if (not acc) {
-                        acc.emplace(x);
+        if (std::ranges::empty(r)) {
+                return std::nullopt;
+        }
+        U acc          = first_walked<Reverse>(r);
+        auto is_seeded = false;
+        auto g         = [&](auto x) -> void {
+                if (not is_seeded) {
+                        is_seeded = true;
                 } else if constexpr (Reverse) {
-                        *acc = std::invoke(f, x, std::move(*acc));
+                        acc = std::invoke(f, x, std::move(acc));
                 } else {
-                        *acc = std::invoke(f, std::move(*acc), x);
+                        acc = std::invoke(f, std::move(acc), x);
                 }
         };
         walk<Reverse>(r, g);
-        return acc;
+        return std::optional<U>(std::move(acc));
 }
 
 } // namespace xstd::bits::detail
