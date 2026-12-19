@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_FOLD_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FOLD_HPP
 
-#include <xstd/bits/bit_algorithm/detail/walk.hpp> // walk
+#include <xstd/bits/bit_algorithm/detail/walk.hpp> // walk, walk_after_first
 #include <concepts>                                // assignable_from, convertible_to, copy_constructible, invocable, movable
 #include <functional>                              // invoke
 #include <iterator>                                // prev
@@ -68,18 +68,15 @@ template<bool Reverse, class U, class R, class F>
         if (std::ranges::empty(r)) {
                 return std::nullopt;
         }
-        U acc          = first_walked<Reverse>(r);
-        auto is_seeded = false;
-        auto g         = [&](auto x) -> void {
-                if (not is_seeded) {
-                        is_seeded = true;
-                } else if constexpr (Reverse) {
+        U acc  = first_walked<Reverse>(r);
+        auto g = [&](auto x) -> void {
+                if constexpr (Reverse) {
                         acc = std::invoke(f, x, std::move(acc));
                 } else {
                         acc = std::invoke(f, std::move(acc), x);
                 }
         };
-        walk<Reverse>(r, g);
+        walk_after_first<Reverse>(r, g);
         return std::optional<U>(std::move(acc));
 }
 
