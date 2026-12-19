@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(SamplesFromBetweenTwoIterators)
                         auto const n     = static_cast<std::ptrdiff_t>(hi - lo);
                         auto const whole = xstd::ranges::bit_sample(first, last, all.begin(), n, std::mt19937_64(test::spec::random::seed()));
                         auto const half  = xstd::bit_sample(first, last, some.begin() + 1, n / 2, std::mt19937_64(test::spec::random::seed()));
-                        wrong += static_cast<int>(whole - all.begin() != n or test::algorithm::bools_of(xstd::bit_span(all).first(hi - lo)) != test::algorithm::bools_of(xstd::bit_span(a).subspan(lo, hi - lo)) or half - some.begin() != 1 + n / 2);
+                        wrong += static_cast<int>(whole - all.begin() != n or test::algorithm::bools_of(xstd::bit_span(all).first(hi - lo)) != test::algorithm::bools_of(xstd::bit_span(a).subspan(lo, hi - lo)) or half - some.begin() != 1 + (n / 2));
                 }
         }
         BOOST_CHECK_EQUAL(wrong, 0);
