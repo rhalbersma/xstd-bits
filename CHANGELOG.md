@@ -6,6 +6,7 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- xstd-bits requires xstd-ints 0.5.1, whose `uabs` takes over from `unsigned_abs` in the shifts by a signed count.
 - A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
   element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
 - The std test suites run against GCC trunk, libc++ trunk and the MSVC STL's main branch, pinned and bumped monthly.
