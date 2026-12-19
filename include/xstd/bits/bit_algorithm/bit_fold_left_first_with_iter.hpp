@@ -32,7 +32,7 @@ template<bits::detail::bool_iterator I, bits::detail::bool_sentinel_for<I> S, cl
 [[nodiscard]] constexpr auto bit_fold_left_first_with_iter(I first, S last, F f)
         -> std::ranges::in_value_result<I, std::optional<bits::detail::left_fold_t<F, bool, bool>>>
 {
-        auto w           = bits::detail::iterator_window(first, last);
+        auto const w     = bits::detail::iterator_window(first, last);
         auto [in, value] = xstd::ranges::bit_fold_left_first_with_iter(w, std::move(f));
         return {bits::detail::rebased(first, in), std::move(value)};
 }

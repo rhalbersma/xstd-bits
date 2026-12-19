@@ -29,7 +29,7 @@ template<class Bits>
                 auto const count    = std::min(digits, len - first);
                 auto const spread   = xstd::bit_expand(read_block<block_type>(c, s + p, (count + 1UZ) / 2UZ), evens);
                 auto const parented = static_cast<block_type>(spread | static_cast<block_type>(spread << 1U));
-                auto const orphans  = static_cast<block_type>(read_block<block_type>(c, s + first, count) & static_cast<block_type>(~parented) & partial_block_mask<block_type>(count));
+                auto const orphans  = static_cast<block_type>(static_cast<block_type>(read_block<block_type>(c, s + first, count) & static_cast<block_type>(~parented)) & partial_block_mask<block_type>(count));
                 if (orphans != block_type{}) {
                         return first + xstd::ranges::countr_zero(orphans);
                 }

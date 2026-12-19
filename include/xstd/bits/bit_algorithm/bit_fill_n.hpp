@@ -9,6 +9,7 @@
 #include <xstd/bits/bit_algorithm/detail/fill.hpp>            // fill_bools
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // iterator_window, iterator_window_t
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
+#include <xstd/bits/detail/sequence_storage.hpp>              // writable_bools
 #include <iterator>                                           // iter_difference_t
 
 namespace xstd::ranges {

@@ -40,7 +40,7 @@ template<class X, class Y>
         using block_type = X::block_type;
         auto found       = len;
         find_chunk<X::bits_per_block>(i, len, [&](std::size_t k, std::size_t count) -> bool {
-                auto const same = static_cast<block_type>(static_cast<block_type>(~(read_block<block_type>(x, i + k, count) ^ read_block<block_type>(y, j + k, count))) & partial_block_mask<block_type>(count));
+                auto const same = static_cast<block_type>(static_cast<block_type>(~static_cast<block_type>(read_block<block_type>(x, i + k, count) ^ read_block<block_type>(y, j + k, count))) & partial_block_mask<block_type>(count));
                 if (same == block_type{}) {
                         return false;
                 }

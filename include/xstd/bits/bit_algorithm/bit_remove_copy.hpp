@@ -31,7 +31,7 @@ template<bits::detail::bool_iterator I, bits::detail::bool_sentinel_for<I> S, bi
 constexpr auto bit_remove_copy(I first, S last, O out, bool value) noexcept
         -> std::ranges::remove_copy_result<I, O>
 {
-        auto w               = bits::detail::iterator_window(first, last);
+        auto const w         = bits::detail::iterator_window(first, last);
         auto const [in, end] = xstd::ranges::bit_remove_copy(w, out, value);
         return {bits::detail::rebased(first, in), end};
 }

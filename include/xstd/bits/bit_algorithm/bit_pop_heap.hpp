@@ -48,7 +48,7 @@ template<bits::detail::bool_iterator I, bits::detail::bool_sentinel_for<I> S>
 constexpr auto bit_pop_heap(I first, S last) noexcept
         -> I
 {
-        auto w = bits::detail::iterator_window(first, last);
+        auto const w = bits::detail::iterator_window(first, last);
         return bits::detail::rebased(first, xstd::ranges::bit_pop_heap(w));
 }
 

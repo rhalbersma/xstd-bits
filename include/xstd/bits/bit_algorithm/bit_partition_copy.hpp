@@ -33,7 +33,7 @@ template<bits::detail::bool_iterator I, bits::detail::bool_sentinel_for<I> S, bi
 constexpr auto bit_partition_copy(I first, S last, O1 out_true, O2 out_false) noexcept
         -> std::ranges::partition_copy_result<I, O1, O2>
 {
-        auto w                      = bits::detail::iterator_window(first, last);
+        auto const w                = bits::detail::iterator_window(first, last);
         auto const [in, end1, end2] = xstd::ranges::bit_partition_copy(w, out_true, out_false);
         return {bits::detail::rebased(first, in), end1, end2};
 }

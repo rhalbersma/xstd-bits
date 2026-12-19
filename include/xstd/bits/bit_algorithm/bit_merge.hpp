@@ -32,8 +32,8 @@ template<bits::detail::bool_iterator I1, bits::detail::bool_sentinel_for<I1> S1,
 constexpr auto bit_merge(I1 first1, S1 last1, I2 first2, S2 last2, O out) noexcept
         -> std::ranges::merge_result<I1, I2, O>
 {
-        auto w1                    = bits::detail::iterator_window(first1, last1);
-        auto w2                    = bits::detail::iterator_window(first2, last2);
+        auto const w1              = bits::detail::iterator_window(first1, last1);
+        auto const w2              = bits::detail::iterator_window(first2, last2);
         auto const [in1, in2, end] = xstd::ranges::bit_merge(w1, w2, out);
         return {bits::detail::rebased(first1, in1), bits::detail::rebased(first2, in2), end};
 }

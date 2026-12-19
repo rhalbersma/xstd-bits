@@ -28,8 +28,8 @@ namespace {
 template<class R, class F>
 [[nodiscard]] constexpr auto model_left_first(R const& r, F f)
 {
-        using U    = std::decay_t<std::invoke_result_t<F&, std::ranges::range_value_t<R>, std::ranges::range_value_t<R>>>;
-        auto first = std::ranges::begin(r);
+        using U          = std::decay_t<std::invoke_result_t<F&, std::ranges::range_value_t<R>, std::ranges::range_value_t<R>>>;
+        auto const first = std::ranges::begin(r);
         if (first == std::ranges::end(r)) {
                 return std::optional<U>();
         }

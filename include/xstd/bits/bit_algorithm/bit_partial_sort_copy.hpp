@@ -37,7 +37,7 @@ template<bits::detail::bool_iterator I1, bits::detail::bool_sentinel_for<I1> S1,
 constexpr auto bit_partial_sort_copy(I1 first, S1 last, I2 result_first, S2 result_last) noexcept
         -> std::ranges::partial_sort_copy_result<I1, I2>
 {
-        auto w1              = bits::detail::iterator_window(first, last);
+        auto const w1        = bits::detail::iterator_window(first, last);
         auto w2              = bits::detail::iterator_window(result_first, result_last);
         auto const [in, out] = xstd::ranges::bit_partial_sort_copy(w1, w2);
         return {bits::detail::rebased(first, in), bits::detail::rebased(result_first, out)};
