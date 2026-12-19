@@ -107,6 +107,7 @@ BOOST_AUTO_TEST_CASE(AnswersBetweenTwoPairsOfIterators)
                 return std::ranges::distance(first, found.begin()) == std::ranges::distance(w.begin(), sub.begin()) and std::ranges::distance(first, found.end()) == std::ranges::distance(w.begin(), sub.end()) and xstd::bit_search(first, last, b.begin(), b.end()) == found.begin();
         };
         BOOST_CHECK_EQUAL(test::algorithm::agrees_through_iterators(a, agrees_between), 0);
+        BOOST_CHECK_EQUAL(test::algorithm::agrees_through_iterators(xstd::basic_bit_array<std::uint8_t, 13>(), agrees_between), 0); // no window holds a true
         static_assert(between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not between<std::vector<bool>::const_iterator>);
 }
 
