@@ -235,6 +235,7 @@ nav:
     - ext/boost/dynamic_bitset.hpp: reference/ext_boost_dynamic_bitset/index.md
   - Design: design.md
   - Migration: migration.md
+  - Hinnant's benchmark: hinnant.md
 
 theme:
   name: material
