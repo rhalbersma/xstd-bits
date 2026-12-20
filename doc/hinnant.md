@@ -42,11 +42,10 @@ standard algorithms and through this library's.
 
 Each cell is the median time of one call, in nanoseconds, over ten repetitions.
 
-Hinnant published ratios to his unpacked baseline rather than times, so a second table per toolchain divides ours by
-the first column's, as he divided his, and sets his 2012 ratios beside them. His word-wise algorithms went into libc++,
-so on Clang with libc++ the `std::vector<bool>` column is his own code measured today: his two 2012 columns, generic
-and word-wise, stand beside their 2026 counterparts, `std::` on `bit_vector` and libc++'s `std::vector<bool>`, with
-`bit_` on `bit_vector` last.
+Hinnant's word-wise algorithms went into libc++, so on Clang with libc++ the `std::vector<bool>` column is his own
+code measured today. That toolchain gets a second table: he published ratios to his unpacked baseline rather than
+times, so it divides by the first column, as he did, and sets his two 2012 columns, generic and word-wise, beside their
+2026 counterparts, `std::` on `bit_vector` and libc++'s `std::vector<bool>`, with `bit_` on `bit_vector` last.
 
 ### x86-64
 
@@ -77,7 +76,8 @@ assignment and `==` take the whole bitset. The other columns' algorithms take an
 
 ## Results
 
-Two tables per toolchain: GCC with libstdc++, Clang with libc++, and MSVC with its own standard library.
+Times for each toolchain: GCC with libstdc++, Clang with libc++, and MSVC with its own standard library, then Hinnant's
+ratios beside libc++'s.
 
 #### GCC 15, libstdc++, ns
 
@@ -90,18 +90,6 @@ Two tables per toolchain: GCC with libstdc++, Clang with libc++, and MSVC with i
 | `swap_ranges` | 5,385 | 3,285 | 3,231 | 200,743 | 185,658 | 199,944 | 309 |
 | `rotate` | 4,844 | 2,885 | 2,286 | 189,222 | 1,263 | 180,126 | 1,267 |
 | `equal` | 1,968 | 1,924 | 26,568 | 106,199 | 131 | 81,226 | 110 |
-
-#### GCC 15, libstdc++, ratios to the first column
-
-| Algorithm | Hinnant 2012, generic | `std::` on `bit_vector` | Hinnant 2012, word-wise | `std::vector<bool>` | `bit_` on `bit_vector` |
-| :-- | --: | --: | --: | --: | --: |
-| `find` | 1.60 | 34.2 | 0.013 | 59.2 | 0.11 |
-| `count` | 1.02 | 2.08 | 0.044 | 3.33 | 0.0042 |
-| `fill` | 38.0 | 57.1 | 0.40 | 0.033 | 0.034 |
-| `copy` | 34.0 | 53.5 | 0.36 | 68.0 | 0.034 |
-| `swap_ranges` | 4.00 | 37.1 | 0.065 | 37.3 | 0.057 |
-| `rotate` | 17.9 | 37.2 | 0.59 | 39.1 | 0.26 |
-| `equal` | 3.33 | 41.3 | 0.016 | 54.0 | 0.056 |
 
 #### Clang 22, libc++, ns
 

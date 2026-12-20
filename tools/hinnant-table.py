@@ -8,8 +8,8 @@
 
 Each argument is LABEL=PATH,PATH: a toolchain's label, then the JSON that benchmark.sequence.hinnant_baseline and
 benchmark.sequence.hinnant wrote with --benchmark_format=json, in either order. Each toolchain gets a table of median
-times in nanoseconds, and a second that sets Hinnant's 2012 ratios beside ours, normalized to the baseline's column as
-his were to his unpacked one.
+times in nanoseconds. One whose label names libc++, whose vector<bool> carries Hinnant's word-wise algorithms, also
+gets a second that sets his 2012 ratios beside today's, normalized to the baseline's column as his were.
 """
 
 import json
@@ -86,6 +86,9 @@ def main() -> int:
         print("| :-- |" + " --: |" * len(COLUMNS))
         for a in ALGORITHMS:
             print(row([f"`{a}`"] + [nanoseconds(t[(a, key)]) for _, key in COLUMNS]))
+        if "libc++" not in label:
+            print()
+            continue
         print(f"\n#### {label}, ratios to the first column\n")
         print(row(["Algorithm"] + [name for name, _ in COMPARED]))
         print("| :-- |" + " --: |" * len(COMPARED))
