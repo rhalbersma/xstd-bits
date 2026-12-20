@@ -12,7 +12,7 @@
 #include <xstd/bits/detail/bit_blocks_capacity.hpp>          // bit_blocks_capacity_v
 #include <xstd/bits/detail/bit_blocks_extent.hpp>            // bit_blocks_extent_v
 #include <xstd/bits/detail/bit_layout.hpp>                   // bit_bytes, bit_layout, copy_bits, fixed_blocks_source
-#include <xstd/bits/detail/block_chunks.hpp>                 // find_chunk, for_each_chunk
+#include <xstd/bits/detail/block_chunks.hpp>                 // for_each_chunk
 #include <xstd/bits/detail/block_intersects.hpp>             // block_intersects
 #include <xstd/bits/detail/borrowed_block_span.hpp>          // borrowed_block_span
 #include <xstd/bits/detail/from_blocks.hpp>                  // from_blocks_t
@@ -1105,11 +1105,19 @@ public:
                                 std::shift_right(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
                         } else {
                                 auto const R_shift = bits_per_block - L_shift;
-                                for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {
-                                        // Read one block lower: the splice of [i - n_blocks - 1, i - n_blocks].
-                                        m_blocks[i] = straddled_block(i - n_blocks - 1UZ, L_shift, R_shift);
+                                if (n_blocks == 0UZ) {
+                                        // Each block from itself and the one below: one fixed offset, so it vectorizes.
+                                        for (auto i = last_block(); 0UZ < i; --i) {
+                                                m_blocks[i] = static_cast<block_type>(shl(m_blocks[i], L_shift) | shr(m_blocks[i - 1UZ], R_shift));
+                                        }
+                                        m_blocks[0] = shl(m_blocks[0], L_shift);
+                                } else {
+                                        for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {
+                                                // Read one block lower: the splice of [i - n_blocks - 1, i - n_blocks].
+                                                m_blocks[i] = straddled_block(i - n_blocks - 1UZ, L_shift, R_shift);
+                                        }
+                                        m_blocks[n_blocks] = shl(m_blocks[0], L_shift);
                                 }
-                                m_blocks[n_blocks] = shl(m_blocks[0], L_shift);
                         }
                         std::ranges::fill_n(std::ranges::begin(m_blocks), static_cast<std::ptrdiff_t>(n_blocks), zero);
                 }
@@ -1145,11 +1153,19 @@ public:
                                 std::shift_left(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
                         } else {
                                 auto const L_shift = bits_per_block - R_shift;
-                                for (auto const i : std::views::iota(0UZ, last_block() - n_blocks)) {
-                                        // block_at(i * bits_per_block + n), without recomputing the division.
-                                        m_blocks[i] = straddled_block(i + n_blocks, L_shift, R_shift);
+                                if (n_blocks == 0UZ) {
+                                        // Each block from itself and the next: a constant offset, so it vectorizes.
+                                        for (auto const i : std::views::iota(0UZ, last_block())) {
+                                                m_blocks[i] = static_cast<block_type>(shr(m_blocks[i], R_shift) | shl(m_blocks[i + 1UZ], L_shift));
+                                        }
+                                        m_blocks[last_block()] = shr(m_blocks[last_block()], R_shift);
+                                } else {
+                                        for (auto const i : std::views::iota(0UZ, last_block() - n_blocks)) {
+                                                // block_at(i * bits_per_block + n), without recomputing the division.
+                                                m_blocks[i] = straddled_block(i + n_blocks, L_shift, R_shift);
+                                        }
+                                        m_blocks[last_block() - n_blocks] = shr(m_blocks[last_block()], R_shift);
                                 }
-                                m_blocks[last_block() - n_blocks] = shr(m_blocks[last_block()], R_shift);
                         }
                         std::ranges::fill_n(std::ranges::prev(std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks)), static_cast<std::ptrdiff_t>(n_blocks), zero);
                 }
@@ -1860,7 +1876,20 @@ private:
         [[nodiscard]] constexpr auto find_block(std::size_t n, std::size_t len, Pred pred) const noexcept
                 -> bool
         {
-                return find_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> bool { return pred(block_at(n + k), partial_block_mask<block_type>(count)); });
+                if (len == 0UZ) {
+                        return false;
+                }
+                // The first and last blocks masked, the whole blocks between asked as stored; one block is both ends.
+                auto const [first, head] = index_offset(n);
+                auto const [last, tail]  = index_offset(n + len - 1UZ);
+                auto const from_head     = shl(ones, head);
+                auto const to_tail       = shr(ones, left_bit - tail);
+                if (first == last) {
+                        return pred(m_blocks[first], static_cast<block_type>(from_head & to_tail));
+                }
+                auto const blocks = std::ranges::begin(m_blocks);
+                auto const middle = std::ranges::subrange(blocks + static_cast<std::ptrdiff_t>(first + 1UZ), blocks + static_cast<std::ptrdiff_t>(last));
+                return pred(m_blocks[first], from_head) or std::ranges::any_of(middle, [&](block_type block) -> bool { return pred(block, ones); }) or pred(m_blocks[last], to_tail);
         }
 
         [[nodiscard]] constexpr auto all_but_last_are_ones() const noexcept

@@ -51,7 +51,7 @@ template<bool Aligned, class Block>
                         k += count;
                 }
         }
-        // A group's differences or'd together before one test: a test per block keeps the scan off the vector unit.
+        // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
         for (; k + group <= whole; k += group) {
                 auto any = Block{};
                 for (auto const g : std::views::iota(0UZ, group)) {

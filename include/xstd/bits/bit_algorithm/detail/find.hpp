@@ -56,7 +56,7 @@ template<class Bits>
                 return found(first, head);
         }
         auto i = first + 1UZ;
-        // A group's blocks or'd together before one test: a test per block keeps the scan off the vector unit.
+        // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
         for (; i + group <= last; i += group) {
                 auto any = block_type{};
                 for (auto const j : std::views::iota(0UZ, group)) {
@@ -125,7 +125,7 @@ template<class Bits>
                 return found(last, tail);
         }
         auto hi = last;
-        // A group's blocks or'd together before one test: a test per block keeps the scan off the vector unit.
+        // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
         for (; hi >= first + 1UZ + group; hi -= group) {
                 auto any = block_type{};
                 for (auto const j : std::views::iota(hi - group, hi)) {
@@ -246,7 +246,7 @@ template<class Bits>
         };
         auto i = first + 1UZ;
         while (true) {
-                // A group's lanes or'd together before one test: a test per block keeps the scan off the vector unit.
+                // Lanes or'd in groups of eight: standard libraries vectorize a search for a value, not a predicate.
                 for (; i + group < last; i += group) {
                         auto any = block_type{};
                         for (auto const j : std::views::iota(0UZ, group)) {

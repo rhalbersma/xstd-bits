@@ -9,7 +9,7 @@
 #include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
 #include <xstd/ints/limits.hpp>              // numeric_limits
-#include <algorithm>                         // ranges::copy, ranges::copy_backward
+#include <algorithm>                         // ranges::copy, ranges::copy_backward, ranges::reverse, ranges::transform, swap_ranges
 #include <array>                             // array
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
@@ -247,14 +247,9 @@ constexpr auto reverse_bools(Bits&& c, std::size_t s, std::size_t len) noexcept
                         auto const low_kept  = blocks[first];
                         auto const high_kept = blocks[last - 1UZ];
                         auto const span      = last - first;
-                        for (auto const i : std::views::iota(0UZ, span / 2UZ)) {
-                                auto const low         = bits_type::reversed(blocks[first + i]);
-                                blocks[first + i]      = bits_type::reversed(blocks[last - 1UZ - i]);
-                                blocks[last - 1UZ - i] = low;
-                        }
-                        if (span % 2UZ != 0UZ) {
-                                blocks[first + (span / 2UZ)] = bits_type::reversed(blocks[first + (span / 2UZ)]);
-                        }
+                        auto const touched   = blocks.subspan(first, span);
+                        std::ranges::reverse(touched);
+                        std::ranges::transform(touched, touched.begin(), [](block_type block) -> block_type { return bits_type::reversed(block); });
                         auto const from = ((first + last) * digits) - s - len;
                         if (from < s) {
                                 copy_bools<true>(c, s, c, from, len);
@@ -312,10 +307,8 @@ constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_
                 }
                 auto const xs = x.blocks().subspan((i + head) / step, whole);
                 if (shift == 0UZ) {
-                        auto const ys = y.blocks().subspan((j + head) / step, whole);
-                        for (auto const k : std::views::iota(0UZ, whole)) {
-                                std::ranges::swap(xs[k], ys[k]);
-                        }
+                        // The iterator form, which libstdc++ vectorizes and its ranges form does not.
+                        std::swap_ranges(xs.begin(), xs.end(), y.blocks().subspan((j + head) / step, whole).begin());
                 } else if (whole != 0UZ) {
                         // Each block of y that two of x straddle is written once, from those two and the bits it keeps.
                         auto const ys    = y.blocks().subspan((j + head) / step, whole + 1UZ);
