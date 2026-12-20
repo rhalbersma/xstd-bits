@@ -34,7 +34,7 @@ constexpr auto bit_rotate(R&& r, std::ranges::iterator_t<R> middle) noexcept
                 auto const s = bits::detail::first_position(r);
                 auto const z = std::ranges::size(r);
                 if constexpr (requires { c.rotate(n); }) {
-                        // A window over every position of its storage, as begin() to end() makes, turns as the storage does.
+                        // A window over all of its storage, as begin() to end() makes, turns as the storage does.
                         if (s == 0UZ and z == c.size()) {
                                 c.rotate(n);
                                 return std::ranges::borrowed_subrange_t<R>(first + (last - middle), last);

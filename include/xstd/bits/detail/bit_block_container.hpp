@@ -44,7 +44,7 @@
 #include <limits>                                            // numeric_limits
 #include <memory>                                            // allocator_traits
 #include <new>                                               // bad_alloc
-#include <ranges>                                            // begin, data, iota, size, swap, transform
+#include <ranges>                                            // begin, data, iota, size, subrange, swap, transform
 #include <source_location>                                   // source_location
 #include <span>                                              // dynamic_extent, span
 #include <stdexcept>                                         // length_error
@@ -760,9 +760,22 @@ public:
                 -> std::size_t
         {
                 assert(n <= size() and len <= size() - n);
-                auto c = 0UZ;
-                for_each_block(n, len, [&](std::size_t pos, block_type mask) -> void { c += xstd::ranges::popcount(static_cast<block_type>(block_at(pos) & mask)); });
-                return c;
+                if (len == 0UZ) {
+                        return 0UZ;
+                }
+                // The first and last blocks masked, the whole blocks between counted as stored; one block is both ends.
+                auto const [first, head] = index_offset(n);
+                auto const [last, tail]  = index_offset(n + len - 1UZ);
+                auto const from_head     = shl(ones, head);
+                auto const to_tail       = shr(ones, left_bit - tail);
+                if (first == last) {
+                        return xstd::ranges::popcount(static_cast<block_type>(m_blocks[first] & from_head & to_tail));
+                }
+                auto const blocks = std::ranges::begin(m_blocks);
+                auto const middle = std::ranges::subrange(blocks + static_cast<std::ptrdiff_t>(first + 1UZ), blocks + static_cast<std::ptrdiff_t>(last));
+                return xstd::ranges::popcount(static_cast<block_type>(m_blocks[first] & from_head)) +
+                       std::ranges::fold_left(middle | std::views::transform([](block_type block) { return xstd::ranges::popcount(block); }), 0UZ, std::plus<>()) +
+                       xstd::ranges::popcount(static_cast<block_type>(m_blocks[last] & to_tail));
         }
 
         [[nodiscard]] constexpr auto any(std::size_t n, std::size_t len) const noexcept

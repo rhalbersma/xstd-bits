@@ -9,6 +9,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
 - `bit_rotate` over iterators spanning a whole container turns the storage as the range form does, and over any other
   window swaps blocks rather than reversing bits three times: Hinnant's rotate of 100,000 bits by a quarter drops from
   9.85 to 1.04 µs.
+- `bit_find`, `bit_find_last` and `bit_count` over a window read its blocks as stored, and the searches test eight
+  blocks at a time, so the compiler vectorizes them: a find over 100,000 bits drops from 0.84 to 0.11 µs.
+- `bit_swap_ranges` trades whole blocks as stored, and where the two sides start at different offsets in their blocks,
+  shifts a chunk of them at a time: 3.2 µs falls to 0.34 µs at one offset and to 0.68 µs at two.
 
 ## 0.3.0 (2026-12-19)
 

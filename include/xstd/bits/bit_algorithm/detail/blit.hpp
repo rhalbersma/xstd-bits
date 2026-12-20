@@ -9,8 +9,10 @@
 #include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
 #include <xstd/ints/limits.hpp>              // numeric_limits
+#include <array>                             // array
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
+#include <ranges>                            // ranges::swap, views::iota
 #include <type_traits>                       // invoke_result_t, remove_cvref_t
 
 namespace xstd::bits::detail {
@@ -110,14 +112,68 @@ template<class X, class Y>
 constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_t len) noexcept
         -> void
 {
-        using x_block       = std::remove_cvref_t<X>::block_type;
-        using y_block       = std::remove_cvref_t<Y>::block_type;
-        constexpr auto step = min_count(std::remove_cvref_t<X>::bits_per_block, std::remove_cvref_t<Y>::bits_per_block);
-        for_each_chunk<step>(i, len, [&](std::size_t k, std::size_t count) -> void {
+        using x_block         = std::remove_cvref_t<X>::block_type;
+        using y_block         = std::remove_cvref_t<Y>::block_type;
+        constexpr auto step   = min_count(std::remove_cvref_t<X>::bits_per_block, std::remove_cvref_t<Y>::bits_per_block);
+        auto const swap_chunk = [&](std::size_t k, std::size_t count) -> void {
                 auto const from_x = read_block<y_block>(x, i + k, count);
                 x.block_at(i + k, read_block<x_block>(y, j + k, count), partial_block_mask<x_block>(count));
                 y.block_at(j + k, from_x, partial_block_mask<y_block>(count));
-        });
+        };
+        if constexpr (std::same_as<x_block, y_block> and requires { x.blocks(); y.blocks(); }) {
+                // The head brings x to a block boundary, so each whole block of x trades as stored.
+                auto const head  = min_count(len, (step - (i % step)) % step);
+                auto const whole = (len - head) / step;
+                auto const tail  = head + (whole * step);
+                auto const shift = (j + head) % step;
+                if (head != 0UZ) {
+                        swap_chunk(0UZ, head);
+                }
+                auto const xs = x.blocks().subspan((i + head) / step, whole);
+                if (shift == 0UZ) {
+                        auto const ys = y.blocks().subspan((j + head) / step, whole);
+                        for (auto const k : std::views::iota(0UZ, whole)) {
+                                std::ranges::swap(xs[k], ys[k]);
+                        }
+                } else if (whole != 0UZ) {
+                        // Each block of y that two of x straddle is written once, from those two and the bits it keeps.
+                        auto const ys    = y.blocks().subspan((j + head) / step, whole + 1UZ);
+                        auto const below = partial_block_mask<x_block>(shift);
+                        auto const up    = step - shift;
+                        auto const last  = static_cast<x_block>(ys[whole] & static_cast<x_block>(~below));
+                        // A made-up block of x before the first, whose bits shifted down are the low bits y keeps.
+                        auto previous = shl(static_cast<x_block>(ys[0] & below), up);
+                        // x's blocks set aside a chunk at a time, then x written from y and y from what was set aside.
+                        constexpr auto chunk = 64UZ;
+                        auto set_aside       = std::array<x_block, chunk + 1UZ>();
+                        auto k               = 0UZ;
+                        for (; k + chunk <= whole; k += chunk) {
+                                set_aside[0] = previous;
+                                for (auto const g : std::views::iota(0UZ, chunk)) {
+                                        set_aside[g + 1UZ] = xs[k + g];
+                                }
+                                for (auto const g : std::views::iota(0UZ, chunk)) {
+                                        xs[k + g] = static_cast<x_block>(shr(ys[k + g], shift) | shl(ys[k + g + 1UZ], up));
+                                }
+                                for (auto const g : std::views::iota(0UZ, chunk)) {
+                                        ys[k + g] = static_cast<x_block>(shr(set_aside[g], up) | shl(set_aside[g + 1UZ], shift));
+                                }
+                                previous = set_aside[chunk];
+                        }
+                        for (; k < whole; ++k) {
+                                auto const from_x = xs[k];
+                                xs[k]             = static_cast<x_block>(shr(ys[k], shift) | shl(ys[k + 1UZ], up));
+                                ys[k]             = static_cast<x_block>(shr(previous, up) | shl(from_x, shift));
+                                previous          = from_x;
+                        }
+                        ys[whole] = static_cast<x_block>(last | shr(previous, up));
+                }
+                if (tail < len) {
+                        swap_chunk(tail, len - tail);
+                }
+        } else {
+                for_each_chunk<step>(i, len, swap_chunk);
+        }
 }
 
 // The len bools of c from position s rotated so that the one at s + n comes first, without reversing a block.
@@ -147,7 +203,7 @@ constexpr auto rotate_bools(Bits&& c, std::size_t s, std::size_t n, std::size_t 
                         c.block_at(first, saved, partial_block_mask<block_type>(right));
                         return;
                 }
-                // Gries and Mills: the shorter side traded across lands in its place, and what remains is a smaller rotate.
+                // Gries and Mills: the shorter side swaps into its place, and what remains is a smaller rotate.
                 if (left <= right) {
                         swap_bools(c, first, c, middle, left);
                         first = middle;
