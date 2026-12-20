@@ -2,9 +2,9 @@
 
 In [On `vector<bool>`](https://howardhinnant.github.io/onvectorbool.html) (2012), Howard Hinnant argued that a packed
 sequence of bits is a fine data structure, and that what makes it fast or slow is whether the algorithms over it work
-a word at a time. He timed seven algorithms three ways: over an unpacked sequence of `bool`, which he normalized to
-1, and over a packed one with the algorithms adapted to it and without. This page runs his seven tests over this
-library.
+a word at a time. He timed seven algorithms three ways: over a hypothetical non-specialized `vector<bool>`, one
+`bool` a position, which he normalized to 1, and over a hypothetical packed `bit_vector<>` with generic algorithms and
+with ones that work a word at a time. This page runs his seven tests over this library.
 
 ## The tests
 
@@ -24,6 +24,7 @@ Each test is his, over 100,000 positions:
 
 | Column | Container | Algorithms |
 | :-- | :-- | :-- |
+| `vector<unsigned char>`, a byte a step | `std::vector<unsigned char>`, one byte a position | loops kept to one position a step, as described below |
 | `vector<unsigned char>` | `std::vector<unsigned char>`, one byte a position | `std::` |
 | Boost `vector<bool>` | `boost::container::vector<bool>`, one `bool` a byte | `std::` |
 | `std::vector<bool>` | `std::vector<bool>`, packed | `std::`, as the standard library ships them |
@@ -31,15 +32,32 @@ Each test is his, over 100,000 positions:
 | `std::` on `bit_vector` | `xstd::bit_vector` | `std::`, a proxy at a time through its iterators |
 | `bit_` on `bit_vector` | `xstd::bit_vector` | `xstd::bit_find` and the rest, in the classic shape his tests call |
 
-The first two columns are unpacked. `std::vector<unsigned char>` is how a user writes that sequence today, and
-Boost.Container, which does not specialize `vector<bool>`, gives the same layout under the name Hinnant had to call
-hypothetical. `std::vector<bool>` is what a user of the standard library has: libc++ adapts several of these
-algorithms to its words, following Hinnant's own work, and libstdc++ adapts only `fill`. Boost.DynamicBitset is
-the packed alternative most users reach for, and its word-wise operations are members rather than algorithms. The
-last two run the same packed container through the standard algorithms and through this library's.
+The first three columns are unpacked. The first is Hinnant's baseline: what a non-specialized sequence costs when
+every algorithm steps one position at a time. The standard algorithms no longer step that way over bytes: the
+libraries hand the work to vectorized routines such as `memchr` and `memmove`, or the compiler vectorizes the loop,
+and the second column measures that, as a user writes the sequence today. Boost.Container, which does not specialize
+`vector<bool>`, gives the same layout under the name Hinnant had to call hypothetical. `std::vector<bool>` is what a
+user of the standard library has: libc++ adapts several of these algorithms to its words, following Hinnant's own
+work, and libstdc++ adapts only `fill`. Boost.DynamicBitset is the packed alternative most users reach for, and its
+word-wise operations are members rather than algorithms. The last two run the same packed container through the
+standard algorithms and through this library's.
 
-Each cell is the median time over ten repetitions divided by the `vector<unsigned char>` column's, so below 1 is
-faster than the unpacked sequence. Hinnant's two packed columns stand beside ours.
+Each cell is the median time over ten repetitions divided by the first column's, so below 1 is faster than an
+unpacked sequence a position at a time, the baseline Hinnant normalized to. His two packed columns stand beside the
+two of ours that match them: his `bit_vector<>` through generic algorithms beside `std::` on `bit_vector`, and through
+word-wise ones beside `bit_` on `bit_vector`.
+
+### A byte a step
+
+The baseline's loops are written out over indices, one per algorithm, and each compiler is told to leave them scalar:
+no vectorizing, and no turning a loop into `memchr`, `memset`, `memmove` or `memcmp`. `rotate` is three reversals,
+the rotation a generic algorithm performs without a buffer.
+
+| Compiler | Kept scalar by |
+| :-- | :-- |
+| GCC | `optimize("no-tree-vectorize", "no-tree-loop-distribute-patterns")` on each function, `#pragma GCC novector` on each loop |
+| Clang | `no_builtin` on each function, `#pragma clang loop vectorize(disable) interleave(disable)` on each loop |
+| MSVC | `#pragma loop(no_vector)` on each loop |
 
 ### Translating the tests to `dynamic_bitset`
 

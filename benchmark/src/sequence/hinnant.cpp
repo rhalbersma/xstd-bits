@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-// Howard Hinnant's seven algorithms from "On vector<bool>" (2012), each over 100,000 positions, in six columns.
+// Howard Hinnant's seven algorithms from "On vector<bool>" (2012), each over 100,000 positions, in seven columns.
 
 #include <xstd/bits/bit_algorithm/bit_copy.hpp>        // bit_copy
 #include <xstd/bits/bit_algorithm/bit_count.hpp>       // bit_count
@@ -25,6 +25,117 @@ namespace {
 
 inline constexpr auto size     = 100'000UZ;
 inline constexpr auto set_true = 95'000UZ;
+
+// A byte loop kept to one position a step: not vectorized, and not turned into memchr, memset, memmove or memcmp.
+#if defined(__clang__)
+#define HINNANT_SCALAR_FUNCTION [[clang::noinline]] __attribute__((no_builtin))
+#define HINNANT_SCALAR_LOOP _Pragma("clang loop vectorize(disable) interleave(disable)")
+#elif defined(__GNUC__)
+#define HINNANT_SCALAR_FUNCTION [[gnu::noinline, gnu::optimize("no-tree-vectorize", "no-tree-loop-distribute-patterns")]]
+#define HINNANT_SCALAR_LOOP _Pragma("GCC novector")
+#elif defined(_MSC_VER)
+#define HINNANT_SCALAR_FUNCTION __declspec(noinline)
+#define HINNANT_SCALAR_LOOP __pragma(loop(no_vector))
+#else
+#define HINNANT_SCALAR_FUNCTION
+#define HINNANT_SCALAR_LOOP
+#endif
+
+// One byte a position, a position a step: the non-specialized sequence Hinnant normalized to.
+struct scalar_loops
+{
+        using container = std::vector<unsigned char>;
+
+        static constexpr auto one = static_cast<unsigned char>(true);
+
+        HINNANT_SCALAR_FUNCTION [[nodiscard]] static auto find(container const& c)
+                -> container::const_iterator
+        {
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, c.size())) {
+                        if (c[i] == one) {
+                                return c.begin() + static_cast<std::ptrdiff_t>(i);
+                        }
+                }
+                return c.end();
+        }
+
+        HINNANT_SCALAR_FUNCTION [[nodiscard]] static auto count(container const& c)
+                -> std::size_t
+        {
+                auto n = 0UZ;
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, c.size())) {
+                        n += c[i] == one ? 1UZ : 0UZ;
+                }
+                return n;
+        }
+
+        HINNANT_SCALAR_FUNCTION static auto fill(container& c)
+                -> void
+        {
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, c.size())) {
+                        c[i] = one;
+                }
+        }
+
+        HINNANT_SCALAR_FUNCTION [[nodiscard]] static auto copy(container const& src, container& dst)
+                -> container::iterator
+        {
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, src.size())) {
+                        dst[i] = src[i];
+                }
+                return dst.begin() + static_cast<std::ptrdiff_t>(src.size());
+        }
+
+        HINNANT_SCALAR_FUNCTION [[nodiscard]] static auto swap_ranges(container& c1, container& c2)
+                -> container::iterator
+        {
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, c1.size())) {
+                        auto const byte = c1[i];
+                        c1[i]           = c2[i];
+                        c2[i]           = byte;
+                }
+                return c2.begin() + static_cast<std::ptrdiff_t>(c1.size());
+        }
+
+        HINNANT_SCALAR_FUNCTION static auto reverse(container& c, std::size_t lo, std::size_t hi)
+                -> void
+        {
+                HINNANT_SCALAR_LOOP
+                for (; lo + 1UZ < hi; ++lo, --hi) {
+                        auto const byte = c[lo];
+                        c[lo]           = c[hi - 1UZ];
+                        c[hi - 1UZ]     = byte;
+                }
+        }
+
+        // Three reversals, the rotation a generic algorithm without a buffer performs.
+        [[nodiscard]] static auto rotate(container& c)
+                -> container::iterator
+        {
+                auto const mid = c.size() / 4;
+                reverse(c, 0UZ, mid);
+                reverse(c, mid, c.size());
+                reverse(c, 0UZ, c.size());
+                return c.begin() + static_cast<std::ptrdiff_t>(c.size() - mid);
+        }
+
+        HINNANT_SCALAR_FUNCTION [[nodiscard]] static auto equal(container const& c1, container const& c2)
+                -> bool
+        {
+                HINNANT_SCALAR_LOOP
+                for (auto const i : std::views::iota(0UZ, c1.size())) {
+                        if (c1[i] != c2[i]) {
+                                return false;
+                        }
+                }
+                return true;
+        }
+};
 
 // The standard algorithms over a container's own iterators.
 template<class C>
@@ -166,7 +277,9 @@ struct dynamic_bitset_members
         }
 };
 
-// One byte a position: the unpacked sequence Hinnant normalized to, as a user writes it today.
+using bytes_scalar = scalar_loops;
+
+// One byte a position through the standard algorithms, which the standard libraries and compilers vectorize.
 using bytes_std = std_algorithms<std::vector<unsigned char>>;
 
 // Boost.Container does not specialize vector<bool>, so it stores one bool a byte.
@@ -269,6 +382,7 @@ auto bm_equal(benchmark::State& state)
         }
 }
 
+BENCHMARK_TEMPLATE(bm_find, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_find, bytes_std);
 BENCHMARK_TEMPLATE(bm_find, unpacked_std);
 BENCHMARK_TEMPLATE(bm_find, vector_bool_std);
@@ -276,6 +390,7 @@ BENCHMARK_TEMPLATE(bm_find, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_find, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_find, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_count, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_count, bytes_std);
 BENCHMARK_TEMPLATE(bm_count, unpacked_std);
 BENCHMARK_TEMPLATE(bm_count, vector_bool_std);
@@ -283,6 +398,7 @@ BENCHMARK_TEMPLATE(bm_count, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_count, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_count, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_fill, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_fill, bytes_std);
 BENCHMARK_TEMPLATE(bm_fill, unpacked_std);
 BENCHMARK_TEMPLATE(bm_fill, vector_bool_std);
@@ -290,6 +406,7 @@ BENCHMARK_TEMPLATE(bm_fill, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_fill, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_fill, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_copy, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_copy, bytes_std);
 BENCHMARK_TEMPLATE(bm_copy, unpacked_std);
 BENCHMARK_TEMPLATE(bm_copy, vector_bool_std);
@@ -297,6 +414,7 @@ BENCHMARK_TEMPLATE(bm_copy, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_copy, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_copy, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_swap_ranges, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_swap_ranges, bytes_std);
 BENCHMARK_TEMPLATE(bm_swap_ranges, unpacked_std);
 BENCHMARK_TEMPLATE(bm_swap_ranges, vector_bool_std);
@@ -304,6 +422,7 @@ BENCHMARK_TEMPLATE(bm_swap_ranges, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_rotate, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_rotate, bytes_std);
 BENCHMARK_TEMPLATE(bm_rotate, unpacked_std);
 BENCHMARK_TEMPLATE(bm_rotate, vector_bool_std);
@@ -311,6 +430,7 @@ BENCHMARK_TEMPLATE(bm_rotate, dynamic_bitset_own);
 BENCHMARK_TEMPLATE(bm_rotate, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_rotate, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_equal, bytes_scalar);
 BENCHMARK_TEMPLATE(bm_equal, bytes_std);
 BENCHMARK_TEMPLATE(bm_equal, unpacked_std);
 BENCHMARK_TEMPLATE(bm_equal, vector_bool_std);

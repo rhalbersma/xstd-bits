@@ -104,6 +104,30 @@ template<class X, class Y>
         return len;
 }
 
+// Whether two windows hold the same bits: aligned, the whole blocks between the masked ends in a single comparison.
+template<class X, class Y>
+        requires side_by_side_blocks<X, Y>
+[[nodiscard]] constexpr auto equal_in_blocks(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
+        -> bool
+{
+        using block_type      = X::block_type;
+        constexpr auto digits = X::bits_per_block;
+        auto const head       = std::min(len, (digits - (i % digits)) % digits);
+        if ((j + head) % digits != 0UZ) {
+                return mismatch_in_blocks(x, i, y, j, len) == len;
+        }
+        auto const same = [&](std::size_t k, std::size_t count) -> bool {
+                return count == 0UZ or static_cast<block_type>(static_cast<block_type>(x.block_at(i + k) ^ y.block_at(j + k)) & partial_block_mask<block_type>(count)) == block_type{};
+        };
+        // Ending where both storages do, the last block's clear unused bits let it compare as stored.
+        auto const to_ends = (len - head) % digits != 0UZ and i + len == x.size() and j + len == y.size();
+        auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
+        auto const done    = to_ends ? len : head + (whole * digits);
+        auto const xs      = x.blocks().subspan((i + head) / digits, whole);
+        auto const ys      = y.blocks().subspan((j + head) / digits, whole);
+        return same(0UZ, head) and std::ranges::equal(xs, ys) and same(done, len - done);
+}
+
 } // namespace xstd::bits::detail
 
 #endif // XSTD_BITS_DETAIL_MISMATCH_IN_BLOCKS_HPP

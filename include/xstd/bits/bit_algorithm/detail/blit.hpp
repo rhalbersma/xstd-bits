@@ -67,9 +67,11 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
                 auto const write      = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, read(k, count), partial_block_mask<block_type>(count)); };
                 // The head brings dst to a block boundary, so each whole block of dst is written as stored.
                 auto const head  = min_count(len, (digits - (d % digits)) % digits);
-                auto const whole = (len - head) / digits;
-                auto const tail  = head + (whole * digits);
                 auto const shift = (s + head) % digits;
+                // Ending where both storages do, the last block's clear unused bits let it move as stored.
+                auto const to_ends = shift == 0UZ and (len - head) % digits != 0UZ and d + len == dst.size() and s + len == src.size();
+                auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
+                auto const tail    = to_ends ? len : head + (whole * digits);
                 if constexpr (Backward) {
                         if (tail < len) {
                                 write(tail, len - tail);
@@ -78,27 +80,10 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
                         write(0UZ, head);
                 }
                 if (whole != 0UZ) {
-                        auto const to    = dst.blocks().subspan((d + head) / digits, whole);
-                        auto const extra = static_cast<std::size_t>(shift != 0UZ);
-                        auto const from  = src.blocks().subspan((s + head) / digits, whole + extra);
-                        auto const up    = digits - shift;
-                        // Overlapping blocks pass through a chunk, read whole before any of it is written over.
-                        constexpr auto chunk = 64UZ;
-                        auto read_ahead      = std::array<block_type, chunk + 1UZ>();
-                        auto const move      = [&](std::size_t k, std::size_t count) -> void {
-                                for (auto const g : std::views::iota(0UZ, count + extra)) {
-                                        read_ahead[g] = from[k + g];
-                                }
-                                if (shift == 0UZ) {
-                                        for (auto const g : std::views::iota(0UZ, count)) {
-                                                to[k + g] = read_ahead[g];
-                                        }
-                                } else {
-                                        for (auto const g : std::views::iota(0UZ, count)) {
-                                                to[k + g] = static_cast<block_type>(shr(read_ahead[g], shift) | shl(read_ahead[g + 1UZ], up));
-                                        }
-                                }
-                        };
+                        auto const to       = dst.blocks().subspan((d + head) / digits, whole);
+                        auto const extra    = static_cast<std::size_t>(shift != 0UZ);
+                        auto const from     = src.blocks().subspan((s + head) / digits, whole + extra);
+                        auto const up       = digits - shift;
                         auto const overlaps = [&] -> bool {
                                 if consteval {
                                         return true;
@@ -152,6 +137,23 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
                                         }
                                 }
                         } else if (not near()) {
+                                // Overlapping blocks pass through a chunk, read whole before any of it is written over.
+                                constexpr auto chunk = 64UZ;
+                                auto read_ahead      = std::array<block_type, chunk + 1UZ>();
+                                auto const move      = [&](std::size_t k, std::size_t count) -> void {
+                                        for (auto const g : std::views::iota(0UZ, count + extra)) {
+                                                read_ahead[g] = from[k + g];
+                                        }
+                                        if (shift == 0UZ) {
+                                                for (auto const g : std::views::iota(0UZ, count)) {
+                                                        to[k + g] = read_ahead[g];
+                                                }
+                                        } else {
+                                                for (auto const g : std::views::iota(0UZ, count)) {
+                                                        to[k + g] = static_cast<block_type>(shr(read_ahead[g], shift) | shl(read_ahead[g + 1UZ], up));
+                                                }
+                                        }
+                                };
                                 if constexpr (Backward) {
                                         auto k = whole;
                                         for (; chunk <= k; k -= chunk) {

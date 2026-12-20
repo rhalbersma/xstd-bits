@@ -11,7 +11,7 @@
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
 #include <xstd/bits/detail/key_order.hpp>           // descends
-#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // mismatch_in_blocks, side_by_side_blocks
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // equal_in_blocks, mismatch_in_blocks, side_by_side_blocks
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
 #include <xstd/bits/detail/word_at.hpp>             // word_at, word_digits
@@ -55,7 +55,7 @@ template<class R1, class R2>
                 auto const xf = first_position(r1);
                 auto const yf = first_position(r2);
                 if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
-                        return mismatch_in_blocks(x, xf, y, yf, n) == n;
+                        return equal_in_blocks(x, xf, y, yf, n);
                 } else {
                         return not find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool { return word_at(x, xf + k, xf + k + count) != word_at(y, yf + k, yf + k + count); });
                 }
