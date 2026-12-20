@@ -11,8 +11,17 @@ by what a user of the library meets. The numbers are this repository's pull requ
   9.85 to 1.04 µs.
 - `bit_find`, `bit_find_last` and `bit_count` over a window read its blocks as stored, and the searches test eight
   blocks at a time, so the compiler vectorizes them: a find over 100,000 bits drops from 0.84 to 0.11 µs.
-- `bit_swap_ranges` trades whole blocks as stored, and where the two sides start at different offsets in their blocks,
-  shifts a chunk of them at a time: 3.2 µs falls to 0.34 µs at one offset and to 0.68 µs at two.
+- `bit_swap_ranges` trades whole blocks as stored, and where each block of one side straddles two of the other,
+  combines a chunk of them at a time: 3.2 µs falls to 0.34 µs where the blocks line up and to 0.68 µs where they
+  straddle.
+- `bit_copy`, `bit_copy_backward`, `bit_move`, `bit_move_backward`, `bit_shift_left` and `bit_shift_right` write whole
+  blocks in one pass, each built from the two source blocks it straddles, and pass overlapping blocks through a chunk
+  read whole first. `bit_reverse` and `bit_reverse_copy` reverse whole blocks: a reverse of 100,000 bits drops from
+  5.6 to 1.4 µs.
+- `bit_equal`, `bit_mismatch` and `bit_lexicographical_compare_three_way` over windows compare blocks as stored, eight
+  at a time: an equal over 100,000 bits drops from 3.6 to 0.17 µs under Clang.
+- `bit_search` tests a block's worth of starting positions at once, from 311 to 12.5 µs, and `bit_search_n` skips the
+  blocks with no aligned lane a run would need, from 209 to 0.19 µs.
 
 ## 0.3.0 (2026-12-19)
 

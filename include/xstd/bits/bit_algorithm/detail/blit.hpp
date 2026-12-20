@@ -12,6 +12,7 @@
 #include <array>                             // array
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
+#include <functional>                        // less
 #include <ranges>                            // ranges::swap, views::iota
 #include <type_traits>                       // invoke_result_t, remove_cvref_t
 
@@ -60,7 +61,88 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
 {
         using block_type = std::remove_cvref_t<Dst>::block_type;
         auto const read  = [&](std::size_t k, std::size_t count) -> block_type { return read_block<block_type>(src, s + k, count); };
-        if constexpr (Backward) {
+        if constexpr (std::same_as<block_type, typename Src::block_type> and requires { dst.blocks(); src.blocks(); }) {
+                constexpr auto digits = std::remove_cvref_t<Dst>::bits_per_block;
+                auto const write      = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, read(k, count), partial_block_mask<block_type>(count)); };
+                // The head brings dst to a block boundary, so each whole block of dst is written as stored.
+                auto const head  = min_count(len, (digits - (d % digits)) % digits);
+                auto const whole = (len - head) / digits;
+                auto const tail  = head + (whole * digits);
+                auto const shift = (s + head) % digits;
+                if constexpr (Backward) {
+                        if (tail < len) {
+                                write(tail, len - tail);
+                        }
+                } else if (head != 0UZ) {
+                        write(0UZ, head);
+                }
+                if (whole != 0UZ) {
+                        auto const to    = dst.blocks().subspan((d + head) / digits, whole);
+                        auto const extra = static_cast<std::size_t>(shift != 0UZ);
+                        auto const from  = src.blocks().subspan((s + head) / digits, whole + extra);
+                        auto const up    = digits - shift;
+                        // Overlapping blocks pass through a chunk, read whole before any of it is written over.
+                        constexpr auto chunk = 64UZ;
+                        auto read_ahead      = std::array<block_type, chunk + 1UZ>();
+                        auto const move      = [&](std::size_t k, std::size_t count) -> void {
+                                for (auto const g : std::views::iota(0UZ, count + extra)) {
+                                        read_ahead[g] = from[k + g];
+                                }
+                                if (shift == 0UZ) {
+                                        for (auto const g : std::views::iota(0UZ, count)) {
+                                                to[k + g] = read_ahead[g];
+                                        }
+                                } else {
+                                        for (auto const g : std::views::iota(0UZ, count)) {
+                                                to[k + g] = static_cast<block_type>(shr(read_ahead[g], shift) | shl(read_ahead[g + 1UZ], up));
+                                        }
+                                }
+                        };
+                        auto const overlaps = [&] -> bool {
+                                if consteval {
+                                        return true;
+                                } else {
+                                        auto const before = std::less<>();
+                                        return before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size());
+                                }
+                        };
+                        if (not overlaps()) {
+                                // Apart, either order writes the same blocks; compilers vectorize the ascending one.
+                                if (shift == 0UZ) {
+                                        for (auto const k : std::views::iota(0UZ, whole)) {
+                                                to[k] = from[k];
+                                        }
+                                } else {
+                                        for (auto const k : std::views::iota(0UZ, whole)) {
+                                                to[k] = static_cast<block_type>(shr(from[k], shift) | shl(from[k + 1UZ], up));
+                                        }
+                                }
+                        } else if constexpr (Backward) {
+                                auto k = whole;
+                                for (; chunk <= k; k -= chunk) {
+                                        move(k - chunk, chunk);
+                                }
+                                if (k != 0UZ) {
+                                        move(0UZ, k);
+                                }
+                        } else {
+                                auto k = 0UZ;
+                                for (; k + chunk <= whole; k += chunk) {
+                                        move(k, chunk);
+                                }
+                                if (k < whole) {
+                                        move(k, whole - k);
+                                }
+                        }
+                }
+                if constexpr (Backward) {
+                        if (head != 0UZ) {
+                                write(0UZ, head);
+                        }
+                } else if (tail < len) {
+                        write(tail, len - tail);
+                }
+        } else if constexpr (Backward) {
                 write_down(dst, d, len, read);
         } else {
                 write_up(dst, d, len, read);
@@ -75,10 +157,40 @@ constexpr auto reverse_copy_bools(Dst&& dst, std::size_t d, Src const& src, std:
         using bits_type       = std::remove_cvref_t<Dst>;
         using block_type      = bits_type::block_type;
         constexpr auto digits = bits_type::bits_per_block;
-        write_up(dst, d, len, [&](std::size_t k, std::size_t count) -> block_type {
-                // The count read from below the reversed position k land at the top, and come down to the bottom.
-                return shr(bits_type::reversed(read_block<block_type>(src, s + len - k - count, count)), digits - count);
-        });
+        // The count read from below the reversed position k land at the top, and come down to the bottom.
+        auto const reversed_from = [&](std::size_t k, std::size_t count) -> block_type { return shr(bits_type::reversed(read_block<block_type>(src, s + len - k - count, count)), digits - count); };
+        if constexpr (std::same_as<block_type, typename Src::block_type> and requires { dst.blocks(); src.blocks(); }) {
+                auto const write = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, reversed_from(k, count), partial_block_mask<block_type>(count)); };
+                // The head brings dst to a block boundary, so each whole block of dst is one block of src reversed.
+                auto const head  = min_count(len, (digits - (d % digits)) % digits);
+                auto const whole = (len - head) / digits;
+                auto const tail  = head + (whole * digits);
+                if (head != 0UZ) {
+                        write(0UZ, head);
+                }
+                if (whole != 0UZ) {
+                        auto const low   = s + (len - tail);
+                        auto const shift = low % digits;
+                        auto const up    = digits - shift;
+                        auto const to    = dst.blocks().subspan((d + head) / digits, whole);
+                        auto const from  = src.blocks().subspan(low / digits, whole + static_cast<std::size_t>(shift != 0UZ));
+                        if (shift == 0UZ) {
+                                for (auto const k : std::views::iota(0UZ, whole)) {
+                                        to[k] = bits_type::reversed(from[whole - 1UZ - k]);
+                                }
+                        } else {
+                                for (auto const k : std::views::iota(0UZ, whole)) {
+                                        auto const j = whole - 1UZ - k;
+                                        to[k]        = bits_type::reversed(static_cast<block_type>(shr(from[j], shift) | shl(from[j + 1UZ], up)));
+                                }
+                        }
+                }
+                if (tail < len) {
+                        write(tail, len - tail);
+                }
+        } else {
+                write_up(dst, d, len, reversed_from);
+        }
 }
 
 // The len bools of c from position s reversed in place: a block from each end traded, then what remains in the middle.
@@ -90,8 +202,41 @@ constexpr auto reverse_bools(Bits&& c, std::size_t s, std::size_t len) noexcept
         using block_type       = bits_type::block_type;
         constexpr auto digits  = bits_type::bits_per_block;
         auto const reversed_at = [&](std::size_t n, std::size_t count) -> block_type { return shr(bits_type::reversed(read_block<block_type>(c, n, count)), digits - count); };
-        auto lo                = s;
-        auto hi                = s + len;
+        if constexpr (requires { c.blocks(); }) {
+                if (len > 2UZ * digits) {
+                        // Every block the window touches reversed whole, then the shifted window copied into place.
+                        auto const blocks    = c.blocks();
+                        auto const first     = s / digits;
+                        auto const last      = ((s + len - 1UZ) / digits) + 1UZ;
+                        auto const low_kept  = blocks[first];
+                        auto const high_kept = blocks[last - 1UZ];
+                        auto const span      = last - first;
+                        for (auto const i : std::views::iota(0UZ, span / 2UZ)) {
+                                auto const low         = bits_type::reversed(blocks[first + i]);
+                                blocks[first + i]      = bits_type::reversed(blocks[last - 1UZ - i]);
+                                blocks[last - 1UZ - i] = low;
+                        }
+                        if (span % 2UZ != 0UZ) {
+                                blocks[first + (span / 2UZ)] = bits_type::reversed(blocks[first + (span / 2UZ)]);
+                        }
+                        auto const from = ((first + last) * digits) - s - len;
+                        if (from < s) {
+                                copy_bools<true>(c, s, c, from, len);
+                        } else if (s < from) {
+                                copy_bools(c, s, c, from, len);
+                        }
+                        // The positions either side of the window, which the whole-block pass moved, put back.
+                        auto const below = partial_block_mask<block_type>(s % digits);
+                        blocks[first]    = static_cast<block_type>(static_cast<block_type>(blocks[first] & static_cast<block_type>(~below)) | static_cast<block_type>(low_kept & below));
+                        if (auto const top = (s + len) % digits; top != 0UZ) {
+                                auto const kept    = partial_block_mask<block_type>(top);
+                                blocks[last - 1UZ] = static_cast<block_type>(static_cast<block_type>(blocks[last - 1UZ] & kept) | static_cast<block_type>(high_kept & static_cast<block_type>(~kept)));
+                        }
+                        return;
+                }
+        }
+        auto lo = s;
+        auto hi = s + len;
         while (hi - lo > digits) {
                 // Half of what remains at most, so the two ends traded never overlap.
                 auto const count = min_count(digits, (hi - lo) / 2UZ);

@@ -24,17 +24,20 @@ Each test is his, over 100,000 positions:
 
 | Column | Container | Algorithms |
 | :-- | :-- | :-- |
-| unpacked | `boost::container::vector<bool>`, one `bool` a byte | `std::` |
-| `bit_` algorithm | `xstd::bit_vector` | `xstd::bit_find` and the rest, in the classic shape his tests call |
-| std algorithm on `bit_vector` | `xstd::bit_vector` | `std::`, a proxy at a time through its iterators |
-| `std::vector<bool>` | `std::vector<bool>` | `std::`, as the standard library ships them |
+| `vector<unsigned char>` | `std::vector<unsigned char>`, one byte a position | `std::` |
+| Boost `vector<bool>` | `boost::container::vector<bool>`, one `bool` a byte | `std::` |
+| `std::vector<bool>` | `std::vector<bool>`, packed | `std::`, as the standard library ships them |
+| `std::` on `bit_vector` | `xstd::bit_vector` | `std::`, a proxy at a time through its iterators |
+| `bit_` on `bit_vector` | `xstd::bit_vector` | `xstd::bit_find` and the rest, in the classic shape his tests call |
 
-Boost.Container does not specialize `vector<bool>`, so its `vector<bool>` is the unpacked sequence Hinnant had to
-call hypothetical. The last column is what a user of the standard library has: libc++ adapts several of these
-algorithms to `vector<bool>`'s words, following Hinnant's own work, and libstdc++ adapts fewer.
+The first two columns are unpacked. `std::vector<unsigned char>` is how a user writes that sequence today, and
+Boost.Container, which does not specialize `vector<bool>`, gives the same layout under the name Hinnant had to call
+hypothetical. `std::vector<bool>` is what a user of the standard library has: libc++ adapts several of these
+algorithms to its words, following Hinnant's own work, and libstdc++ adapts only `fill`. The last two run the
+same packed container through the standard algorithms and through this library's.
 
-Each cell is the median time over ten repetitions divided by the unpacked column's, so below 1 is faster than the
-unpacked sequence. Hinnant's two packed columns stand beside ours.
+Each cell is the median time over ten repetitions divided by the `vector<unsigned char>` column's, so below 1 is
+faster than the unpacked sequence. Hinnant's two packed columns stand beside ours.
 
 ## Results
 

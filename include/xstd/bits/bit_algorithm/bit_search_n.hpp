@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_SEARCH_N_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_SEARCH_N_HPP
 
-#include <xstd/bits/bit_algorithm/detail/find.hpp>            // find_value
+#include <xstd/bits/bit_algorithm/detail/find.hpp>            // search_run
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // reads_bools, storage_access
@@ -28,15 +28,10 @@ template<bits::detail::reads_bools R>
         if (count <= 0) {
                 return {at(0UZ), at(0UZ)};
         }
-        auto const want = static_cast<std::size_t>(count);
-        auto const s    = bits::detail::first_position(r);
-        for (auto p = 0UZ; p < n;) {
-                auto const start = p + bits::detail::find_value(storage_access::bits(r), s + p, n - p, value);
-                auto const stop  = start + bits::detail::find_value(storage_access::bits(r), s + start, n - start, not value);
-                if (stop - start >= want) {
-                        return {at(start), at(start + want)};
-                }
-                p = stop;
+        auto const want  = static_cast<std::size_t>(count);
+        auto const start = bits::detail::search_run(storage_access::bits(r), bits::detail::first_position(r), n, want, value);
+        if (start != n) {
+                return {at(start), at(start + want)};
         }
         return {at(n), at(n)};
 }

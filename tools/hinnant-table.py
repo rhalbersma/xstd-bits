@@ -7,7 +7,7 @@
 """Render benchmark.sequence.hinnant's JSON as the Markdown table doc/hinnant.md shows.
 
 Each argument is LABEL=PATH, a toolchain's label and the JSON its run wrote with
---benchmark_format=json. Times are normalized to the unpacked column, as Hinnant's were, and
+--benchmark_format=json. Times are normalized to the vector<unsigned char> column, as Hinnant's were to his unpacked one, and
 the median of the repetitions is taken where the run has them.
 """
 
@@ -15,7 +15,7 @@ import json
 import sys
 
 ALGORITHMS = ["find", "count", "fill", "copy", "swap_ranges", "rotate", "equal"]
-COLUMNS = ["unpacked_std", "bit_vector_bit", "bit_vector_std", "vector_bool_std"]
+COLUMNS = ["bytes_std", "unpacked_std", "vector_bool_std", "bit_vector_std", "bit_vector_bit"]
 
 # Hinnant's 2012 ratios: a word at a time, then a bit at a time, against his unpacked baseline.
 HINNANT = {
@@ -54,8 +54,8 @@ def main() -> int:
     for label, path in toolchains:
         t = times(path)
         print(f"#### {label}\n")
-        print("| Algorithm | unpacked, µs | `bit_` algorithm | std algorithm on `bit_vector` | `std::vector<bool>` | Hinnant 2012, word | Hinnant 2012, bit |")
-        print("| :-- | --: | --: | --: | --: | --: | --: |")
+        print("| Algorithm | `vector<unsigned char>`, µs | Boost `vector<bool>` | `std::vector<bool>` | `std::` on `bit_vector` | `bit_` on `bit_vector` | Hinnant 2012, word | Hinnant 2012, bit |")
+        print("| :-- | --: | --: | --: | --: | --: | --: | --: |")
         for a in ALGORITHMS:
             base = t[(a, COLUMNS[0])]
             cells = [f"`{a}`", f"{base:.1f}"] + [ratio(t[(a, c)] / base) for c in COLUMNS[1:]]

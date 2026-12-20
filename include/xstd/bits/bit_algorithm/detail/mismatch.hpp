@@ -8,8 +8,10 @@
 
 #include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block
 #include <xstd/bits/detail/block_chunks.hpp>       // find_chunk
-#include <xstd/bits/detail/shift.hpp>              // partial_block_mask
+#include <xstd/bits/detail/mismatch_in_blocks.hpp> // mismatch_in_blocks, side_by_side_blocks
+#include <xstd/bits/detail/shift.hpp>              // partial_block_mask, shr
 #include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
+#include <algorithm>                               // min
 #include <cstddef>                                 // size_t
 
 namespace xstd::bits::detail {
@@ -19,6 +21,9 @@ template<class X, class Y>
 [[nodiscard]] constexpr auto mismatch_bools(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
         -> std::size_t
 {
+        if constexpr (side_by_side_blocks<X, Y>) {
+                return mismatch_in_blocks(x, i, y, j, len);
+        }
         using block_type = X::block_type;
         auto found       = len;
         find_chunk<X::bits_per_block>(i, len, [&](std::size_t k, std::size_t count) -> bool {
@@ -48,6 +53,40 @@ template<class X, class Y>
                 return true;
         });
         return found;
+}
+
+// The first start among len positions of x from i where m positions of y from j occur, counted from i, or len.
+template<class X, class Y>
+[[nodiscard]] constexpr auto search_bools(X const& x, std::size_t i, std::size_t len, Y const& y, std::size_t j, std::size_t m) noexcept
+        -> std::size_t
+{
+        using block_type         = X::block_type;
+        using pattern_block_type = Y::block_type;
+        constexpr auto digits    = X::bits_per_block;
+        constexpr auto pdigits   = Y::bits_per_block;
+        if (m == 0UZ) {
+                return 0UZ;
+        }
+        if (m > len) {
+                return len;
+        }
+        auto const starts = len - m + 1UZ;
+        for (auto k = 0UZ; k < starts; k += digits) {
+                // Each bit stands for one start, and each pattern position clears the starts that disagree there.
+                auto alive   = partial_block_mask<block_type>(std::ranges::min(digits, starts - k));
+                auto pattern = pattern_block_type{};
+                for (auto p = 0UZ; p < m and alive != block_type{}; ++p) {
+                        if (p % pdigits == 0UZ) {
+                                pattern = y.block_at(j + p);
+                        }
+                        auto const want = (shr(pattern, p % pdigits) & pattern_block_type{1}) != pattern_block_type{} ? static_cast<block_type>(~block_type{}) : block_type{};
+                        alive           = static_cast<block_type>(alive & static_cast<block_type>(~static_cast<block_type>(x.block_at(i + k + p) ^ want)));
+                }
+                if (alive != block_type{}) {
+                        return k + xstd::ranges::countr_zero(alive);
+                }
+        }
+        return len;
 }
 
 } // namespace xstd::bits::detail

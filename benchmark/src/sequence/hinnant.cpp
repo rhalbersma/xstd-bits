@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-// Howard Hinnant's seven algorithms from "On vector<bool>" (2012), each over 100,000 positions, in four columns.
+// Howard Hinnant's seven algorithms from "On vector<bool>" (2012), each over 100,000 positions, in five columns.
 
 #include <xstd/bits/bit_algorithm/bit_copy.hpp>        // bit_copy
 #include <xstd/bits/bit_algorithm/bit_count.hpp>       // bit_count
@@ -30,20 +30,22 @@ struct std_algorithms
 {
         using container = C;
 
+        static constexpr auto one = static_cast<typename C::value_type>(true);
+
         [[nodiscard]] static auto find(C const& c)
         {
-                return std::find(c.begin(), c.end(), true);
+                return std::find(c.begin(), c.end(), one);
         }
 
         [[nodiscard]] static auto count(C const& c)
         {
-                return std::count(c.begin(), c.end(), true);
+                return std::count(c.begin(), c.end(), one);
         }
 
         static auto fill(C& c)
                 -> void
         {
-                std::fill(c.begin(), c.end(), true);
+                std::fill(c.begin(), c.end(), one);
         }
 
         [[nodiscard]] static auto copy(C const& src, C& dst)
@@ -109,18 +111,24 @@ struct bit_algorithms
         }
 };
 
-// Boost.Container does not specialize vector<bool>: one bool per byte, the baseline Hinnant normalized to.
-using unpacked_std    = std_algorithms<boost::container::vector<bool>>;
-using bit_vector_bit  = bit_algorithms;
-using bit_vector_std  = std_algorithms<xstd::bit_vector>;
+// One byte a position: the unpacked sequence Hinnant normalized to, as a user writes it today.
+using bytes_std = std_algorithms<std::vector<unsigned char>>;
+
+// Boost.Container does not specialize vector<bool>, so it stores one bool a byte.
+using unpacked_std = std_algorithms<boost::container::vector<bool>>;
+
+// The standard library's packed vector<bool>, through whichever adaptations its algorithms carry.
 using vector_bool_std = std_algorithms<std::vector<bool>>;
+
+using bit_vector_std = std_algorithms<xstd::bit_vector>;
+using bit_vector_bit = bit_algorithms;
 
 template<class Column>
 [[nodiscard]] auto one_true()
         -> typename Column::container
 {
         auto c      = typename Column::container(size);
-        c[set_true] = true;
+        c[set_true] = static_cast<typename Column::container::value_type>(true);
         return c;
 }
 
@@ -152,6 +160,7 @@ auto bm_fill(benchmark::State& state)
 {
         auto c = typename Column::container(size);
         for (auto _ : state) {
+                benchmark::DoNotOptimize(c);
                 Column::fill(c);
                 benchmark::ClobberMemory();
         }
@@ -203,39 +212,46 @@ auto bm_equal(benchmark::State& state)
         }
 }
 
+BENCHMARK_TEMPLATE(bm_find, bytes_std);
 BENCHMARK_TEMPLATE(bm_find, unpacked_std);
-BENCHMARK_TEMPLATE(bm_find, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_find, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_find, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_find, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_find, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_count, bytes_std);
 BENCHMARK_TEMPLATE(bm_count, unpacked_std);
-BENCHMARK_TEMPLATE(bm_count, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_count, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_count, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_count, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_count, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_fill, bytes_std);
 BENCHMARK_TEMPLATE(bm_fill, unpacked_std);
-BENCHMARK_TEMPLATE(bm_fill, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_fill, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_fill, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_fill, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_fill, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_copy, bytes_std);
 BENCHMARK_TEMPLATE(bm_copy, unpacked_std);
-BENCHMARK_TEMPLATE(bm_copy, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_copy, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_copy, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_copy, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_copy, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_swap_ranges, bytes_std);
 BENCHMARK_TEMPLATE(bm_swap_ranges, unpacked_std);
-BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_swap_ranges, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_swap_ranges, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_rotate, bytes_std);
 BENCHMARK_TEMPLATE(bm_rotate, unpacked_std);
-BENCHMARK_TEMPLATE(bm_rotate, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_rotate, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_rotate, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_rotate, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_rotate, bit_vector_bit);
 
+BENCHMARK_TEMPLATE(bm_equal, bytes_std);
 BENCHMARK_TEMPLATE(bm_equal, unpacked_std);
-BENCHMARK_TEMPLATE(bm_equal, bit_vector_bit);
-BENCHMARK_TEMPLATE(bm_equal, bit_vector_std);
 BENCHMARK_TEMPLATE(bm_equal, vector_bool_std);
+BENCHMARK_TEMPLATE(bm_equal, bit_vector_std);
+BENCHMARK_TEMPLATE(bm_equal, bit_vector_bit);
 
 BENCHMARK_MAIN();

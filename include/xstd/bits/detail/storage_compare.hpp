@@ -10,6 +10,7 @@
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
 #include <xstd/bits/detail/key_order.hpp>           // descends
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // mismatch_in_blocks, side_by_side_blocks
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
 #include <xstd/bits/detail/word_at.hpp>             // word_at, word_digits
@@ -52,12 +53,16 @@ template<class R1, class R2>
         } else {
                 auto const xf = first_position(r1);
                 auto const yf = first_position(r2);
-                for (auto k = 0UZ; k < n; k += word_digits) {
-                        if (word_at(x, xf + k, xf + n) != word_at(y, yf + k, yf + n)) {
-                                return false;
+                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                        return mismatch_in_blocks(x, xf, y, yf, n) == n;
+                } else {
+                        for (auto k = 0UZ; k < n; k += word_digits) {
+                                if (word_at(x, xf + k, xf + n) != word_at(y, yf + k, yf + n)) {
+                                        return false;
+                                }
                         }
+                        return true;
                 }
-                return true;
         }
 }
 
@@ -96,6 +101,16 @@ template<class R1, class R2>
                 auto const n  = std::ranges::min(n1, n2);
                 auto const xf = first_position(r1);
                 auto const yf = first_position(r2);
+                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                        if (auto const p = mismatch_in_blocks(x, xf, y, yf, n); p != n) {
+                                return (x.block_at(xf + p) & 1U) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                        }
+                        if constexpr (varying_size<R1> or varying_size<R2>) {
+                                return n1 <=> n2;
+                        } else {
+                                return std::strong_ordering::equal;
+                        }
+                }
                 for (auto k = 0UZ; k < n; k += word_digits) {
                         auto const xw = word_at(x, xf + k, xf + n);
                         auto const yw = word_at(y, yf + k, yf + n);

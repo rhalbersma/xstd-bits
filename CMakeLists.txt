@@ -354,6 +354,7 @@ target_sources(
         include/xstd/bits/detail/num_blocks.hpp
         include/xstd/bits/detail/owner_members.hpp
         include/xstd/bits/detail/key_order.hpp
+        include/xstd/bits/detail/mismatch_in_blocks.hpp
         include/xstd/bits/detail/ownership.hpp
         include/xstd/bits/detail/rebind.hpp
         include/xstd/bits/bit_algorithm/detail/bit_intersects.hpp

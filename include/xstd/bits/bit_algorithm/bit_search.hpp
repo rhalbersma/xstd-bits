@@ -7,12 +7,12 @@
 #define XSTD_BITS_BIT_ALGORITHM_BIT_SEARCH_HPP
 
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
-#include <xstd/bits/bit_algorithm/detail/mismatch.hpp>        // mismatch_bools
+#include <xstd/bits/bit_algorithm/detail/mismatch.hpp>        // search_bools
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // reads_bools, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>              // first_position
 #include <cstddef>                                            // ptrdiff_t, size_t
-#include <ranges>                                             // begin, borrowed_subrange_t, iota, size, subrange
+#include <ranges>                                             // begin, borrowed_subrange_t, size, subrange
 
 namespace xstd::ranges {
 
@@ -22,16 +22,12 @@ template<bits::detail::reads_bools R1, bits::detail::reads_bools R2>
         -> std::ranges::borrowed_subrange_t<R1>
 {
         using bits::detail::storage_access;
-        auto const n1      = std::ranges::size(r1);
-        auto const n2      = std::ranges::size(r2);
-        auto const at      = [&](std::size_t i) -> auto { return std::ranges::begin(r1) + static_cast<std::ptrdiff_t>(i); };
-        auto const matches = [&](std::size_t k) -> bool { return bits::detail::mismatch_bools(storage_access::bits(r1), bits::detail::first_position(r1) + k, storage_access::bits(r2), bits::detail::first_position(r2), n2) == n2; };
-        if (n2 <= n1) {
-                for (auto const k : std::views::iota(0UZ, n1 - n2 + 1UZ)) {
-                        if (matches(k)) {
-                                return {at(k), at(k + n2)};
-                        }
-                }
+        auto const n1 = std::ranges::size(r1);
+        auto const n2 = std::ranges::size(r2);
+        auto const at = [&](std::size_t i) -> auto { return std::ranges::begin(r1) + static_cast<std::ptrdiff_t>(i); };
+        auto const k  = bits::detail::search_bools(storage_access::bits(r1), bits::detail::first_position(r1), n1, storage_access::bits(r2), bits::detail::first_position(r2), n2);
+        if (k != n1) {
+                return {at(k), at(k + n2)};
         }
         return {at(n1), at(n1)};
 }

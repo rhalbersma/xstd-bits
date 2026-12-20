@@ -7,10 +7,16 @@
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 
 #include <xstd/bits/detail/block_chunks.hpp>    // find_chunk, find_chunk_down
-#include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl
+#include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl, shr
+#include <xstd/ints/bit/ranges/countl_one.hpp>  // ranges::countl_one
 #include <xstd/ints/bit/ranges/countl_zero.hpp> // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_one.hpp>  // ranges::countr_one
 #include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
+#include <xstd/ints/bit/ranges/popcount.hpp>    // ranges::popcount
+#include <algorithm>                            // min
+#include <bit>                                  // bit_floor
 #include <cstddef>                              // size_t
+#include <limits>                               // numeric_limits
 #include <ranges>                               // views::iota
 
 namespace xstd::bits::detail {
@@ -160,6 +166,148 @@ template<class Bits>
                 });
                 return found;
         }
+}
+
+// The starts in lo whose next width positions, read on into hi, all hold ones, for a width of at most a block.
+template<class Block>
+[[nodiscard]] constexpr auto run_starts(Block lo, Block hi, std::size_t width) noexcept
+        -> Block
+{
+        constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<Block>::digits);
+        for (auto covered = 1UZ; covered < width;) {
+                auto const step = std::ranges::min(covered, width - covered);
+                lo              = static_cast<Block>(lo & static_cast<Block>(shr(lo, step) | shl(hi, digits - step)));
+                hi              = static_cast<Block>(hi & shr(hi, step));
+                covered += step;
+        }
+        return lo;
+}
+
+// The start of the first run of want positions holding value among the len from n, counted from n, over stored blocks.
+template<class Bits>
+[[nodiscard]] constexpr auto search_run_in_blocks(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
+        -> std::size_t
+{
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        constexpr auto group  = 8UZ;
+        if (len < want) {
+                return len;
+        }
+        auto const blocks = c.blocks();
+        auto const flip   = flip_for<block_type>(value);
+        auto const first  = n / digits;
+        auto const last   = (n + len - 1UZ) / digits;
+        auto const below  = shl(static_cast<block_type>(~block_type{}), n % digits);
+        auto const above  = partial_block_mask<block_type>(((n + len - 1UZ) % digits) + 1UZ);
+        auto const width  = std::ranges::min(want, digits);
+        auto const held   = [&](std::size_t i) -> block_type {
+                if (i > last) {
+                        return block_type{};
+                }
+                auto block = static_cast<block_type>(blocks[i] ^ flip);
+                if (i == first) {
+                        block = static_cast<block_type>(block & below);
+                }
+                if (i == last) {
+                        block = static_cast<block_type>(block & above);
+                }
+                return block;
+        };
+        // A start of width positions is a start of want positions where a search for the other value goes far enough.
+        auto const confirm = [&](std::size_t i, block_type starts) -> std::size_t {
+                while (starts != block_type{}) {
+                        auto const s = (i * digits) + xstd::ranges::countr_zero(starts);
+                        if (want <= digits) {
+                                return s - n;
+                        }
+                        auto const run = find_value_in_blocks(c, s, n + len - s, not value);
+                        if (run >= want) {
+                                return s - n;
+                        }
+                        if (s + run >= (i + 1UZ) * digits) {
+                                return len;
+                        }
+                        starts = static_cast<block_type>(starts & shl(static_cast<block_type>(~block_type{}), (s + run) % digits));
+                }
+                return len;
+        };
+        auto const scan = [&](std::size_t i) -> std::size_t { return confirm(i, run_starts(held(i), held(i + 1UZ), width)); };
+        if (auto const found = scan(first); found != len) {
+                return found;
+        }
+        // A run of want positions holds an aligned lane of the widest power of two bits with 2 * lane - 1 <= want.
+        auto const lane     = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);
+        auto const lows     = lane == digits ? block_type{1} : static_cast<block_type>(static_cast<block_type>(~block_type{}) / partial_block_mask<block_type>(lane));
+        auto const highs    = shl(lows, lane - 1UZ);
+        auto const has_lane = [&](block_type ones) -> block_type {
+                auto const zeros = static_cast<block_type>(~ones);
+                return static_cast<block_type>(static_cast<block_type>(zeros - lows) & static_cast<block_type>(~zeros) & highs);
+        };
+        auto i = first + 1UZ;
+        while (true) {
+                // A group's lanes or'd together before one test: a test per block keeps the scan off the vector unit.
+                for (; i + group < last; i += group) {
+                        auto any = block_type{};
+                        for (auto const j : std::views::iota(0UZ, group)) {
+                                any = static_cast<block_type>(any | has_lane(static_cast<block_type>(blocks[i + j] ^ flip)));
+                        }
+                        if (any != block_type{}) {
+                                break;
+                        }
+                }
+                // A run whose first whole lane is in block i may start in block i - 1.
+                auto const stop = std::ranges::min(i + group, last + 1UZ);
+                for (auto from = i - 1UZ; from < stop; ++from) {
+                        if (auto const found = scan(from); found != len) {
+                                return found;
+                        }
+                }
+                i = stop;
+                if (i > last) {
+                        return len;
+                }
+        }
+}
+
+// The start of the first run of want positions holding value among the len from n, counted from n, or len where none.
+template<class Bits>
+[[nodiscard]] constexpr auto search_run(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
+        -> std::size_t
+{
+        if constexpr (requires { c.blocks(); }) {
+                return search_run_in_blocks(c, n, len, want, value);
+        }
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        auto const flip       = flip_for<block_type>(value);
+        auto run              = 0UZ;
+        for (auto k = 0UZ; k < len; k += digits) {
+                auto const count = std::ranges::min(digits, len - k);
+                auto const block = static_cast<block_type>(static_cast<block_type>(c.block_at(n + k) ^ flip) & partial_block_mask<block_type>(count));
+                auto const lead  = std::ranges::min(static_cast<std::size_t>(xstd::ranges::countr_one(block)), count);
+                if (run + lead >= want) {
+                        return k - run;
+                }
+                if (lead == count) {
+                        run += count;
+                        continue;
+                }
+                // A run inside the block survives the shifted ands; popcount skips the blocks too sparse to hold one.
+                if (want <= count and static_cast<std::size_t>(xstd::ranges::popcount(block)) >= want) {
+                        auto starts = block;
+                        for (auto covered = 1UZ; covered < want;) {
+                                auto const step = std::ranges::min(covered, want - covered);
+                                starts          = static_cast<block_type>(starts & shr(starts, step));
+                                covered += step;
+                        }
+                        if (starts != block_type{}) {
+                                return k + xstd::ranges::countr_zero(starts);
+                        }
+                }
+                run = xstd::ranges::countl_one(shl(block, digits - count));
+        }
+        return len;
 }
 
 } // namespace xstd::bits::detail
