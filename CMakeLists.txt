@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(
     xstd-bits
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "Bitwise extensions to the C++ Standard Library"
     # Spelled out: project()'s own arguments expand before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL https://github.com/rhalbersma/xstd-bits
