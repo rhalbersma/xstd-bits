@@ -16,7 +16,6 @@
 #include <xstd/ints/bit/ranges/countl_zero.hpp>     // ranges::countl_zero
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <xstd/misc/concepts/specialization_of.hpp> // specialization_of
-#include <algorithm>                                // min
 #include <cstddef>                                  // size_t
 #include <ranges>                                   // iota, ref_view, reverse_view, size
 #include <type_traits>                              // remove_cvref_t

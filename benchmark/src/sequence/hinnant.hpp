@@ -18,7 +18,7 @@
 #include <xstd/bits/bit_vector.hpp>                    // bit_vector
 #include <benchmark/benchmark.h>                       // ClobberMemory, DoNotOptimize, State
 #include <algorithm>                                   // copy, count, equal, fill, find, rotate, swap_ranges
-#include <cstddef>                                     // ptrdiff_t, size_t
+#include <cstddef>                                     // ptrdiff_t
 
 namespace hinnant {
 

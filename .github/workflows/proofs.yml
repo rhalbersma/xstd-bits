@@ -25,7 +25,7 @@ on:
       - 'include/xstd/bits/detail/bit_stream.hpp'
       - 'include/xstd/bits/detail/bit_block_container.hpp'
       - 'include/xstd/bits/bit_iterator/detail/select.hpp'
-      - 'include/xstd/bits/bit_algorithm/detail/blit.hpp'
+      - 'include/xstd/bits/detail/blit.hpp'
       - 'test/proofs/**'
       - 'tools/z3-requirements.txt'
       - '.github/workflows/proofs.yml'

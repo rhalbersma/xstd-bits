@@ -6,12 +6,12 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_GENERATE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_GENERATE_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp> // write_up
-#include <xstd/bits/detail/shift.hpp>              // shl
-#include <cstddef>                                 // size_t
-#include <functional>                              // invoke
-#include <ranges>                                  // iota
-#include <type_traits>                             // remove_cvref_t
+#include <xstd/bits/detail/blit.hpp>  // write_up
+#include <xstd/bits/detail/shift.hpp> // shl
+#include <cstddef>                    // size_t
+#include <functional>                 // invoke
+#include <ranges>                     // iota
+#include <type_traits>                // remove_cvref_t
 
 namespace xstd::bits::detail {
 

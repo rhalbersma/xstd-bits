@@ -10,7 +10,6 @@
 #include <boost/container/vector.hpp>              // vector
 #include <boost/dynamic_bitset/dynamic_bitset.hpp> // dynamic_bitset
 #include <benchmark/benchmark.h>                   // BENCHMARK_TEMPLATE, BENCHMARK_MAIN
-#include <cstddef>                                 // ptrdiff_t, size_t
 #include <ranges>                                  // views::iota
 #include <vector>                                  // vector
 

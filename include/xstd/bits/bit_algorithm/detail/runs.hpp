@@ -6,12 +6,12 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_RUNS_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_RUNS_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block, write_up
-#include <xstd/bits/detail/block_chunks.hpp>       // for_each_chunk
-#include <xstd/bits/detail/shift.hpp>              // partial_block_mask
-#include <xstd/ints/bit/ranges/popcount.hpp>       // ranges::popcount
-#include <cstddef>                                 // size_t
-#include <type_traits>                             // remove_cvref_t
+#include <xstd/bits/detail/blit.hpp>         // read_block, write_up
+#include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk
+#include <xstd/bits/detail/shift.hpp>        // partial_block_mask
+#include <xstd/ints/bit/ranges/popcount.hpp> // ranges::popcount
+#include <cstddef>                           // size_t
+#include <type_traits>                       // remove_cvref_t
 
 namespace xstd::bits::detail {
 

@@ -32,7 +32,7 @@
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, rotate, shift_left, shift_right
+#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, shift_left, shift_right
 #include <array>                                             // array
 #include <bit>                                               // has_single_bit
 #include <cassert>                                           // assert
@@ -40,7 +40,7 @@
 #include <cstddef>                                           // ptrdiff_t, size_t
 #include <cstdint>                                           // uint64_t
 #include <functional>                                        // plus
-#include <iterator>                                          // next, prev
+#include <iterator>                                          // prev
 #include <limits>                                            // numeric_limits
 #include <memory>                                            // allocator_traits
 #include <new>                                               // bad_alloc
@@ -1172,16 +1172,6 @@ public:
                 return *this;
         }
 
-        // Bit i takes bit (i + n) % size(), as std::ranges::rotate to begin() + n % size(); width zero is left alone.
-        constexpr auto rotate(std::size_t n [[maybe_unused]]) noexcept
-                -> bit_block_container&
-        {
-                if constexpr (can_permute) {
-                        rotate_down(modulo_width(n));
-                }
-                return *this;
-        }
-
         // Bit i takes bit size() - 1 - i: the blocks end for end, each block's bits too, then the padding rotated out.
         constexpr auto reverse() noexcept
                 -> bit_block_container&
@@ -1792,45 +1782,6 @@ private:
                 );
         }
 
-        // n modulo the width, where a run-time width of zero takes no modulo and answers zero.
-        [[nodiscard]] constexpr auto modulo_width(std::size_t n) const noexcept
-                -> std::size_t
-        {
-                if constexpr (not has_static_size) {
-                        if (size() == 0UZ) {
-                                return 0UZ;
-                        }
-                }
-                return n % size();
-        }
-
-        // A turn towards position zero by n < size(): whole blocks, the bits within them, then the padding closed.
-        constexpr auto rotate_down(std::size_t n) noexcept
-                -> void
-        {
-                assert(n == 0UZ or is_valid(n));
-                if (n == 0UZ) {
-                        return;
-                }
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = static_cast<block_type>(shr(m_blocks[0], n) | shl(m_blocks[0], N - n));
-                } else {
-                        auto const [n_blocks, R_shift] = xstd::div(n, bits_per_block);
-                        std::ranges::rotate(m_blocks, std::ranges::next(std::ranges::begin(m_blocks), static_cast<std::ptrdiff_t>(n_blocks)));
-                        if (R_shift != 0UZ) {
-                                rotate_blocks_down(R_shift);
-                        }
-                        if constexpr (static_has_unused_bits) {
-                                close_padding(n);
-                        } else if constexpr (has_stored_size) {
-                                if (has_unused_bits()) {
-                                        close_padding(n);
-                                }
-                        }
-                }
-                erase_unused();
-        }
-
         // Every block's bits R_shift lower, the lowest of the first block wrapping round into the top of the last.
         constexpr auto rotate_blocks_down(std::size_t R_shift) noexcept
                 -> void
@@ -1841,14 +1792,6 @@ private:
                         m_blocks[i] = straddled_block(i, L_shift, R_shift);
                 }
                 m_blocks[last_block()] = static_cast<block_type>(shl(first, L_shift) | shr(m_blocks[last_block()], R_shift));
-        }
-
-        // After all the blocks' bits turn by n, the n that wrapped sit above the clear padding, and move down onto it.
-        constexpr auto close_padding(std::size_t n) noexcept
-                -> void
-        {
-                auto const gap = (num_blocks() * bits_per_block) - size();
-                for_each_block(size() - n, n, [&](std::size_t pos, block_type mask) -> void { block_at(pos, block_at(pos + gap), mask); });
         }
 
         [[nodiscard]] constexpr auto last_block() const noexcept

@@ -40,8 +40,6 @@ auto striped(std::size_t n)
         return v;
 }
 
-} // namespace
-
 // A window copied into another vector at the offset range(2): aligned, at equal offsets, and at two different ones.
 auto bm_window_copy(benchmark::State& state)
         -> void
@@ -103,6 +101,8 @@ auto bm_window_find(benchmark::State& state)
         }
         state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(n / 8UZ));
 }
+
+} // namespace
 
 // A megabit, aligned and three positions in, and for the copy, at equal and at different offsets either side.
 BENCHMARK(bm_window_copy)->Args({16384, 0, 0})->Args({16384, 3, 3})->Args({16384, 3, 10});

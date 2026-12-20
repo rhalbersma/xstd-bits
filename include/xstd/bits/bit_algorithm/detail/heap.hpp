@@ -6,12 +6,12 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_HEAP_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_HEAP_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block
-#include <xstd/bits/detail/shift.hpp>              // partial_block_mask
-#include <xstd/ints/bit.hpp>                       // bit_expand
-#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
-#include <algorithm>                               // min
-#include <cstddef>                                 // size_t
+#include <xstd/bits/detail/blit.hpp>            // read_block
+#include <xstd/bits/detail/shift.hpp>           // partial_block_mask
+#include <xstd/ints/bit.hpp>                    // bit_expand
+#include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
+#include <algorithm>                            // min
+#include <cstddef>                              // size_t
 
 namespace xstd::bits::detail {
 

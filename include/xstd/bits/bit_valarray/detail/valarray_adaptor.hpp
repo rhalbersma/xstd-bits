@@ -18,6 +18,7 @@
 #include <xstd/bits/detail/assert.hpp>                          // XSTD_BITS_ASSERT
 #include <xstd/bits/detail/bit_block_container.hpp>             // bit_block_container_type
 #include <xstd/bits/detail/bit_blocks.hpp>                      // bit_blocks
+#include <xstd/bits/detail/blit.hpp>                            // rotate_bools
 #include <xstd/bits/detail/borrowed_bits.hpp>                   // borrowed_bits
 #include <xstd/bits/detail/from_blocks.hpp>                     // from_blocks, from_blocks_t
 #include <xstd/bits/detail/ownership.hpp>                       // owned_storage, storage, storage_access, valarray_reading_tag, window
@@ -481,10 +482,9 @@ public:
                 -> Derived
         {
                 auto nrv = self();
-                if (n >= 0) {
-                        nrv.m_bits.rotate(static_cast<std::size_t>(n));
-                } else if (size() != 0UZ) {
-                        nrv.m_bits.rotate(size() - (valarray::magnitude(n) % size()));
+                if (auto const width = size(); width != 0UZ) {
+                        auto const turn = n >= 0 ? static_cast<std::size_t>(n) % width : width - (valarray::magnitude(n) % width);
+                        rotate_bools(nrv.m_bits, 0UZ, turn, width);
                 }
                 return nrv;
         }

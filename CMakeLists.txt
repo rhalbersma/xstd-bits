@@ -105,7 +105,7 @@ target_sources(
         include/xstd/bits/detail/bit_storage_rebind.hpp
         include/xstd/bits/detail/from_blocks.hpp
         include/xstd/bits/bit_algorithm.hpp
-        include/xstd/bits/bit_algorithm/detail/blit.hpp
+        include/xstd/bits/detail/blit.hpp
         include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/count.hpp
         include/xstd/bits/bit_algorithm/detail/fill.hpp

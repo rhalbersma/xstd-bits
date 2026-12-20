@@ -3,19 +3,23 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_BLIT_HPP
-#define XSTD_BITS_BIT_ALGORITHM_DETAIL_BLIT_HPP
+#ifndef XSTD_BITS_DETAIL_BLIT_HPP
+#define XSTD_BITS_DETAIL_BLIT_HPP
 
-#include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
-#include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
-#include <xstd/ints/limits.hpp>              // numeric_limits
-#include <algorithm>                         // ranges::copy, ranges::copy_backward, ranges::reverse, ranges::transform, swap_ranges
-#include <array>                             // array
-#include <concepts>                          // convertible_to, invocable, same_as
-#include <cstddef>                           // size_t
-#include <functional>                        // less
-#include <ranges>                            // ranges::swap, views::iota
-#include <type_traits>                       // invoke_result_t, remove_cvref_t
+#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container
+#include <xstd/bits/detail/block_chunks.hpp>        // for_each_chunk, for_each_chunk_down, min_count
+#include <xstd/bits/detail/num_blocks.hpp>          // holds_width
+#include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
+#include <xstd/ints/limits.hpp>                     // numeric_limits
+#include <algorithm>                                // ranges::copy, ranges::copy_backward, ranges::for_each, ranges::reverse, ranges::transform, swap_ranges, transform
+#include <array>                                    // array
+#include <concepts>                                 // convertible_to, invocable, same_as
+#include <cstddef>                                  // size_t
+#include <functional>                               // less
+#include <iterator>                                 // make_reverse_iterator, reverse_iterator
+#include <ranges>                                   // views::iota
+#include <span>                                     // span
+#include <type_traits>                              // invoke_result_t, remove_cvref_t
 
 namespace xstd::bits::detail {
 
@@ -80,96 +84,36 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
                         write(0UZ, head);
                 }
                 if (whole != 0UZ) {
-                        auto const to       = dst.blocks().subspan((d + head) / digits, whole);
-                        auto const extra    = static_cast<std::size_t>(shift != 0UZ);
-                        auto const from     = src.blocks().subspan((s + head) / digits, whole + extra);
-                        auto const up       = digits - shift;
-                        auto const overlaps = [&] -> bool {
-                                if consteval {
-                                        return true;
-                                } else {
-                                        auto const before = std::less<>();
-                                        return before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size());
-                                }
-                        };
-                        // Blocks a word or less apart move in one loop whose offsets are constants, so it vectorizes.
-                        auto const near = [&] -> bool {
-                                if consteval {
-                                        return false;
-                                } else {
-                                        auto const blocks = to.data();
-                                        auto const delta  = blocks - from.data();
-                                        auto const joined = [&](block_type const* at, std::size_t k) -> block_type { return static_cast<block_type>(shr(at[k], shift) | shl(at[k + 1UZ], up)); };
-                                        if (delta == 0 and shift != 0UZ) {
-                                                for (auto const k : std::views::iota(0UZ, whole)) {
-                                                        blocks[k] = joined(blocks, k);
-                                                }
-                                        } else if (delta == -1 and shift == 0UZ) {
-                                                std::ranges::copy(from.first(whole), blocks);
-                                        } else if (delta == -1) {
-                                                auto const above = blocks + 1;
-                                                for (auto const k : std::views::iota(0UZ, whole)) {
-                                                        blocks[k] = joined(above, k);
-                                                }
-                                        } else if (delta == 1 and shift == 0UZ) {
-                                                std::ranges::copy_backward(from.first(whole), blocks + whole);
-                                        } else if (delta == 1) {
-                                                // Ascending, with the block below carried over before it is written.
-                                                auto below = from[0UZ];
-                                                for (auto const k : std::views::iota(0UZ, whole)) {
-                                                        auto const here = blocks[k];
-                                                        blocks[k]       = static_cast<block_type>(shr(below, shift) | shl(here, up));
-                                                        below           = here;
-                                                }
-                                        } else {
-                                                return delta == 0;
-                                        }
-                                        return true;
-                                }
-                        };
-                        if (not overlaps()) {
-                                // Apart, either order writes the same blocks; compilers vectorize the ascending one.
-                                if (shift == 0UZ) {
-                                        std::ranges::copy(from, to.begin());
-                                } else {
-                                        for (auto const k : std::views::iota(0UZ, whole)) {
-                                                to[k] = static_cast<block_type>(shr(from[k], shift) | shl(from[k + 1UZ], up));
-                                        }
-                                }
-                        } else if (not near()) {
-                                // Overlapping blocks pass through a chunk, read whole before any of it is written over.
-                                constexpr auto chunk = 64UZ;
-                                auto read_ahead      = std::array<block_type, chunk + 1UZ>();
-                                auto const move      = [&](std::size_t k, std::size_t count) -> void {
-                                        for (auto const g : std::views::iota(0UZ, count + extra)) {
-                                                read_ahead[g] = from[k + g];
-                                        }
-                                        if (shift == 0UZ) {
-                                                for (auto const g : std::views::iota(0UZ, count)) {
-                                                        to[k + g] = read_ahead[g];
-                                                }
-                                        } else {
-                                                for (auto const g : std::views::iota(0UZ, count)) {
-                                                        to[k + g] = static_cast<block_type>(shr(read_ahead[g], shift) | shl(read_ahead[g + 1UZ], up));
-                                                }
-                                        }
-                                };
+                        auto const to   = dst.blocks().subspan((d + head) / digits, whole);
+                        auto const from = src.blocks().subspan((s + head) / digits, whole + static_cast<std::size_t>(shift != 0UZ));
+                        if (shift == 0UZ) {
                                 if constexpr (Backward) {
-                                        auto k = whole;
-                                        for (; chunk <= k; k -= chunk) {
-                                                move(k - chunk, chunk);
-                                        }
-                                        if (k != 0UZ) {
-                                                move(0UZ, k);
-                                        }
+                                        std::ranges::copy_backward(from, to.end());
                                 } else {
-                                        auto k = 0UZ;
-                                        for (; k + chunk <= whole; k += chunk) {
-                                                move(k, chunk);
+                                        std::ranges::copy(from, to.begin());
+                                }
+                        } else {
+                                auto const up   = digits - shift;
+                                auto const join = [=](block_type lo, block_type hi) noexcept -> block_type { return static_cast<block_type>(shr(lo, shift) | shl(hi, up)); };
+                                // Shared storage is read off dst's base, so the compiler sees the distance.
+                                auto const in = [&] -> block_type const* {
+                                        if consteval {
+                                                return from.data();
+                                        } else {
+                                                auto const before = std::less<>();
+                                                if (before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size())) {
+                                                        return to.data() + (from.data() - to.data());
+                                                }
+                                                return from.data();
                                         }
-                                        if (k < whole) {
-                                                move(k, whole - k);
-                                        }
+                                }();
+                                auto const n = static_cast<std::ptrdiff_t>(whole);
+                                // Each block joins two of src; the iterator form lets libstdc++ count the trips.
+                                if constexpr (Backward) {
+                                        using reversed = std::reverse_iterator<block_type const*>;
+                                        std::transform(reversed(in + n), reversed(in), reversed(in + n + 1), std::make_reverse_iterator(to.end()), join);
+                                } else {
+                                        std::transform(in, in + n, in + 1, to.begin(), join);
                                 }
                         }
                 }
@@ -212,15 +156,12 @@ constexpr auto reverse_copy_bools(Dst&& dst, std::size_t d, Src const& src, std:
                         auto const up    = digits - shift;
                         auto const to    = dst.blocks().subspan((d + head) / digits, whole);
                         auto const from  = src.blocks().subspan(low / digits, whole + static_cast<std::size_t>(shift != 0UZ));
+                        auto const last  = std::make_reverse_iterator(from.begin() + static_cast<std::ptrdiff_t>(whole));
                         if (shift == 0UZ) {
-                                for (auto const k : std::views::iota(0UZ, whole)) {
-                                        to[k] = bits_type::reversed(from[whole - 1UZ - k]);
-                                }
+                                std::transform(last, from.rend(), to.begin(), [](block_type b) noexcept -> block_type { return bits_type::reversed(b); });
                         } else {
-                                for (auto const k : std::views::iota(0UZ, whole)) {
-                                        auto const j = whole - 1UZ - k;
-                                        to[k]        = bits_type::reversed(static_cast<block_type>(shr(from[j], shift) | shl(from[j + 1UZ], up)));
-                                }
+                                auto const join = [=](block_type lo, block_type hi) noexcept -> block_type { return bits_type::reversed(static_cast<block_type>(shr(lo, shift) | shl(hi, up))); };
+                                std::transform(last, from.rend(), std::make_reverse_iterator(from.end()), to.begin(), join);
                         }
                 }
                 if (tail < len) {
@@ -322,26 +263,18 @@ constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_
                         // x's blocks set aside a chunk at a time, then x written from y and y from what was set aside.
                         constexpr auto chunk = 64UZ;
                         auto set_aside       = std::array<x_block, chunk + 1UZ>();
-                        auto k               = 0UZ;
-                        for (; k + chunk <= whole; k += chunk) {
-                                set_aside[0] = previous;
-                                for (auto const g : std::views::iota(0UZ, chunk)) {
-                                        set_aside[g + 1UZ] = xs[k + g];
-                                }
-                                for (auto const g : std::views::iota(0UZ, chunk)) {
-                                        xs[k + g] = static_cast<x_block>(shr(ys[k + g], shift) | shl(ys[k + g + 1UZ], up));
-                                }
-                                for (auto const g : std::views::iota(0UZ, chunk)) {
-                                        ys[k + g] = static_cast<x_block>(shr(set_aside[g], up) | shl(set_aside[g + 1UZ], shift));
-                                }
-                                previous = set_aside[chunk];
-                        }
-                        for (; k < whole; ++k) {
-                                auto const from_x = xs[k];
-                                xs[k]             = static_cast<x_block>(shr(ys[k], shift) | shl(ys[k + 1UZ], up));
-                                ys[k]             = static_cast<x_block>(shr(previous, up) | shl(from_x, shift));
-                                previous          = from_x;
-                        }
+                        auto const down      = [=](x_block lo, x_block hi) noexcept -> x_block { return static_cast<x_block>(shr(lo, shift) | shl(hi, up)); };
+                        auto const lift      = [=](x_block lo, x_block hi) noexcept -> x_block { return static_cast<x_block>(shr(lo, up) | shl(hi, shift)); };
+                        std::ranges::for_each(std::views::iota(0UZ, (whole + chunk - 1UZ) / chunk), [&](std::size_t c) -> void {
+                                auto const k     = c * chunk;
+                                auto const count = min_count(chunk, whole - k);
+                                auto const kept  = std::span(set_aside).first(count + 1UZ);
+                                kept[0]          = previous;
+                                std::ranges::copy(xs.subspan(k, count), kept.begin() + 1);
+                                std::transform(ys.begin() + static_cast<std::ptrdiff_t>(k), ys.begin() + static_cast<std::ptrdiff_t>(k + count), ys.begin() + static_cast<std::ptrdiff_t>(k + 1UZ), xs.begin() + static_cast<std::ptrdiff_t>(k), down);
+                                std::transform(kept.begin(), kept.begin() + static_cast<std::ptrdiff_t>(count), kept.begin() + 1, ys.begin() + static_cast<std::ptrdiff_t>(k), lift);
+                                previous = kept[count];
+                        });
                         ys[whole] = static_cast<x_block>(last | shr(previous, up));
                 }
                 if (tail < len) {
@@ -352,42 +285,57 @@ constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_
         }
 }
 
-// The len bools of c from position s rotated so that the one at s + n comes first, without reversing a block.
+// The len bools of c from position s rotated so that the one at s + n comes first, as Hinnant rotates vector<bool>.
 template<class Bits>
 constexpr auto rotate_bools(Bits&& c, std::size_t s, std::size_t n, std::size_t len) noexcept
         -> void
 {
-        using block_type      = std::remove_cvref_t<Bits>::block_type;
-        constexpr auto digits = std::remove_cvref_t<Bits>::bits_per_block;
-        auto first            = s;
-        auto middle           = s + n;
-        auto last             = s + len;
-        while (first < middle and middle < last) {
-                auto const left  = middle - first;
-                auto const right = last - middle;
-                if (left <= digits) {
-                        // The left side waits in a register while the right side moves down over it.
-                        auto const saved = read_block<block_type>(c, first, left);
-                        copy_bools(c, first, c, middle, right);
-                        c.block_at(last - left, saved, partial_block_mask<block_type>(left));
-                        return;
-                }
-                if (right <= digits) {
-                        // The right side waits in a register while the left side moves up over it.
-                        auto const saved = read_block<block_type>(c, middle, right);
-                        copy_bools<true>(c, first + right, c, first, left);
-                        c.block_at(first, saved, partial_block_mask<block_type>(right));
-                        return;
-                }
-                // Gries and Mills: the shorter side swaps into its place, and what remains is a smaller rotate.
-                if (left <= right) {
-                        swap_bools(c, first, c, middle, left);
-                        first = middle;
-                        middle += left;
-                } else {
-                        swap_bools(c, middle - right, c, middle, right);
-                        last = middle;
-                        middle -= right;
+        using bits_type       = std::remove_cvref_t<Bits>;
+        using block_type      = bits_type::block_type;
+        constexpr auto digits = bits_type::bits_per_block;
+        // Within one block's width the turn is two shifts, as std::rotr turns an unsigned integer.
+        if (0UZ < n and n < len and len <= digits) {
+                auto const mask  = partial_block_mask<block_type>(len);
+                auto const bools = static_cast<block_type>(read_block<block_type>(c, s, len) & mask);
+                c.block_at(s, static_cast<block_type>(shr(bools, n) | shl(bools, len - n)), mask);
+                return;
+        }
+        // Hinnant's buffer at 64 blocks, not his 4: a shorter side that fits moves in one copy, not swap by swap.
+        constexpr auto blocks   = 64UZ;
+        constexpr auto capacity = blocks * digits;
+        // A block too narrow to tile wider owners holds every sequence of its own, which the two shifts have turned.
+        if constexpr (holds_width<block_type, capacity>) {
+                using buffer_type = bit_block_container<std::array<block_type, blocks>, capacity>;
+                auto first        = s;
+                auto middle       = s + n;
+                auto const last   = s + len;
+                while (first < middle and middle < last) {
+                        auto const left  = middle - first;
+                        auto const right = last - middle;
+                        if (left <= right) {
+                                if (left <= capacity) {
+                                        // The shorter side waits in the buffer while the longer one moves over it.
+                                        auto buffer = buffer_type();
+                                        copy_bools(buffer, 0UZ, c, first, left);
+                                        copy_bools(c, first, c, middle, right);
+                                        copy_bools(c, first + right, buffer, 0UZ, left);
+                                        return;
+                                }
+                                // Gries and Mills: the shorter side swaps into place, and a smaller rotate remains.
+                                swap_bools(c, first, c, middle, left);
+                                first = middle;
+                                middle += left;
+                        } else {
+                                if (right <= capacity) {
+                                        auto buffer = buffer_type();
+                                        copy_bools(buffer, 0UZ, c, middle, right);
+                                        copy_bools<true>(c, first + right, c, first, left);
+                                        copy_bools(c, first, buffer, 0UZ, right);
+                                        return;
+                                }
+                                swap_bools(c, first, c, middle, right);
+                                first += right;
+                        }
                 }
         }
 }
@@ -436,4 +384,4 @@ concept bool_function = std::invocable<F&, Args...> and std::convertible_to<std:
 
 } // namespace xstd::bits::detail
 
-#endif // XSTD_BITS_BIT_ALGORITHM_DETAIL_BLIT_HPP
+#endif // XSTD_BITS_DETAIL_BLIT_HPP

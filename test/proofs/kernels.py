@@ -13,7 +13,7 @@ shift by a count below the promoted width. A branch narrows the path its arms se
 - shr_up_to_width: include/xstd/bits/detail/bit_stream.hpp
 - block_at, its read and its masked write, and straddled_block: include/xstd/bits/detail/bit_block_container.hpp
 - masked_block: include/xstd/bits/bit_iterator/detail/select.hpp
-- unary_table and binary_table: include/xstd/bits/bit_algorithm/detail/blit.hpp
+- unary_table and binary_table: include/xstd/bits/detail/blit.hpp
 """
 
 import blocks

@@ -6,8 +6,8 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_SELECT_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_SELECT_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp>  // copy_bools
 #include <xstd/bits/bit_algorithm/detail/count.hpp> // count_true
+#include <xstd/bits/detail/blit.hpp>                // copy_bools
 #include <xstd/bits/detail/ownership.hpp>           // reads_bools, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // first_position, writable_bools
 #include <cstddef>                                  // size_t

@@ -3,14 +3,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <test/uint128.hpp>                         // TEST_HAS_UINT128, uint128
-#include <xstd/bits/bit_algorithm/detail/blit.hpp>  // binary_table, unary_table
 #include <xstd/bits/bit_iterator/detail/select.hpp> // masked_block
 #include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container
 #include <xstd/bits/detail/bit_stream.hpp>          // shr_up_to_width
+#include <xstd/bits/detail/blit.hpp>                // binary_table, unary_table
 #include <xstd/bits/detail/from_blocks.hpp>         // from_blocks
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
 #include <xstd/ints/limits.hpp>                     // numeric_limits
+#include <test/uint128.hpp>                         // TEST_HAS_UINT128, uint128
 #include <algorithm>                                // max
 #include <array>                                    // array
 #include <cstddef>                                  // size_t

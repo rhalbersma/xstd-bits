@@ -8,6 +8,7 @@
 #include <test/uint128.hpp>                           // IWYU pragma: keep; TEST_HAS_UINT128, uint128
 #include <xstd/bits/bit_ranges/from_blocks.hpp>       // from_blocks
 #include <xstd/bits/detail/bit_block_container.hpp>   // bit_block_container
+#include <xstd/bits/detail/blit.hpp>                  // rotate_bools
 #include <xstd/bits/detail/comparisons.hpp>           // set_equal, three_way
 #include <xstd/bits/detail/inplace_blocks.hpp>        // inplace_blocks
 #include <xstd/bits/detail/owned_bit_blocks.hpp>      // owned_bit_blocks
@@ -43,6 +44,16 @@ namespace {
 
 // std::vector<bool> is the reference reading: one bool per bit, no packing, no invariant to get wrong.
 using model = std::vector<bool>;
+
+// Bit i takes bit (i + s) % size(), as std::ranges::rotate to begin() + s % size(); width zero is left alone.
+template<class BB>
+constexpr auto turn_by(BB& b, std::size_t s) noexcept
+        -> void
+{
+        if (auto const width = b.size(); width != 0UZ) {
+                xstd::bits::detail::rotate_bools(b, 0UZ, s % width, width);
+        }
+}
 
 template<class BB>
 auto reference(BB const& b)
@@ -317,10 +328,10 @@ public:
                         turned[i] = m_mx[(i + by) % m_n];
                 }
                 auto& a = fresh_x();
-                a.rotate(s);
+                turn_by(a, s);
                 same(turned, a);
                 unequal(a.count(), m_cardinality);
-                a.rotate(m_n - by);
+                turn_by(a, m_n - by);
                 same(m_mx, a);
         }
 
@@ -515,12 +526,12 @@ constexpr auto it_permutes(BB b)
         -> bool
 {
         b.set(8);
-        b.rotate(7);
+        turn_by(b, 7UZ);
         auto const turned = b.test(1) and b.count() == 1;
         b.set(0);
         b.reverse();
         auto const reversed = b.test(7) and b.test(8) and b.count() == 2;
-        b.rotate(16);
+        turn_by(b, 16UZ);
         return turned and reversed and b.test(0) and b.test(1) and b.count() == 2;
 }
 
@@ -1846,7 +1857,7 @@ BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughPermutations)
         auto part = from_model<counted>(patterned(13));
         part.fill(true);
         part.reset(6);
-        part.rotate(5);
+        turn_by(part, 5UZ);
         part.reverse();
         BOOST_CHECK(keeps(part, 12UZ));
 }
