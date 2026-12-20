@@ -4,11 +4,12 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-"""Render benchmark.sequence.hinnant's JSON as the Markdown table doc/hinnant.md shows.
+"""Render Hinnant's benchmark JSON as the Markdown tables doc/hinnant.md shows.
 
-Each argument is LABEL=PATH, a toolchain's label and the JSON its run wrote with
---benchmark_format=json. Times are normalized to the byte-a-step vector<unsigned char> column, as Hinnant's were to his unpacked one, and
-the median of the repetitions is taken where the run has them.
+Each argument is LABEL=PATH,PATH: a toolchain's label, then the JSON that benchmark.sequence.hinnant_baseline and
+benchmark.sequence.hinnant wrote with --benchmark_format=json, in either order. Each toolchain gets a table of median
+times in nanoseconds, and a second that sets Hinnant's 2012 ratios beside ours, normalized to the baseline's column as
+his were to his unpacked one.
 """
 
 import json
@@ -27,17 +28,24 @@ HINNANT = {
     "equal": (3.33, 0.016),
 }
 
-# A measured column by its benchmark name, or Hinnant's by its index into HINNANT, beside its match.
+# The measured columns, each by its benchmark name.
 COLUMNS = [
-    ("`vector<unsigned char>`, a byte a step", "bytes_scalar"),
-    ("`vector<unsigned char>`", "bytes_std"),
+    ("`vector<unsigned char>`, x86-64", "bytes_x86_64"),
+    ("`vector<unsigned char>`, native", "bytes_std"),
     ("Boost `vector<bool>`", "unpacked_std"),
     ("`std::vector<bool>`", "vector_bool_std"),
     ("Boost `dynamic_bitset`", "dynamic_bitset_own"),
     ("`std::` on `bit_vector`", "bit_vector_std"),
-    ("Hinnant 2012, `std::` on `bit_vector`", 0),
     ("`bit_` on `bit_vector`", "bit_vector_bit"),
-    ("Hinnant 2012, `bit_` on `bit_vector`", 1),
+]
+
+# Hinnant's 2012 ratios beside today's: libc++'s vector<bool> carries his word-wise algorithms, and so measures them.
+COMPARED = [
+    ("Hinnant 2012, generic", 0),
+    ("`std::` on `bit_vector`", "bit_vector_std"),
+    ("Hinnant 2012, word-wise", 1),
+    ("`std::vector<bool>`", "vector_bool_std"),
+    ("`bit_` on `bit_vector`", "bit_vector_bit"),
 ]
 
 
@@ -50,12 +58,20 @@ def times(path: str) -> dict[tuple[str, str], float]:
     for r in chosen:
         name = r.get("run_name", r["name"])
         algorithm, column = name.removeprefix("bm_").removesuffix(">").split("<")
-        result[(algorithm, column)] = r["real_time"] * {"ns": 1e-3, "us": 1.0, "ms": 1e3}[r["time_unit"]]
+        result[(algorithm, column)] = r["real_time"] * {"ns": 1.0, "us": 1e3, "ms": 1e6}[r["time_unit"]]
     return result
+
+
+def nanoseconds(x: float) -> str:
+    return f"{x:,.0f}" if x >= 100 else f"{x:.1f}"
 
 
 def ratio(x: float) -> str:
     return f"{x:#.2g}" if x < 1 else f"{x:.2f}" if x < 10 else f"{x:.1f}"
+
+
+def row(cells: list[str]) -> str:
+    return "| " + " | ".join(cells) + " |"
 
 
 def main() -> int:
@@ -63,16 +79,19 @@ def main() -> int:
     if not toolchains or any(len(t) != 2 for t in toolchains):
         print(__doc__, file=sys.stderr)
         return 2
-    for label, path in toolchains:
-        t = times(path)
-        print(f"#### {label}\n")
-        print("| Algorithm | " + COLUMNS[0][0] + ", µs | " + " | ".join(label for label, _ in COLUMNS[1:]) + " |")
+    for label, paths in toolchains:
+        t = {k: v for path in paths.split(",") for k, v in times(path).items()}
+        print(f"#### {label}, ns\n")
+        print(row(["Algorithm"] + [name for name, _ in COLUMNS]))
         print("| :-- |" + " --: |" * len(COLUMNS))
         for a in ALGORITHMS:
+            print(row([f"`{a}`"] + [nanoseconds(t[(a, key)]) for _, key in COLUMNS]))
+        print(f"\n#### {label}, ratios to the first column\n")
+        print(row(["Algorithm"] + [name for name, _ in COMPARED]))
+        print("| :-- |" + " --: |" * len(COMPARED))
+        for a in ALGORITHMS:
             base = t[(a, COLUMNS[0][1])]
-            cells = [f"`{a}`", f"{base:.1f}"]
-            cells += [ratio(HINNANT[a][key] if isinstance(key, int) else t[(a, key)] / base) for _, key in COLUMNS[1:]]
-            print("| " + " | ".join(cells) + " |")
+            print(row([f"`{a}`"] + [ratio(HINNANT[a][key] if isinstance(key, int) else t[(a, key)] / base) for _, key in COMPARED]))
         print()
     return 0
 

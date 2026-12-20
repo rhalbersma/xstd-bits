@@ -24,40 +24,38 @@ Each test is his, over 100,000 positions:
 
 | Column | Container | Algorithms |
 | :-- | :-- | :-- |
-| `vector<unsigned char>`, a byte a step | `std::vector<unsigned char>`, one byte a position | loops kept to one position a step, as described below |
-| `vector<unsigned char>` | `std::vector<unsigned char>`, one byte a position | `std::` |
+| `vector<unsigned char>`, x86-64 | `std::vector<unsigned char>`, one byte a position | `std::`, built for plain x86-64, as described below |
+| `vector<unsigned char>`, native | `std::vector<unsigned char>`, one byte a position | `std::`, built for the host, as every other column is |
 | Boost `vector<bool>` | `boost::container::vector<bool>`, one `bool` a byte | `std::` |
 | `std::vector<bool>` | `std::vector<bool>`, packed | `std::`, as the standard library ships them |
 | Boost `dynamic_bitset` | `boost::dynamic_bitset<>`, packed | its own members, as translated below |
 | `std::` on `bit_vector` | `xstd::bit_vector` | `std::`, a proxy at a time through its iterators |
 | `bit_` on `bit_vector` | `xstd::bit_vector` | `xstd::bit_find` and the rest, in the classic shape his tests call |
 
-The first three columns are unpacked. The first is Hinnant's baseline: what a non-specialized sequence costs when
-every algorithm steps one position at a time. The standard algorithms no longer step that way over bytes: the
-libraries hand the work to vectorized routines such as `memchr` and `memmove`, or the compiler vectorizes the loop,
-and the second column measures that, as a user writes the sequence today. Boost.Container, which does not specialize
+The first three columns are unpacked. The first is Hinnant's baseline, the same standard algorithms over bytes run
+on the kind of machine he timed in 2012, and the second runs them on the host, as a user builds the sequence today. Boost.Container, which does not specialize
 `vector<bool>`, gives the same layout under the name Hinnant had to call hypothetical. `std::vector<bool>` is what a
 user of the standard library has: libc++ adapts several of these algorithms to its words, following Hinnant's own
 work, and libstdc++ adapts only `fill`. Boost.DynamicBitset is the packed alternative most users reach for, and its
 word-wise operations are members rather than algorithms. The last two run the same packed container through the
 standard algorithms and through this library's.
 
-Each cell is the median time over ten repetitions divided by the first column's, so below 1 is faster than an
-unpacked sequence a position at a time, the baseline Hinnant normalized to. His two packed columns stand beside the
-two of ours that match them: his `bit_vector<>` through generic algorithms beside `std::` on `bit_vector`, and through
-word-wise ones beside `bit_` on `bit_vector`.
+Each cell is the median time of one call, in nanoseconds, over ten repetitions.
 
-### A byte a step
+Hinnant published ratios to his unpacked baseline rather than times, so a second table per toolchain divides ours by
+the first column's, as he divided his, and sets his 2012 ratios beside them. His word-wise algorithms went into libc++,
+so on Clang with libc++ the `std::vector<bool>` column is his own code measured today: his two 2012 columns, generic
+and word-wise, stand beside their 2026 counterparts, `std::` on `bit_vector` and libc++'s `std::vector<bool>`, with
+`bit_` on `bit_vector` last.
 
-The baseline's loops are written out over indices, one per algorithm, and each compiler is told to leave them scalar:
-no vectorizing, and no turning a loop into `memchr`, `memset`, `memmove` or `memcmp`. `rotate` is three reversals,
-the rotation a generic algorithm performs without a buffer.
+### x86-64
 
-| Compiler | Kept scalar by |
-| :-- | :-- |
-| GCC | `optimize("no-tree-vectorize", "no-tree-loop-distribute-patterns")` on each function, `#pragma GCC novector` on each loop |
-| Clang | `no_builtin` on each function, `#pragma clang loop vectorize(disable) interleave(disable)` on each loop |
-| MSVC | `#pragma loop(no_vector)` on each loop |
+Hinnant timed a 2012 Core i5. The baseline stands in for it: the standard algorithms over `std::vector<unsigned char>`,
+in an executable of its own, `benchmark.sequence.hinnant_baseline`, built with `-march=x86-64`, the SSE2 floor every
+x86-64 processor has, rather than the host's `-march=native` that every other column is built with. The compiler
+still vectorizes, sixteen bytes at a time, and `find`, `fill`, `copy` and `equal` still go through the C library's
+`memchr`, `memset`, `memmove` and `memcmp`, which pick their own versions at run time. MSVC builds for x64 at that
+floor by default, so its two columns differ only in what its standard library picks at run time.
 
 ### Translating the tests to `dynamic_bitset`
 
@@ -79,20 +77,69 @@ assignment and `==` take the whole bitset. The other columns' algorithms take an
 
 ## Results
 
-One table per toolchain: GCC with libstdc++, Clang with libc++, and MSVC with its own standard library.
+Two tables per toolchain: GCC with libstdc++, Clang with libc++, and MSVC with its own standard library.
 
-RESULTS
+#### GCC 15, libstdc++, ns
+
+| Algorithm | `vector<unsigned char>`, x86-64 | `vector<unsigned char>`, native | Boost `vector<bool>` | `std::vector<bool>` | Boost `dynamic_bitset` | `std::` on `bit_vector` | `bit_` on `bit_vector` |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| `find` | 1,317 | 859 | 2,488 | 78,026 | 1,176 | 45,086 | 145 |
+| `count` | 28,416 | 42,753 | 33,520 | 94,626 | 117 | 59,217 | 120 |
+| `fill` | 1,841 | 1,639 | 1,631 | 61.6 | 70.2 | 105,128 | 63.1 |
+| `copy` | 2,319 | 2,213 | 2,212 | 157,761 | 79.7 | 124,013 | 80.0 |
+| `swap_ranges` | 5,385 | 3,285 | 3,231 | 200,743 | 185,658 | 199,944 | 309 |
+| `rotate` | 4,844 | 2,885 | 2,286 | 189,222 | 1,263 | 180,126 | 1,267 |
+| `equal` | 1,968 | 1,924 | 26,568 | 106,199 | 131 | 81,226 | 110 |
+
+#### GCC 15, libstdc++, ratios to the first column
+
+| Algorithm | Hinnant 2012, generic | `std::` on `bit_vector` | Hinnant 2012, word-wise | `std::vector<bool>` | `bit_` on `bit_vector` |
+| :-- | --: | --: | --: | --: | --: |
+| `find` | 1.60 | 34.2 | 0.013 | 59.2 | 0.11 |
+| `count` | 1.02 | 2.08 | 0.044 | 3.33 | 0.0042 |
+| `fill` | 38.0 | 57.1 | 0.40 | 0.033 | 0.034 |
+| `copy` | 34.0 | 53.5 | 0.36 | 68.0 | 0.034 |
+| `swap_ranges` | 4.00 | 37.1 | 0.065 | 37.3 | 0.057 |
+| `rotate` | 17.9 | 37.2 | 0.59 | 39.1 | 0.26 |
+| `equal` | 3.33 | 41.3 | 0.016 | 54.0 | 0.056 |
+
+#### Clang 22, libc++, ns
+
+| Algorithm | `vector<unsigned char>`, x86-64 | `vector<unsigned char>`, native | Boost `vector<bool>` | `std::vector<bool>` | Boost `dynamic_bitset` | `std::` on `bit_vector` | `bit_` on `bit_vector` |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| `find` | 869 | 969 | 1,162 | 312 | 219 | 50,618 | 132 |
+| `count` | 42,980 | 7,951 | 7,768 | 118 | 114 | 11,665 | 104 |
+| `fill` | 1,734 | 1,641 | 1,681 | 77.6 | 80.1 | 27,528 | 69.3 |
+| `copy` | 2,191 | 2,739 | 2,203 | 82.0 | 85.0 | 114,983 | 99.3 |
+| `swap_ranges` | 3,294 | 3,318 | 3,910 | 380 | 265,034 | 215,035 | 199 |
+| `rotate` | 2,779 | 2,303 | 2,490 | 2,080 | 1,274 | 142,422 | 1,033 |
+| `equal` | 1,824 | 1,765 | 1,761 | 323 | 109 | 86,021 | 151 |
+
+#### Clang 22, libc++, ratios to the first column
+
+| Algorithm | Hinnant 2012, generic | `std::` on `bit_vector` | Hinnant 2012, word-wise | `std::vector<bool>` | `bit_` on `bit_vector` |
+| :-- | --: | --: | --: | --: | --: |
+| `find` | 1.60 | 58.2 | 0.013 | 0.36 | 0.15 |
+| `count` | 1.02 | 0.27 | 0.044 | 0.0027 | 0.0024 |
+| `fill` | 38.0 | 15.9 | 0.40 | 0.045 | 0.040 |
+| `copy` | 34.0 | 52.5 | 0.36 | 0.037 | 0.045 |
+| `swap_ranges` | 4.00 | 65.3 | 0.065 | 0.12 | 0.061 |
+| `rotate` | 17.9 | 51.2 | 0.59 | 0.75 | 0.37 |
+| `equal` | 3.33 | 47.2 | 0.016 | 0.18 | 0.083 |
+
+MSVC follows from a CI run, as no Windows machine runs here.
 
 ## Running it
 
-The benchmark is `benchmark/src/sequence/hinnant.cpp`. Build it in Release, run it with JSON output, and render the
-table:
+The benchmark is `benchmark/src/sequence/hinnant.cpp`, with its baseline in `hinnant_baseline.cpp`. Build both in
+Release, run each with JSON output, and render the table from the two:
 
 ```sh
 cmake --preset ... -DCMAKE_BUILD_TYPE=Release -DXSTD_BITS_BUILD_BENCHMARKS=ON
-cmake --build build --target benchmark.sequence.hinnant
+cmake --build build --target benchmark.sequence.hinnant benchmark.sequence.hinnant_baseline
+build/benchmark/benchmark.sequence.hinnant_baseline --benchmark_repetitions=10 --benchmark_out=baseline.json --benchmark_out_format=json
 build/benchmark/benchmark.sequence.hinnant --benchmark_repetitions=10 --benchmark_out=hinnant.json --benchmark_out_format=json
-python3 tools/hinnant-table.py "GCC 15, libstdc++=hinnant.json"
+python3 tools/hinnant-table.py "GCC 15, libstdc++=baseline.json,hinnant.json"
 ```
 
-Run it on an idle machine: the tests take microseconds, and a build alongside them moves every ratio.
+Run it on an idle machine: the tests take microseconds, and a build alongside them moves every number in the tables.

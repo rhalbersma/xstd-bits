@@ -75,6 +75,13 @@ set(cxx_compile_options_optimization
     >
 )
 
+# Hinnant's baseline: the x86-64 floor, SSE2 and no later, rather than the host.
+set(cxx_compile_options_x86_64
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<IN_LIST:${CMAKE_SYSTEM_PROCESSOR},x86_64$<SEMICOLON>AMD64$<SEMICOLON>amd64>>:
+        -march=x86-64
+    >
+)
+
 get_property(${project_id}_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 
 # Load-bearing in every configuration: without it two of three MinGW rungs cannot assemble these objects at all (#47).
@@ -118,10 +125,15 @@ foreach(t ${targets})
         ${cxx_compile_definitions}
     )
 
+    set(target_compile_options_optimization ${cxx_compile_options_optimization})
+    if(target_id STREQUAL "benchmark.sequence.hinnant_baseline")
+        set(target_compile_options_optimization ${cxx_compile_options_x86_64})
+    endif()
+
     target_compile_options(
         ${target_id} PRIVATE
         ${cxx_compile_options_warnings}
-        ${cxx_compile_options_optimization}
+        ${target_compile_options_optimization}
         ${cxx_compile_options_mbig_obj}
     )
 

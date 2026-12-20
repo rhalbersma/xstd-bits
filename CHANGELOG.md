@@ -35,8 +35,9 @@ by what a user of the library meets. The numbers are this repository's pull requ
 - `bit_equal` over aligned windows compares every whole block in one `std::ranges::equal`, and a copy or comparison
   that ends where both containers end takes the last block as stored, its unused bits being clear on both sides: over
   100,000 bits, `bit_equal` drops from 125 to 110 ns and `bit_copy` from 88 to 80 ns, level with `boost::dynamic_bitset`.
-- Hinnant's benchmark takes a byte-at-a-time `vector<unsigned char>` as its baseline, as his non-specialized
-  `vector<bool>` was, with his packed columns beside the two of this library's that match them.
+- Hinnant's benchmark takes the standard algorithms over `vector<unsigned char>`, built for plain x86-64 in an
+  executable of their own, as its baseline, in place of his non-specialized `vector<bool>` on a 2012 machine. Its
+  tables report median times, and set his published ratios beside the two of this library's columns that match them.
 - Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
 
 ## 0.3.0 (2026-12-19)
