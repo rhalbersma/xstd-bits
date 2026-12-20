@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_ROTATE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_ROTATE_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp>            // reverse_bools
+#include <xstd/bits/bit_algorithm/detail/blit.hpp>            // rotate_bools
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
@@ -30,13 +30,17 @@ constexpr auto bit_rotate(R&& r, std::ranges::iterator_t<R> middle) noexcept
         if constexpr (bits::detail::whole_sequence<R> and requires { storage_access::bits(r).rotate(n); }) {
                 storage_access::bits(r).rotate(n);
         } else {
-                // Each part reversed, then the whole: what stood in [middle, end) comes out in front, in its order.
                 auto&& c     = storage_access::bits(r);
                 auto const s = bits::detail::first_position(r);
                 auto const z = std::ranges::size(r);
-                bits::detail::reverse_bools(c, s, n);
-                bits::detail::reverse_bools(c, s + n, z - n);
-                bits::detail::reverse_bools(c, s, z);
+                if constexpr (requires { c.rotate(n); }) {
+                        // A window over every position of its storage, as begin() to end() makes, turns as the storage does.
+                        if (s == 0UZ and z == c.size()) {
+                                c.rotate(n);
+                                return std::ranges::borrowed_subrange_t<R>(first + (last - middle), last);
+                        }
+                }
+                bits::detail::rotate_bools(c, s, n, z);
         }
         return std::ranges::borrowed_subrange_t<R>(first + (last - middle), last);
 }

@@ -4,6 +4,12 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- `bit_rotate` over iterators spanning a whole container turns the storage as the range form does, and over any other
+  window swaps blocks rather than reversing bits three times: Hinnant's rotate of 100,000 bits by a quarter drops from
+  9.85 to 1.04 µs.
+
 ## 0.3.0 (2026-12-19)
 
 ### The algorithms: `<xstd/bits/bit_algorithm.hpp>`

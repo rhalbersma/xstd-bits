@@ -120,6 +120,46 @@ constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_
         });
 }
 
+// The len bools of c from position s rotated so that the one at s + n comes first, without reversing a block.
+template<class Bits>
+constexpr auto rotate_bools(Bits&& c, std::size_t s, std::size_t n, std::size_t len) noexcept
+        -> void
+{
+        using block_type      = std::remove_cvref_t<Bits>::block_type;
+        constexpr auto digits = std::remove_cvref_t<Bits>::bits_per_block;
+        auto first            = s;
+        auto middle           = s + n;
+        auto last             = s + len;
+        while (first < middle and middle < last) {
+                auto const left  = middle - first;
+                auto const right = last - middle;
+                if (left <= digits) {
+                        // The left side waits in a register while the right side moves down over it.
+                        auto const saved = read_block<block_type>(c, first, left);
+                        copy_bools(c, first, c, middle, right);
+                        c.block_at(last - left, saved, partial_block_mask<block_type>(left));
+                        return;
+                }
+                if (right <= digits) {
+                        // The right side waits in a register while the left side moves up over it.
+                        auto const saved = read_block<block_type>(c, middle, right);
+                        copy_bools<true>(c, first + right, c, first, left);
+                        c.block_at(first, saved, partial_block_mask<block_type>(right));
+                        return;
+                }
+                // Gries and Mills: the shorter side traded across lands in its place, and what remains is a smaller rotate.
+                if (left <= right) {
+                        swap_bools(c, first, c, middle, left);
+                        first = middle;
+                        middle += left;
+                } else {
+                        swap_bools(c, middle - right, c, middle, right);
+                        last = middle;
+                        middle -= right;
+                }
+        }
+}
+
 // A function of one bool as a block expression: asked of false and of true, it is a constant, the identity or not.
 template<class Block, class F>
 [[nodiscard]] constexpr auto unary_table(F& f)
