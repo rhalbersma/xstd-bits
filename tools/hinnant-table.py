@@ -6,10 +6,12 @@
 
 """Render Hinnant's benchmark JSON as the Markdown tables doc/hinnant.md shows.
 
-Each argument is LABEL=PATH,PATH: a toolchain's label, then the JSON that benchmark.sequence.hinnant_baseline and
-benchmark.sequence.hinnant wrote with --benchmark_format=json, in either order. Each toolchain gets a table of median
-times in nanoseconds. One whose label names libc++, whose vector<bool> carries Hinnant's word-wise algorithms, also
-gets a second that sets his 2012 ratios beside today's, normalized to the baseline's column as his were.
+usage: hinnant-table.py LABEL=PATH... [--claims STDCXX_V2 STDCXX_V4 LIBCXX_V2 LIBCXX_V4]
+
+Each LABEL=PATH is a toolchain's label and the JSON that benchmark.sequence.hinnant wrote with
+--benchmark_format=json, rendered as a table of median times in nanoseconds. --claims takes the JSON of
+benchmark.sequence.hinnant_2012 (x86-64-v2) and of benchmark.sequence.hinnant (x86-64-v4), built against libstdc++
+and against libc++, and renders Hinnant's two claims: their times, then their ratios beside his 2012 ones.
 """
 
 import json
@@ -28,10 +30,9 @@ HINNANT = {
     "equal": (3.33, 0.016),
 }
 
-# The measured columns, each by its benchmark name.
+# The main tables' columns, each by its benchmark name.
 COLUMNS = [
-    ("`vector<unsigned char>`, x86-64", "bytes_x86_64"),
-    ("`vector<unsigned char>`, native", "bytes_std"),
+    ("`vector<unsigned char>`", "bytes_std"),
     ("Boost `vector<bool>`", "unpacked_std"),
     ("`std::vector<bool>`", "vector_bool_std"),
     ("Boost `dynamic_bitset`", "dynamic_bitset_own"),
@@ -39,14 +40,13 @@ COLUMNS = [
     ("`bit_` on `bit_vector`", "bit_vector_bit"),
 ]
 
-# Hinnant's 2012 ratios beside today's: libc++'s vector<bool> carries his word-wise algorithms, and so measures them.
-COMPARED = [
-    ("Hinnant 2012, generic", 0),
-    ("`std::` on `bit_vector`", "bit_vector_std"),
-    ("Hinnant 2012, word-wise", 1),
-    ("`std::vector<bool>`", "vector_bool_std"),
-    ("`bit_` on `bit_vector`", "bit_vector_bit"),
-]
+# The claims' columns by level: the unpacked bytes and the packed bools, each through the standard algorithms.
+CLAIMS = {
+    "x86-64-v2": ("bytes_x86_64_v2", "vector_bool_x86_64_v2"),
+    "x86-64-v4": ("bytes_std", "vector_bool_std"),
+}
+
+LIBRARIES = ["libstdc++", "libc++"]
 
 
 def times(path: str) -> dict[tuple[str, str], float]:
@@ -70,32 +70,57 @@ def ratio(x: float) -> str:
     return f"{x:#.2g}" if x < 1 else f"{x:.2f}" if x < 10 else f"{x:.1f}"
 
 
-def row(cells: list[str]) -> str:
-    return "| " + " | ".join(cells) + " |"
+def table(title: str, header: list[str], rows: list[list[str]]) -> None:
+    print(f"#### {title}\n")
+    print("| " + " | ".join(["Algorithm", *header]) + " |")
+    print("| :-- |" + " --: |" * len(header))
+    for a, cells in zip(ALGORITHMS, rows, strict=True):
+        print("| " + " | ".join([f"`{a}`", *cells]) + " |")
+    print()
+
+
+def claims(paths: list[str]) -> None:
+    runs = dict(zip([(library, level) for library in LIBRARIES for level in CLAIMS], map(times, paths), strict=True))
+    for level, (bytes_key, bools_key) in CLAIMS.items():
+        columns = [(library, key, element) for key, element in ((bytes_key, "unsigned char"), (bools_key, "bool")) for library in LIBRARIES]
+        table(
+            f"Hinnant's claims, {level}, ns",
+            [f"{library} `vector<{element}>`" for library, _, element in columns],
+            [[nanoseconds(runs[(library, level)][(a, key)]) for library, key, _ in columns] for a in ALGORITHMS],
+        )
+
+    def packed_over_bytes(library: str, level: str, a: str) -> str:
+        bytes_key, bools_key = CLAIMS[level]
+        t = runs[(library, level)]
+        return ratio(t[(a, bools_key)] / t[(a, bytes_key)])
+
+    header = []
+    for library, hinnant in zip(LIBRARIES, ("Hinnant 2012, generic", "Hinnant 2012, word-wise"), strict=True):
+        header += [hinnant] + [f"{library}, {level}" for level in CLAIMS]
+    rows = []
+    for a in ALGORITHMS:
+        cells = []
+        for library, hinnant in zip(LIBRARIES, HINNANT[a], strict=True):
+            cells += [ratio(hinnant)] + [packed_over_bytes(library, level, a) for level in CLAIMS]
+        rows.append(cells)
+    table("Hinnant's claims, `vector<bool>` over `vector<unsigned char>`", header, rows)
 
 
 def main() -> int:
-    toolchains = [arg.split("=", 1) for arg in sys.argv[1:]]
-    if not toolchains or any(len(t) != 2 for t in toolchains):
+    args = sys.argv[1:]
+    claim_paths: list[str] = []
+    if "--claims" in args:
+        i = args.index("--claims")
+        claim_paths, args = args[i + 1 : i + 5], args[:i] + args[i + 5 :]
+    toolchains = [arg.split("=", 1) for arg in args]
+    if (not toolchains and not claim_paths) or any(len(t) != 2 for t in toolchains) or len(claim_paths) not in (0, 4):
         print(__doc__, file=sys.stderr)
         return 2
-    for label, paths in toolchains:
-        t = {k: v for path in paths.split(",") for k, v in times(path).items()}
-        print(f"#### {label}, ns\n")
-        print(row(["Algorithm"] + [name for name, _ in COLUMNS]))
-        print("| :-- |" + " --: |" * len(COLUMNS))
-        for a in ALGORITHMS:
-            print(row([f"`{a}`"] + [nanoseconds(t[(a, key)]) for _, key in COLUMNS]))
-        if "libc++" not in label:
-            print()
-            continue
-        print(f"\n#### {label}, ratios to the first column\n")
-        print(row(["Algorithm"] + [name for name, _ in COMPARED]))
-        print("| :-- |" + " --: |" * len(COMPARED))
-        for a in ALGORITHMS:
-            base = t[(a, COLUMNS[0][1])]
-            print(row([f"`{a}`"] + [ratio(HINNANT[a][key] if isinstance(key, int) else t[(a, key)] / base) for _, key in COMPARED]))
-        print()
+    for label, path in toolchains:
+        t = times(path)
+        table(f"{label}, ns", [name for name, _ in COLUMNS], [[nanoseconds(t[(a, key)]) for _, key in COLUMNS] for a in ALGORITHMS])
+    if claim_paths:
+        claims(claim_paths)
     return 0
 
 
