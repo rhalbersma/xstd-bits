@@ -11,7 +11,8 @@ usage: hinnant-table.py LABEL=PATH... [--claims STDCXX_V2 STDCXX_V4 LIBCXX_V2 LI
 Each LABEL=PATH is a toolchain's label and the JSON that benchmark.sequence.hinnant wrote with
 --benchmark_format=json, rendered as a table of median times in nanoseconds. --claims takes the JSON of
 benchmark.sequence.hinnant_2012 (x86-64-v2) and of benchmark.sequence.hinnant (x86-64-v4), built against libstdc++
-and against libc++, and renders Hinnant's two claims: their times, then their ratios beside his 2012 ones.
+and against libc++, and renders Hinnant's two claims at each level: times, each packed one also as a ratio to its own
+library's unpacked one, beside his 2012 ratios.
 """
 
 import json
@@ -40,10 +41,10 @@ COLUMNS = [
     ("`bit_` on `bit_vector`", "bit_vector_bit"),
 ]
 
-# The claims' columns by level: the unpacked bytes and the packed bools, each through the standard algorithms.
+# The claims' columns by level: bytes and vector<bool> through the standard algorithms, bit_vector through both.
 CLAIMS = {
-    "x86-64-v2": ("bytes_x86_64_v2", "vector_bool_x86_64_v2"),
-    "x86-64-v4": ("bytes_std", "vector_bool_std"),
+    "x86-64-v2": ("bytes_x86_64_v2", "vector_bool_x86_64_v2", "bit_vector_std_x86_64_v2", "bit_vector_bit_x86_64_v2"),
+    "x86-64-v4": ("bytes_std", "vector_bool_std", "bit_vector_std", "bit_vector_bit"),
 }
 
 LIBRARIES = ["libstdc++", "libc++"]
@@ -81,29 +82,39 @@ def table(title: str, header: list[str], rows: list[list[str]]) -> None:
 
 def claims(paths: list[str]) -> None:
     runs = dict(zip([(library, level) for library in LIBRARIES for level in CLAIMS], map(times, paths), strict=True))
-    for level, (bytes_key, bools_key) in CLAIMS.items():
-        columns = [(library, key, element) for key, element in ((bytes_key, "unsigned char"), (bools_key, "bool")) for library in LIBRARIES]
+    for level, (bytes_key, bools_key, std_key, bit_key) in CLAIMS.items():
+        libstdcxx, libcxx = runs[("libstdc++", level)], runs[("libc++", level)]
+        rows = []
+        for a in ALGORITHMS:
+            base, base_prime = libcxx[(a, bytes_key)], libstdcxx[(a, bytes_key)]
+            packed, generic = libcxx[(a, bools_key)], libstdcxx[(a, bools_key)]
+            rows.append([
+                f"{nanoseconds(base)} (1.0)",
+                f"{nanoseconds(base_prime)} (1.0)",
+                f"{nanoseconds(packed)} ({ratio(packed / base)})",
+                f"{nanoseconds(generic)} ({ratio(generic / base_prime)})",
+                ratio(HINNANT[a][1]),
+                ratio(HINNANT[a][0]),
+            ])
         table(
-            f"Hinnant's claims, {level}, ns",
-            [f"{library} `vector<{element}>`" for library, _, element in columns],
-            [[nanoseconds(runs[(library, level)][(a, key)]) for library, key, _ in columns] for a in ALGORITHMS],
+            f"Hinnant's claims, {level}, ns (ratio)",
+            ["A: libc++ `vector<unsigned char>`", "A′: libstdc++ `vector<unsigned char>`", "B: libc++ `vector<bool>`",
+             "C: libstdc++ `vector<bool>`", "Hinnant 2012, B", "Hinnant 2012, C"],
+            rows,
         )
-
-    def packed_over_bytes(library: str, level: str, a: str) -> str:
-        bytes_key, bools_key = CLAIMS[level]
-        t = runs[(library, level)]
-        return ratio(t[(a, bools_key)] / t[(a, bytes_key)])
-
-    header = []
-    for library, hinnant in zip(LIBRARIES, ("Hinnant 2012, generic", "Hinnant 2012, word-wise"), strict=True):
-        header += [hinnant] + [f"{library}, {level}" for level in CLAIMS]
-    rows = []
-    for a in ALGORITHMS:
-        cells = []
-        for library, hinnant in zip(LIBRARIES, HINNANT[a], strict=True):
-            cells += [ratio(hinnant)] + [packed_over_bytes(library, level, a) for level in CLAIMS]
-        rows.append(cells)
-    table("Hinnant's claims, `vector<bool>` over `vector<unsigned char>`", header, rows)
+        rows = []
+        for a in ALGORITHMS:
+            base, base_prime = libcxx[(a, bytes_key)], libstdcxx[(a, bytes_key)]
+            cells = []
+            for key in (std_key, bit_key):
+                for run, unpacked in ((libcxx, base), (libstdcxx, base_prime)):
+                    cells.append(f"{nanoseconds(run[(a, key)])} ({ratio(run[(a, key)] / unpacked)})")
+            rows.append(cells)
+        table(
+            f"`bit_vector`, {level}, ns (ratio to A or A′)",
+            ["D: `std::`, libc++", "D′: `std::`, libstdc++", "E: `bit_`, libc++", "E′: `bit_`, libstdc++"],
+            rows,
+        )
 
 
 def main() -> int:

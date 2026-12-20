@@ -38,16 +38,25 @@ to its words, following Hinnant's own work, and libstdc++ adapts only `fill`. Bo
 alternative most users reach for, and its word-wise operations are members rather than algorithms. The last two run the
 same packed container through the standard algorithms and through this library's.
 
-Each cell is the median time of one call, in nanoseconds, over ten repetitions. Every column is built by Clang, once
-against libstdc++ and once against libc++, so that a difference between the two tables is the standard library's.
+Each cell is the median time of one call, in nanoseconds, over ten repetitions. Each standard library is built by its
+own compiler, libstdc++ by GCC and libc++ by Clang, as their users build them.
 
 ## Hinnant's claims
 
 His tables make two claims: the generic standard algorithms pessimize a packed `vector<bool>`, and algorithms adapted
 to its words exploit it. The first is libstdc++'s `vector<bool>` against its `vector<unsigned char>`, as libstdc++
 runs the generic algorithms over it, `fill` alone excepted. The second is libc++'s, which carries his own word-wise
-algorithms. He published ratios rather than times, so the claims' last table divides each `vector<bool>` by its own
-library's `vector<unsigned char>`, as he divided by his unpacked one, and sets his 2012 ratios beside them.
+algorithms. Each `vector<bool>` is timed beside its own library's `vector<unsigned char>`: A is libc++'s and A′
+libstdc++'s, each 1.0, B is libc++'s `vector<bool>` with its ratio to A, and C libstdc++'s with its ratio to A′, as
+Hinnant divided by his unpacked sequence. His 2012 ratios stand beside them. D and E run this library's `bit_vector`
+through the standard algorithms and through its own, each divided by the same A or A′.
+
+Both claims hold, and the first more strongly than in 2012. The generic algorithms still step a packed sequence a
+proxy at a time, a dependent test, shift and carry for each bit that no compiler vectorizes, while the unpacked bytes
+they are divided by run through `memchr`, `memmove`, `memset` and `memcmp`, which glibc dispatches to AVX2 or AVX-512
+whatever `-march` says, or through loops the compiler vectorizes even at x86-64-v2. The byte side gained what SIMD
+gives and the proxy side did not, so C's ratios grow well past Hinnant's, and B's word-wise lead narrows for the same
+reason: its words gained less from SIMD than the bytes it is divided by.
 
 ### x86-64-v2 and x86-64-v4
 
@@ -83,20 +92,20 @@ assignment and `==` take the whole bitset. The other columns' algorithms take an
 
 ## Results
 
-Times for Clang with libstdc++ and with libc++, then Hinnant's claims. MSVC, with its own standard library, follows
+Times for GCC with libstdc++ and Clang with libc++, then Hinnant's claims. MSVC, with its own standard library, follows
 from a CI run, as no Windows machine runs here.
 
-#### Clang 22, libstdc++, ns
+#### GCC 15, libstdc++, ns
 
 | Algorithm | `vector<unsigned char>` | Boost `vector<bool>` | `std::vector<bool>` | Boost `dynamic_bitset` | `std::` on `bit_vector` | `bit_` on `bit_vector` |
 | :-- | --: | --: | --: | --: | --: | --: |
-| `find` | 864 | 1,314 | 96,549 | 349 | 39,566 | 167 |
-| `count` | 8,898 | 7,337 | 123,460 | 494 | 12,191 | 285 |
-| `fill` | 1,669 | 1,746 | 70.3 | 70.5 | 21,205 | 63.9 |
-| `copy` | 2,239 | 2,213 | 199,221 | 83.9 | 127,478 | 85.2 |
-| `swap_ranges` | 3,296 | 3,827 | 282,540 | 219,180 | 276,327 | 361 |
-| `rotate` | 41,562 | 40,862 | 145,674 | 1,474 | 169,536 | 1,466 |
-| `equal` | 1,969 | 37,351 | 165,226 | 112 | 78,641 | 112 |
+| `find` | 911 | 1,059 | 57,123 | 1,463 | 47,927 | 169 |
+| `count` | 5,643 | 28,231 | 75,886 | 591 | 58,749 | 612 |
+| `fill` | 1,629 | 1,709 | 63.0 | 68.0 | 118,757 | 75.3 |
+| `copy` | 2,211 | 2,232 | 192,154 | 82.2 | 118,745 | 85.5 |
+| `swap_ranges` | 3,627 | 3,575 | 190,975 | 200,415 | 216,528 | 228 |
+| `rotate` | 2,321 | 2,318 | 183,964 | 1,411 | 174,662 | 1,056 |
+| `equal` | 1,967 | 30,191 | 138,839 | 179 | 94,449 | 142 |
 
 #### Clang 22, libc++, ns
 
@@ -110,54 +119,66 @@ from a CI run, as no Windows machine runs here.
 | `rotate` | 2,432 | 2,268 | 2,189 | 1,442 | 147,832 | 1,554 |
 | `equal` | 2,156 | 1,784 | 331 | 125 | 94,340 | 116 |
 
-#### Hinnant's claims, x86-64-v2, ns
+#### Hinnant's claims, x86-64-v2, ns (ratio)
 
-| Algorithm | libstdc++ `vector<unsigned char>` | libc++ `vector<unsigned char>` | libstdc++ `vector<bool>` | libc++ `vector<bool>` |
-| :-- | --: | --: | --: | --: |
-| `find` | 855 | 1,096 | 71,990 | 305 |
-| `count` | 24,705 | 26,905 | 123,852 | 449 |
-| `fill` | 1,733 | 1,640 | 67.9 | 71.4 |
-| `copy` | 2,167 | 2,232 | 167,559 | 81.0 |
-| `swap_ranges` | 3,165 | 3,422 | 284,420 | 328 |
-| `rotate` | 44,553 | 3,092 | 196,377 | 2,021 |
-| `equal` | 2,113 | 1,787 | 163,665 | 323 |
-
-#### Hinnant's claims, x86-64-v4, ns
-
-| Algorithm | libstdc++ `vector<unsigned char>` | libc++ `vector<unsigned char>` | libstdc++ `vector<bool>` | libc++ `vector<bool>` |
-| :-- | --: | --: | --: | --: |
-| `find` | 864 | 830 | 96,549 | 257 |
-| `count` | 8,898 | 7,796 | 123,460 | 304 |
-| `fill` | 1,669 | 1,798 | 70.3 | 66.6 |
-| `copy` | 2,239 | 2,197 | 199,221 | 89.9 |
-| `swap_ranges` | 3,296 | 3,410 | 282,540 | 355 |
-| `rotate` | 41,562 | 2,432 | 145,674 | 2,189 |
-| `equal` | 1,969 | 2,156 | 165,226 | 331 |
-
-#### Hinnant's claims, `vector<bool>` over `vector<unsigned char>`
-
-| Algorithm | Hinnant 2012, generic | libstdc++, x86-64-v2 | libstdc++, x86-64-v4 | Hinnant 2012, word-wise | libc++, x86-64-v2 | libc++, x86-64-v4 |
+| Algorithm | A: libc++ `vector<unsigned char>` | A′: libstdc++ `vector<unsigned char>` | B: libc++ `vector<bool>` | C: libstdc++ `vector<bool>` | Hinnant 2012, B | Hinnant 2012, C |
 | :-- | --: | --: | --: | --: | --: | --: |
-| `find` | 1.60 | 84.2 | 111.7 | 0.013 | 0.28 | 0.31 |
-| `count` | 1.02 | 5.01 | 13.9 | 0.044 | 0.017 | 0.039 |
-| `fill` | 38.0 | 0.039 | 0.042 | 0.40 | 0.044 | 0.037 |
-| `copy` | 34.0 | 77.3 | 89.0 | 0.36 | 0.036 | 0.041 |
-| `swap_ranges` | 4.00 | 89.9 | 85.7 | 0.065 | 0.096 | 0.10 |
-| `rotate` | 17.9 | 4.41 | 3.51 | 0.59 | 0.65 | 0.90 |
-| `equal` | 3.33 | 77.5 | 83.9 | 0.016 | 0.18 | 0.15 |
+| `find` | 836 (1.0) | 860 (1.0) | 319 (0.38) | 92,669 (107.8) | 0.013 | 1.60 |
+| `count` | 24,886 (1.0) | 17,496 (1.0) | 521 (0.021) | 76,946 (4.40) | 0.044 | 1.02 |
+| `fill` | 1,654 (1.0) | 1,714 (1.0) | 63.9 (0.039) | 63.5 (0.037) | 0.40 | 38.0 |
+| `copy` | 2,255 (1.0) | 2,132 (1.0) | 78.1 (0.035) | 160,971 (75.5) | 0.36 | 34.0 |
+| `swap_ranges` | 3,347 (1.0) | 4,202 (1.0) | 302 (0.090) | 196,018 (46.6) | 0.065 | 4.00 |
+| `rotate` | 2,722 (1.0) | 4,233 (1.0) | 2,487 (0.91) | 190,224 (44.9) | 0.59 | 17.9 |
+| `equal` | 2,169 (1.0) | 1,753 (1.0) | 424 (0.20) | 114,346 (65.2) | 0.016 | 3.33 |
+
+#### `bit_vector`, x86-64-v2, ns (ratio to A or A′)
+
+| Algorithm | D: `std::`, libc++ | D′: `std::`, libstdc++ | E: `bit_`, libc++ | E′: `bit_`, libstdc++ |
+| :-- | --: | --: | --: | --: |
+| `find` | 50,201 (60.1) | 51,662 (60.1) | 208 (0.25) | 175 (0.20) |
+| `count` | 55,811 (2.24) | 67,852 (3.88) | 412 (0.017) | 499 (0.029) |
+| `fill` | 69,662 (42.1) | 144,913 (84.5) | 62.3 (0.038) | 68.9 (0.040) |
+| `copy` | 138,951 (61.6) | 141,022 (66.1) | 90.2 (0.040) | 174 (0.081) |
+| `swap_ranges` | 325,008 (97.1) | 249,466 (59.4) | 318 (0.095) | 543 (0.13) |
+| `rotate` | 163,916 (60.2) | 150,652 (35.6) | 1,460 (0.54) | 2,412 (0.57) |
+| `equal` | 104,245 (48.1) | 80,113 (45.7) | 123 (0.057) | 113 (0.064) |
+
+#### Hinnant's claims, x86-64-v4, ns (ratio)
+
+| Algorithm | A: libc++ `vector<unsigned char>` | A′: libstdc++ `vector<unsigned char>` | B: libc++ `vector<bool>` | C: libstdc++ `vector<bool>` | Hinnant 2012, B | Hinnant 2012, C |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `find` | 830 (1.0) | 911 (1.0) | 257 (0.31) | 57,123 (62.7) | 0.013 | 1.60 |
+| `count` | 7,796 (1.0) | 5,643 (1.0) | 304 (0.039) | 75,886 (13.4) | 0.044 | 1.02 |
+| `fill` | 1,798 (1.0) | 1,629 (1.0) | 66.6 (0.037) | 63.0 (0.039) | 0.40 | 38.0 |
+| `copy` | 2,197 (1.0) | 2,211 (1.0) | 89.9 (0.041) | 192,154 (86.9) | 0.36 | 34.0 |
+| `swap_ranges` | 3,410 (1.0) | 3,627 (1.0) | 355 (0.10) | 190,975 (52.6) | 0.065 | 4.00 |
+| `rotate` | 2,432 (1.0) | 2,321 (1.0) | 2,189 (0.90) | 183,964 (79.3) | 0.59 | 17.9 |
+| `equal` | 2,156 (1.0) | 1,967 (1.0) | 331 (0.15) | 138,839 (70.6) | 0.016 | 3.33 |
+
+#### `bit_vector`, x86-64-v4, ns (ratio to A or A′)
+
+| Algorithm | D: `std::`, libc++ | D′: `std::`, libstdc++ | E: `bit_`, libc++ | E′: `bit_`, libstdc++ |
+| :-- | --: | --: | --: | --: |
+| `find` | 60,434 (72.8) | 47,927 (52.6) | 130 (0.16) | 169 (0.19) |
+| `count` | 12,080 (1.55) | 58,749 (10.4) | 281 (0.036) | 612 (0.11) |
+| `fill` | 17,828 (9.92) | 118,757 (72.9) | 61.6 (0.034) | 75.3 (0.046) |
+| `copy` | 120,136 (54.7) | 118,745 (53.7) | 86.6 (0.039) | 85.5 (0.039) |
+| `swap_ranges` | 201,559 (59.1) | 216,528 (59.7) | 154 (0.045) | 228 (0.063) |
+| `rotate` | 147,832 (60.8) | 174,662 (75.2) | 1,554 (0.64) | 1,056 (0.45) |
+| `equal` | 94,340 (43.8) | 94,449 (48.0) | 116 (0.054) | 142 (0.072) |
 
 ## Running it
 
 The benchmark is `benchmark/src/sequence/hinnant.cpp`, with the claims at x86-64-v2 in `hinnant_2012.cpp`. Build both
-in Release, once against each standard library, run each with JSON output, and render the tables:
+in Release, with GCC against libstdc++ and with Clang against libc++, run each with JSON output, and render the tables:
 
 ```sh
 cmake --preset ... -DCMAKE_BUILD_TYPE=Release -DXSTD_BITS_BUILD_BENCHMARKS=ON
 cmake --build build --target benchmark.sequence.hinnant benchmark.sequence.hinnant_2012
 build/benchmark/benchmark.sequence.hinnant_2012 --benchmark_repetitions=10 --benchmark_out=stdcxx-v2.json --benchmark_out_format=json
 build/benchmark/benchmark.sequence.hinnant --benchmark_repetitions=10 --benchmark_out=stdcxx-v4.json --benchmark_out_format=json
-# the same again with -DCMAKE_CXX_FLAGS=-stdlib=libc++, writing libcxx-v2.json and libcxx-v4.json
-python3 tools/hinnant-table.py "Clang 22, libstdc++=stdcxx-v4.json" "Clang 22, libc++=libcxx-v4.json" \
+# the same again with Clang and -DCMAKE_CXX_FLAGS=-stdlib=libc++, writing libcxx-v2.json and libcxx-v4.json
+python3 tools/hinnant-table.py "GCC 15, libstdc++=stdcxx-v4.json" "Clang 22, libc++=libcxx-v4.json" \
         --claims stdcxx-v2.json stdcxx-v4.json libcxx-v2.json libcxx-v4.json
 ```
 

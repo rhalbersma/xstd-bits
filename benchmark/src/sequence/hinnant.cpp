@@ -5,65 +5,16 @@
 
 // Hinnant's benchmark, every column but the byte-a-step baseline, which runs in a process of its own.
 
-#include "hinnant.hpp"                                 // bm_copy, bm_count, bm_equal, bm_fill, bm_find, bm_rotate, bm_swap_ranges, std_algorithms
-#include <xstd/bits/bit_algorithm/bit_copy.hpp>        // bit_copy
-#include <xstd/bits/bit_algorithm/bit_count.hpp>       // bit_count
-#include <xstd/bits/bit_algorithm/bit_equal.hpp>       // bit_equal
-#include <xstd/bits/bit_algorithm/bit_fill.hpp>        // bit_fill
-#include <xstd/bits/bit_algorithm/bit_find.hpp>        // bit_find
-#include <xstd/bits/bit_algorithm/bit_rotate.hpp>      // bit_rotate
-#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp> // bit_swap_ranges
-#include <xstd/bits/bit_vector.hpp>                    // bit_vector
-#include <boost/container/vector.hpp>                  // vector
-#include <boost/dynamic_bitset/dynamic_bitset.hpp>     // dynamic_bitset
-#include <benchmark/benchmark.h>                       // BENCHMARK_TEMPLATE, BENCHMARK_MAIN
-#include <cstddef>                                     // ptrdiff_t, size_t
-#include <ranges>                                      // views::iota
-#include <vector>                                      // vector
+#include "hinnant.hpp"                             // bit_algorithms, bm_copy, bm_count, bm_equal, bm_fill, bm_find, bm_rotate, bm_swap_ranges, std_algorithms
+#include <xstd/bits/bit_vector.hpp>                // bit_vector
+#include <boost/container/vector.hpp>              // vector
+#include <boost/dynamic_bitset/dynamic_bitset.hpp> // dynamic_bitset
+#include <benchmark/benchmark.h>                   // BENCHMARK_TEMPLATE, BENCHMARK_MAIN
+#include <cstddef>                                 // ptrdiff_t, size_t
+#include <ranges>                                  // views::iota
+#include <vector>                                  // vector
 
 namespace {
-
-// The bit_ algorithms over bit_vector's iterators, in the classic shape Hinnant called the standard ones in.
-struct bit_algorithms
-{
-        using container = xstd::bit_vector;
-
-        [[nodiscard]] static auto find(container const& c)
-        {
-                return xstd::bit_find(c.begin(), c.end(), true);
-        }
-
-        [[nodiscard]] static auto count(container const& c)
-        {
-                return xstd::bit_count(c.begin(), c.end(), true);
-        }
-
-        static auto fill(container& c)
-                -> void
-        {
-                xstd::bit_fill(c.begin(), c.end(), true);
-        }
-
-        [[nodiscard]] static auto copy(container const& src, container& dst)
-        {
-                return xstd::bit_copy(src.begin(), src.end(), dst.begin());
-        }
-
-        [[nodiscard]] static auto swap_ranges(container& c1, container& c2)
-        {
-                return xstd::bit_swap_ranges(c1.begin(), c1.end(), c2.begin());
-        }
-
-        [[nodiscard]] static auto rotate(container& c)
-        {
-                return xstd::bit_rotate(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(c.size() / 4), c.end());
-        }
-
-        [[nodiscard]] static auto equal(container const& c1, container const& c2)
-        {
-                return xstd::bit_equal(c1.begin(), c1.end(), c2.begin());
-        }
-};
 
 // Boost.DynamicBitset's members where one does the work, else the standard algorithm through its iterators.
 struct dynamic_bitset_members
@@ -130,7 +81,7 @@ using vector_bool_std = hinnant::std_algorithms<std::vector<bool>>;
 using dynamic_bitset_own = dynamic_bitset_members;
 
 using bit_vector_std = hinnant::std_algorithms<xstd::bit_vector>;
-using bit_vector_bit = bit_algorithms;
+using bit_vector_bit = hinnant::bit_algorithms;
 
 } // namespace
 

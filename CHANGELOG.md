@@ -35,10 +35,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
 - `bit_equal` over aligned windows compares every whole block in one `std::ranges::equal`, and a copy or comparison
   that ends where both containers end takes the last block as stored, its unused bits being clear on both sides: over
   100,000 bits, `bit_equal` drops from 125 to 110 ns and `bit_copy` from 88 to 80 ns, level with `boost::dynamic_bitset`.
-- Hinnant's benchmark reports median times, built by Clang against libstdc++ and against libc++ at x86-64-v4, and
+- Hinnant's benchmark reports median times at x86-64-v4, libstdc++ built by GCC and libc++ by Clang, and
   retests his two claims at x86-64-v2, his 2012 machine's level, and at x86-64-v4: the generic algorithms pessimize
   libstdc++'s packed `vector<bool>`, and libc++'s, which carries his word-wise algorithms, exploits it. His 2012 ratios
-  stand beside today's.
+  stand beside today's, and `bit_vector` is retested through the standard algorithms and through the `bit_` ones.
 - Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
 
 ## 0.3.0 (2026-12-19)

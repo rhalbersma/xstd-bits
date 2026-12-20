@@ -8,9 +8,17 @@
 
 // Howard Hinnant's seven algorithms from "On vector<bool>" (2012), each over 100,000 positions, a column a type.
 
-#include <algorithm>             // copy, count, equal, fill, find, rotate, swap_ranges
-#include <benchmark/benchmark.h> // ClobberMemory, DoNotOptimize, State
-#include <cstddef>               // ptrdiff_t, size_t
+#include <xstd/bits/bit_algorithm/bit_copy.hpp>        // bit_copy
+#include <xstd/bits/bit_algorithm/bit_count.hpp>       // bit_count
+#include <xstd/bits/bit_algorithm/bit_equal.hpp>       // bit_equal
+#include <xstd/bits/bit_algorithm/bit_fill.hpp>        // bit_fill
+#include <xstd/bits/bit_algorithm/bit_find.hpp>        // bit_find
+#include <xstd/bits/bit_algorithm/bit_rotate.hpp>      // bit_rotate
+#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp> // bit_swap_ranges
+#include <xstd/bits/bit_vector.hpp>                    // bit_vector
+#include <benchmark/benchmark.h>                       // ClobberMemory, DoNotOptimize, State
+#include <algorithm>                                   // copy, count, equal, fill, find, rotate, swap_ranges
+#include <cstddef>                                     // ptrdiff_t, size_t
 
 namespace hinnant {
 
@@ -59,6 +67,48 @@ struct std_algorithms
         [[nodiscard]] static auto equal(C const& c1, C const& c2)
         {
                 return std::equal(c1.begin(), c1.end(), c2.begin());
+        }
+};
+
+// The bit_ algorithms over bit_vector's iterators, in the classic shape Hinnant called the standard ones in.
+struct bit_algorithms
+{
+        using container = xstd::bit_vector;
+
+        [[nodiscard]] static auto find(container const& c)
+        {
+                return xstd::bit_find(c.begin(), c.end(), true);
+        }
+
+        [[nodiscard]] static auto count(container const& c)
+        {
+                return xstd::bit_count(c.begin(), c.end(), true);
+        }
+
+        static auto fill(container& c)
+                -> void
+        {
+                xstd::bit_fill(c.begin(), c.end(), true);
+        }
+
+        [[nodiscard]] static auto copy(container const& src, container& dst)
+        {
+                return xstd::bit_copy(src.begin(), src.end(), dst.begin());
+        }
+
+        [[nodiscard]] static auto swap_ranges(container& c1, container& c2)
+        {
+                return xstd::bit_swap_ranges(c1.begin(), c1.end(), c2.begin());
+        }
+
+        [[nodiscard]] static auto rotate(container& c)
+        {
+                return xstd::bit_rotate(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(c.size() / 4), c.end());
+        }
+
+        [[nodiscard]] static auto equal(container const& c1, container const& c2)
+        {
+                return xstd::bit_equal(c1.begin(), c1.end(), c2.begin());
         }
 };
 
