@@ -44,6 +44,7 @@ set(cxx_compile_options_warnings
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
         -Wno-zero-as-null-pointer-constant  # triggered by <=> comparisons against 0
+        -Wno-c2y-extensions                 # Clang 22 and later; Google Benchmark's registration macros expand __COUNTER__
     >
     $<$<CXX_COMPILER_ID:GNU>:
         -Wall
