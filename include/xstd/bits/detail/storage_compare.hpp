@@ -6,6 +6,7 @@
 #ifndef XSTD_BITS_DETAIL_STORAGE_COMPARE_HPP
 #define XSTD_BITS_DETAIL_STORAGE_COMPARE_HPP
 
+#include <xstd/bits/detail/block_chunks.hpp>        // find_chunk
 #include <xstd/bits/detail/comparable_readings.hpp> // static_width
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
@@ -56,12 +57,7 @@ template<class R1, class R2>
                 if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
                         return mismatch_in_blocks(x, xf, y, yf, n) == n;
                 } else {
-                        for (auto k = 0UZ; k < n; k += word_digits) {
-                                if (word_at(x, xf + k, xf + n) != word_at(y, yf + k, yf + n)) {
-                                        return false;
-                                }
-                        }
-                        return true;
+                        return not find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool { return word_at(x, xf + k, xf + k + count) != word_at(y, yf + k, yf + k + count); });
                 }
         }
 }
@@ -111,14 +107,20 @@ template<class R1, class R2>
                                 return std::strong_ordering::equal;
                         }
                 }
-                for (auto k = 0UZ; k < n; k += word_digits) {
-                        auto const xw = word_at(x, xf + k, xf + n);
-                        auto const yw = word_at(y, yf + k, yf + n);
-                        if (xw != yw) {
-                                // The first difference decides, and there one side holds true and the other false.
-                                auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
-                                return (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                auto order = std::strong_ordering::equal;
+                find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool {
+                        auto const xw = word_at(x, xf + k, xf + k + count);
+                        auto const yw = word_at(y, yf + k, yf + k + count);
+                        if (xw == yw) {
+                                return false;
                         }
+                        // The first difference decides, and there one side holds true and the other false.
+                        auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
+                        order            = (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                        return true;
+                });
+                if (order != std::strong_ordering::equal) {
+                        return order;
                 }
                 if constexpr (varying_size<R1> or varying_size<R2>) {
                         return n1 <=> n2;

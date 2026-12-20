@@ -282,16 +282,17 @@ template<class Bits>
         constexpr auto digits = Bits::bits_per_block;
         auto const flip       = flip_for<block_type>(value);
         auto run              = 0UZ;
-        for (auto k = 0UZ; k < len; k += digits) {
-                auto const count = std::ranges::min(digits, len - k);
+        auto found            = len;
+        find_chunk<digits>(n, len, [&](std::size_t k, std::size_t count) -> bool {
                 auto const block = static_cast<block_type>(static_cast<block_type>(c.block_at(n + k) ^ flip) & partial_block_mask<block_type>(count));
                 auto const lead  = std::ranges::min(static_cast<std::size_t>(xstd::ranges::countr_one(block)), count);
                 if (run + lead >= want) {
-                        return k - run;
+                        found = k - run;
+                        return true;
                 }
                 if (lead == count) {
                         run += count;
-                        continue;
+                        return false;
                 }
                 // A run inside the block survives the shifted ands; popcount skips the blocks too sparse to hold one.
                 if (want <= count and static_cast<std::size_t>(xstd::ranges::popcount(block)) >= want) {
@@ -302,12 +303,14 @@ template<class Bits>
                                 covered += step;
                         }
                         if (starts != block_type{}) {
-                                return k + xstd::ranges::countr_zero(starts);
+                                found = k + xstd::ranges::countr_zero(starts);
+                                return true;
                         }
                 }
                 run = xstd::ranges::countl_one(shl(block, digits - count));
-        }
-        return len;
+                return false;
+        });
+        return found;
 }
 
 } // namespace xstd::bits::detail

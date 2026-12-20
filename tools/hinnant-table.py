@@ -15,7 +15,7 @@ import json
 import sys
 
 ALGORITHMS = ["find", "count", "fill", "copy", "swap_ranges", "rotate", "equal"]
-COLUMNS = ["bytes_std", "unpacked_std", "vector_bool_std", "bit_vector_std", "bit_vector_bit"]
+COLUMNS = ["bytes_std", "unpacked_std", "vector_bool_std", "dynamic_bitset_own", "bit_vector_std", "bit_vector_bit"]
 
 # Hinnant's 2012 ratios: a word at a time, then a bit at a time, against his unpacked baseline.
 HINNANT = {
@@ -54,8 +54,8 @@ def main() -> int:
     for label, path in toolchains:
         t = times(path)
         print(f"#### {label}\n")
-        print("| Algorithm | `vector<unsigned char>`, µs | Boost `vector<bool>` | `std::vector<bool>` | `std::` on `bit_vector` | `bit_` on `bit_vector` | Hinnant 2012, word | Hinnant 2012, bit |")
-        print("| :-- | --: | --: | --: | --: | --: | --: | --: |")
+        print("| Algorithm | `vector<unsigned char>`, µs | Boost `vector<bool>` | `std::vector<bool>` | Boost `dynamic_bitset` | `std::` on `bit_vector` | `bit_` on `bit_vector` | Hinnant 2012, word | Hinnant 2012, bit |")
+        print("| :-- | --: | --: | --: | --: | --: | --: | --: | --: |")
         for a in ALGORITHMS:
             base = t[(a, COLUMNS[0])]
             cells = [f"`{a}`", f"{base:.1f}"] + [ratio(t[(a, c)] / base) for c in COLUMNS[1:]]

@@ -27,19 +27,41 @@ Each test is his, over 100,000 positions:
 | `vector<unsigned char>` | `std::vector<unsigned char>`, one byte a position | `std::` |
 | Boost `vector<bool>` | `boost::container::vector<bool>`, one `bool` a byte | `std::` |
 | `std::vector<bool>` | `std::vector<bool>`, packed | `std::`, as the standard library ships them |
+| Boost `dynamic_bitset` | `boost::dynamic_bitset<>`, packed | its own members, as translated below |
 | `std::` on `bit_vector` | `xstd::bit_vector` | `std::`, a proxy at a time through its iterators |
 | `bit_` on `bit_vector` | `xstd::bit_vector` | `xstd::bit_find` and the rest, in the classic shape his tests call |
 
 The first two columns are unpacked. `std::vector<unsigned char>` is how a user writes that sequence today, and
 Boost.Container, which does not specialize `vector<bool>`, gives the same layout under the name Hinnant had to call
 hypothetical. `std::vector<bool>` is what a user of the standard library has: libc++ adapts several of these
-algorithms to its words, following Hinnant's own work, and libstdc++ adapts only `fill`. The last two run the
-same packed container through the standard algorithms and through this library's.
+algorithms to its words, following Hinnant's own work, and libstdc++ adapts only `fill`. Boost.DynamicBitset is
+the packed alternative most users reach for, and its word-wise operations are members rather than algorithms. The
+last two run the same packed container through the standard algorithms and through this library's.
 
 Each cell is the median time over ten repetitions divided by the `vector<unsigned char>` column's, so below 1 is
 faster than the unpacked sequence. Hinnant's two packed columns stand beside ours.
 
+### Translating the tests to `dynamic_bitset`
+
+Its members work on the whole bitset, which is what Hinnant's tests ask for, so each test takes the member that does
+the same work. Where none does, the column moves one bit at a time.
+
+| Algorithm | `dynamic_bitset` | Word-wise |
+| :-- | :-- | :-- |
+| `find` | `c.find_first()` | yes |
+| `count` | `c.count()` | yes |
+| `fill` | `c.set()` | yes |
+| `copy` | `c2 = c1` | yes |
+| `swap_ranges` | a loop swapping `c1[i]` and `c2[i]` | no: its `swap` exchanges the two buffers in constant time, which moves no bits, and `std::swap_ranges` does not compile, as its bit reference has no `swap` |
+| `rotate` | `c = (c >> c.size() / 4) \| (c << (c.size() - c.size() / 4))` | yes, through two temporaries |
+| `equal` | `c1 == c2` | yes |
+
+None of these members takes a subrange: `find_first` and `find_next` search from a position to the end, and `count`,
+assignment and `==` take the whole bitset. The other columns' algorithms take any window, as the standard ones do.
+
 ## Results
+
+One table per toolchain: GCC with libstdc++, Clang with libc++, and MSVC with its own standard library.
 
 RESULTS
 

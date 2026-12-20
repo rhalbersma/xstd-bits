@@ -9,6 +9,7 @@
 #include <xstd/bits/detail/block_chunks.hpp> // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/shift.hpp>        // partial_block_mask, shl, shr
 #include <xstd/ints/limits.hpp>              // numeric_limits
+#include <algorithm>                         // ranges::copy, ranges::copy_backward
 #include <array>                             // array
 #include <concepts>                          // convertible_to, invocable, same_as
 #include <cstddef>                           // size_t
@@ -106,32 +107,67 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
                                         return before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size());
                                 }
                         };
+                        // Blocks a word or less apart move in one loop whose offsets are constants, so it vectorizes.
+                        auto const near = [&] -> bool {
+                                if consteval {
+                                        return false;
+                                } else {
+                                        auto const blocks = to.data();
+                                        auto const delta  = blocks - from.data();
+                                        auto const joined = [&](block_type const* at, std::size_t k) -> block_type { return static_cast<block_type>(shr(at[k], shift) | shl(at[k + 1UZ], up)); };
+                                        if (delta == 0 and shift != 0UZ) {
+                                                for (auto const k : std::views::iota(0UZ, whole)) {
+                                                        blocks[k] = joined(blocks, k);
+                                                }
+                                        } else if (delta == -1 and shift == 0UZ) {
+                                                std::ranges::copy(from.first(whole), blocks);
+                                        } else if (delta == -1) {
+                                                auto const above = blocks + 1;
+                                                for (auto const k : std::views::iota(0UZ, whole)) {
+                                                        blocks[k] = joined(above, k);
+                                                }
+                                        } else if (delta == 1 and shift == 0UZ) {
+                                                std::ranges::copy_backward(from.first(whole), blocks + whole);
+                                        } else if (delta == 1) {
+                                                // Ascending, with the block below carried over before it is written.
+                                                auto below = from[0UZ];
+                                                for (auto const k : std::views::iota(0UZ, whole)) {
+                                                        auto const here = blocks[k];
+                                                        blocks[k]       = static_cast<block_type>(shr(below, shift) | shl(here, up));
+                                                        below           = here;
+                                                }
+                                        } else {
+                                                return delta == 0;
+                                        }
+                                        return true;
+                                }
+                        };
                         if (not overlaps()) {
                                 // Apart, either order writes the same blocks; compilers vectorize the ascending one.
                                 if (shift == 0UZ) {
-                                        for (auto const k : std::views::iota(0UZ, whole)) {
-                                                to[k] = from[k];
-                                        }
+                                        std::ranges::copy(from, to.begin());
                                 } else {
                                         for (auto const k : std::views::iota(0UZ, whole)) {
                                                 to[k] = static_cast<block_type>(shr(from[k], shift) | shl(from[k + 1UZ], up));
                                         }
                                 }
-                        } else if constexpr (Backward) {
-                                auto k = whole;
-                                for (; chunk <= k; k -= chunk) {
-                                        move(k - chunk, chunk);
-                                }
-                                if (k != 0UZ) {
-                                        move(0UZ, k);
-                                }
-                        } else {
-                                auto k = 0UZ;
-                                for (; k + chunk <= whole; k += chunk) {
-                                        move(k, chunk);
-                                }
-                                if (k < whole) {
-                                        move(k, whole - k);
+                        } else if (not near()) {
+                                if constexpr (Backward) {
+                                        auto k = whole;
+                                        for (; chunk <= k; k -= chunk) {
+                                                move(k - chunk, chunk);
+                                        }
+                                        if (k != 0UZ) {
+                                                move(0UZ, k);
+                                        }
+                                } else {
+                                        auto k = 0UZ;
+                                        for (; k + chunk <= whole; k += chunk) {
+                                                move(k, chunk);
+                                        }
+                                        if (k < whole) {
+                                                move(k, whole - k);
+                                        }
                                 }
                         }
                 }

@@ -22,6 +22,13 @@ by what a user of the library meets. The numbers are this repository's pull requ
   at a time: an equal over 100,000 bits drops from 3.6 to 0.17 µs under Clang.
 - `bit_search` tests a block's worth of starting positions at once, from 311 to 12.5 µs, and `bit_search_n` skips the
   blocks with no aligned lane a run would need, from 209 to 0.19 µs.
+- Where whole blocks line up, the copies hand the middle to `std::ranges::copy` and the comparisons to
+  `std::ranges::equal`, over stretches that double, so the standard libraries' `memmove` and `memcmp` run it: a copy of
+  100,000 bits drops from 0.19 to 0.09 µs and an equal from 0.18 to 0.13 µs, level with `boost::dynamic_bitset`.
+- A copy or shift within one container by less than a word moves its blocks in one loop at a constant offset, which
+  vectorizes: `bit_shift_right` by 37 of 100,000 bits drops from 0.82 to 0.21 µs under Clang. Insertion and erasure
+  move their gaps, and `bit_for_each` and its kin walk their windows, a whole block at a time between masked ends.
+- Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
 
 ## 0.3.0 (2026-12-19)
 

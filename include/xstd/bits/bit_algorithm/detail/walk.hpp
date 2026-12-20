@@ -6,6 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 
+#include <xstd/bits/detail/block_chunks.hpp>        // for_each_chunk, for_each_chunk_down
 #include <xstd/bits/detail/key_order.hpp>           // descends
 #include <xstd/bits/detail/ownership.hpp>           // reads_keys, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // first_position
@@ -81,14 +82,13 @@ template<class Bits, class F>
 constexpr auto walk_bools_up(Bits const& c, std::size_t n, std::size_t len, F& f)
         -> void
 {
-        using block_type      = Bits::block_type;
-        constexpr auto digits = Bits::bits_per_block;
-        for (auto k = 0UZ; k < len; k += digits) {
+        using block_type = Bits::block_type;
+        for_each_chunk<Bits::bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void {
                 auto const block = c.block_at(n + k);
-                for (auto const i : std::views::iota(0UZ, std::ranges::min(digits, len - k))) {
+                for (auto const i : std::views::iota(0UZ, count)) {
                         f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
                 }
-        }
+        });
 }
 
 // The mirror, the last bool first, its block's bits from the top.
@@ -96,16 +96,13 @@ template<class Bits, class F>
 constexpr auto walk_bools_down(Bits const& c, std::size_t n, std::size_t len, F& f)
         -> void
 {
-        using block_type      = Bits::block_type;
-        constexpr auto digits = Bits::bits_per_block;
-        auto const chunks     = (len + digits - 1UZ) / digits;
-        for (auto j = chunks - 1UZ; j < chunks; --j) {
-                auto const block = c.block_at(n + (j * digits));
-                auto const count = std::ranges::min(digits, len - (j * digits));
+        using block_type = Bits::block_type;
+        for_each_chunk_down<Bits::bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void {
+                auto const block = c.block_at(n + k);
                 for (auto i = count - 1UZ; i < count; --i) {
                         f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
                 }
-        }
+        });
 }
 
 // Every element of r handed to f by value, in the order r iterates or, Reverse, against it.

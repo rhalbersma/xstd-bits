@@ -11,6 +11,7 @@
 #include <xstd/bits/detail/assert.hpp>                       // XSTD_BITS_ASSERT
 #include <xstd/bits/detail/bit_block_container.hpp>          // bit_block_container_type
 #include <xstd/bits/detail/bit_blocks.hpp>                   // bit_blocks
+#include <xstd/bits/detail/block_chunks.hpp>                 // for_each_chunk, for_each_chunk_down
 #include <xstd/bits/detail/borrowed_bits.hpp>                // borrow_bits, borrowable_block, borrowable_blocks, borrowed_bits_t
 #include <xstd/bits/detail/comparisons.hpp>                  // three_way
 #include <xstd/bits/detail/from_blocks.hpp>                  // from_blocks_t
@@ -1277,15 +1278,9 @@ private:
                 m_bits.resize(bits_type::check_addressable_width(bits_type::width_sum(width, n)));
                 // A capacity of nought has no tail to shift, rather than through a loop that cannot go round.
                 if constexpr (not bits_type::has_zero_capacity) {
-                        using block_type      = bits_type::block_type;
-                        constexpr auto digits = bits_type::bits_per_block;
-                        auto const tail       = width - pos;
+                        using block_type = bits_type::block_type;
                         // Top block first, so that each write lands above every read still to come.
-                        for (auto k = 0UZ; k < tail; k += digits) {
-                                auto const count = std::ranges::min(digits, tail - k);
-                                auto const from  = pos + tail - k - count;
-                                m_bits.block_at(from + n, m_bits.block_at(from), partial_block_mask<block_type>(count));
-                        }
+                        for_each_chunk_down<bits_type::bits_per_block>(pos + n, width - pos, [&](std::size_t k, std::size_t count) -> void { m_bits.block_at(pos + n + k, m_bits.block_at(pos + k), partial_block_mask<block_type>(count)); });
                 }
         }
 
@@ -1297,13 +1292,9 @@ private:
                 auto const width = size();
                 // A capacity of nought has no tail to shift, rather than through a loop that cannot go round.
                 if constexpr (not bits_type::has_zero_capacity) {
-                        using block_type      = bits_type::block_type;
-                        constexpr auto digits = bits_type::bits_per_block;
+                        using block_type = bits_type::block_type;
                         // In place and ascending, each write below every read still to come, so nothing is allocated.
-                        for (auto k = 0UZ; k < width - last; k += digits) {
-                                auto const count = std::ranges::min(digits, width - last - k);
-                                m_bits.block_at(pos + k, m_bits.block_at(last + k), partial_block_mask<block_type>(count));
-                        }
+                        for_each_chunk<bits_type::bits_per_block>(pos, width - last, [&](std::size_t k, std::size_t count) -> void { m_bits.block_at(pos + k, m_bits.block_at(last + k), partial_block_mask<block_type>(count)); });
                 }
                 m_bits.resize(width - (last - pos));
         }
@@ -1335,11 +1326,8 @@ private:
         constexpr auto blit_at(size_type pos, SBits const& src, size_type first, size_type count) noexcept
                 -> void
         {
-                using block_type      = bits_type::block_type;
-                constexpr auto digits = bits_type::bits_per_block;
-                for (auto k = 0UZ; k < count; k += digits) {
-                        m_bits.block_at(pos + k, src.block_at(first + k), partial_block_mask<block_type>(std::ranges::min(digits, count - k)));
-                }
+                using block_type = bits_type::block_type;
+                for_each_chunk<bits_type::bits_per_block>(pos, count, [&](std::size_t k, std::size_t chunk) -> void { m_bits.block_at(pos + k, src.block_at(first + k), partial_block_mask<block_type>(chunk)); });
         }
 
         // Head, middle and tail rebuilt aside, then moved in, which unlike a small vector's swap never allocates.

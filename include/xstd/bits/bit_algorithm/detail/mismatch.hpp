@@ -11,7 +11,6 @@
 #include <xstd/bits/detail/mismatch_in_blocks.hpp> // mismatch_in_blocks, side_by_side_blocks
 #include <xstd/bits/detail/shift.hpp>              // partial_block_mask, shr
 #include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
-#include <algorithm>                               // min
 #include <cstddef>                                 // size_t
 
 namespace xstd::bits::detail {
@@ -71,9 +70,10 @@ template<class X, class Y>
                 return len;
         }
         auto const starts = len - m + 1UZ;
-        for (auto k = 0UZ; k < starts; k += digits) {
+        auto found        = len;
+        find_chunk<digits>(i, starts, [&](std::size_t k, std::size_t count) -> bool {
                 // Each bit stands for one start, and each pattern position clears the starts that disagree there.
-                auto alive   = partial_block_mask<block_type>(std::ranges::min(digits, starts - k));
+                auto alive   = partial_block_mask<block_type>(count);
                 auto pattern = pattern_block_type{};
                 for (auto p = 0UZ; p < m and alive != block_type{}; ++p) {
                         if (p % pdigits == 0UZ) {
@@ -82,11 +82,13 @@ template<class X, class Y>
                         auto const want = (shr(pattern, p % pdigits) & pattern_block_type{1}) != pattern_block_type{} ? static_cast<block_type>(~block_type{}) : block_type{};
                         alive           = static_cast<block_type>(alive & static_cast<block_type>(~static_cast<block_type>(x.block_at(i + k + p) ^ want)));
                 }
-                if (alive != block_type{}) {
-                        return k + xstd::ranges::countr_zero(alive);
+                if (alive == block_type{}) {
+                        return false;
                 }
-        }
-        return len;
+                found = k + xstd::ranges::countr_zero(alive);
+                return true;
+        });
+        return found;
 }
 
 } // namespace xstd::bits::detail

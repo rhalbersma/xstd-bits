@@ -8,7 +8,7 @@
 
 #include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl, shr
 #include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
-#include <algorithm>                            // min
+#include <algorithm>                            // min, ranges::equal
 #include <concepts>                             // same_as
 #include <cstddef>                              // size_t
 #include <limits>                               // numeric_limits
@@ -41,6 +41,16 @@ template<bool Aligned, class Block>
                 }
         };
         auto k = 0UZ;
+        if constexpr (Aligned) {
+                // Standard libraries compare unsigned blocks with memcmp, and stretches that double keep its calls few.
+                for (auto stretch = 64UZ; k < whole; stretch *= 2UZ) {
+                        auto const count = std::min(stretch, whole - k);
+                        if (not std::ranges::equal(xs.subspan(k, count), ys.subspan(k, count))) {
+                                break;
+                        }
+                        k += count;
+                }
+        }
         // A group's differences or'd together before one test: a test per block keeps the scan off the vector unit.
         for (; k + group <= whole; k += group) {
                 auto any = Block{};
