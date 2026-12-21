@@ -12,56 +12,56 @@ take = [
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked2 == _Range_verifiable_v<set<int>::iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked2 == _Range_verifiable_v<set<int>::const_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked2 == _Range_verifiable_v<set<int>::reverse_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(stl_checked2 == _Range_verifiable_v<set<int>::const_reverse_iterator>);"
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(test_unwrappable<set<int>::iterator, true>());"
 drop = true
 departure = "the MSVC STL's internal _Unwrappable_v, true only for the iterators it unwraps"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(test_unwrappable<set<int>::const_iterator, true>());"
 drop = true
 departure = "the MSVC STL's internal _Unwrappable_v, true only for the iterators it unwraps"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(test_unwrappable<set<int>::reverse_iterator, true>());"
 drop = true
 departure = "the MSVC STL's internal _Unwrappable_v, true only for the iterators it unwraps"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev10_709168_marking_iterators_as_checked/test.compile.pass.cpp"
-sha256 = "1b28f193ecf360cb759335c8235fa94c1abe205a2841c36f9a47ec4dd1dc0d4d"
+sha256 = "f3e74ee9d94b8fd7dce945e5b4cedefed57cf76435d1e68759c254fa9e656ad7"
 line = "STATIC_ASSERT(test_unwrappable<set<int>::const_reverse_iterator, true>());"
 drop = true
 departure = "the MSVC STL's internal _Unwrappable_v, true only for the iterators it unwraps"
@@ -80,7 +80,7 @@ paragraph = "the MSVC STL's internal unwrapping, _Unwrapped and _Unwrappable_sen
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0896R4_ranges_range_machinery/test.cpp"
-sha256 = "7478f5a6fe7285d61e75ac3438c7a520e70af38f7cf144741821c574a809773a"
+sha256 = "8a21ea56d94b74d5869758edd57316ff6201e30ffb127c5402eb81432f3c0c22"
 line = "static_assert(test_std_container<std::set<int>, std::bidirectional_iterator_tag>());"
 to = "static_assert(test_begin<std::set<int>>() && test_end<std::set<int>>() && test_rbegin<std::set<int>>() && test_rend<std::set<int>>() && test_size<std::set<int>, std::size_t>() && test_empty<std::set<int>, true>() && !ranges::view<std::set<int>> && test_begin<std::set<int> const>() && test_end<std::set<int> const>() && test_rbegin<std::set<int> const>() && test_rend<std::set<int> const>() && test_size<std::set<int> const, std::size_t>() && test_empty<std::set<int> const, true>());"
 departure = "const_reference is the bit set's own proxy, so ranges::cbegin, cend, crbegin and crend wrap its iterators in basic_const_iterator; the container's other range accesses are kept"
@@ -100,21 +100,21 @@ paragraph = "[set.overview]: the bit set's value_type is its key, std::size_t, s
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P2286R8_text_formatting_range_set/test.cpp"
-sha256 = "b5de4e2ad352a344845e9ece4d29e42973169bff638bd0c5c358eb0a2e28078f"
+sha256 = "1236b0b4932c3dd056f10babdfbf3a5f9f0dcf9b072974fbd4a4c53f2e138811"
 line = "test_int<CharT>(check, check_exception, adaptor{set{1, 42, 2, -42}});"
 to = "(void) check; (void) check_exception;"
 departure = "the bit set's keys are std::size_t, which -42 is not, and set{...} deduces the standard set, which the adaptor no longer holds"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/VSO_0000000_instantiate_containers/test.compile.pass.cpp"
-sha256 = "690dfaa178c5a86134618366a36bd40526bc843bc817dd1b877fdff305357b80"
+sha256 = "a622586e867bb5212b221bb4befdbfcad3f318d65870bfe0e09bcdcd6ba3f187"
 line = "std::erase_if(value, pr1);"
 to = "if constexpr (is_same_v<T, set<int>>) { xstd::erase_if(value, pr1); } else { std::erase_if(value, pr1); }"
 departure = "erase_if is xstd's, called qualified as the test calls std's, so that no argument-dependent lookup completes its predicate's type"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/VSO_0000000_instantiate_containers/test.compile.pass.cpp"
-sha256 = "690dfaa178c5a86134618366a36bd40526bc843bc817dd1b877fdff305357b80"
+sha256 = "a622586e867bb5212b221bb4befdbfcad3f318d65870bfe0e09bcdcd6ba3f187"
 line = "std::erase_if(value, validating_falsity{});"
 to = "if constexpr (is_same_v<T, set<int>>) { xstd::erase_if(value, validating_falsity{}); } else { std::erase_if(value, validating_falsity{}); }"
 departure = "erase_if is xstd's, called qualified as the test calls std's, so that no argument-dependent lookup completes its predicate's type"

@@ -30,7 +30,7 @@ rewrite = [
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/modifiers/insert/append_range.cc"
-sha256 = "aaa3ca66e33aac53b5c8859b6bba8f5e9ea8d1fa9b091e69dd9424271527bb1d"
+sha256 = "83d5ad606016b7e1e57aa562ff10d8a3acf2f294fd17bb95816199333438a9ff"
 line = "static_assert( test_constexpr() );"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -58,7 +58,7 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/reference.swap.pass.cpp"
-sha256 = "61152ce772dcfb1ff7ac8f64e0d270416a4bb27f2317fbcfccfb2d15414aee2d"
+sha256 = "e88c28c8327871338aa6d655ffae9c68dcb648b698be1c45907708920a5d6fad"
 line = "static_assert(tests());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -128,7 +128,7 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/construct_size.pass.cpp"
-sha256 = "cadd143ad1be3268aa333f3240255cae78980589795db98fbc680735fba9b93b"
+sha256 = "77edfa17212e5d9084f98b77e2478cec35bc07e750970e1219105ab7ccb720e8"
 line = "static_assert(tests());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -149,14 +149,14 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/emplace.pass.cpp"
-sha256 = "a95b4892a7f16e33b4f4c6798b10212012268a623446843db3e5859d815a6861"
+sha256 = "da74c7e0c7d2a56522745237a2cd9bf73bb94f91d638f82cbef61953dfc3f743"
 line = "static_assert(tests());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/emplace_back.pass.cpp"
-sha256 = "f5c231ec0d5b5fb9e7c16948eeecce4ba9bd9723e5ad75b47ea9c02699b984c5"
+sha256 = "2114e98de89431caa67518be7485b38945cea716fadaee6cfc832e362a104ce9"
 line = "static_assert(tests());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -219,7 +219,7 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/insert_range.pass.cpp"
-sha256 = "74eee090d5000e2a38e986e39895e7b29b944e3dbde136aedb6787ed56640152"
+sha256 = "cfc17f6714957c380d01f0644cd07b1d0eca67fdc6382a526aa797e054dcd550"
 line = "static_assert(test());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -303,7 +303,7 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/containers/sequences/vector.bool/swap.pass.cpp"
-sha256 = "314da3d047e13a898b74c6a92b7eceaa3b41448b245e17a2768be25b88a0b4cd"
+sha256 = "9f73f57ed3c4e06036c699ab0eeedb05368304eaab8bd6c49e3de863c5968cce"
 line = "static_assert(tests());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -362,7 +362,7 @@ paragraph = "[container.alloc.reqmts]: the allocator is the storage's, Boost's s
 
 [[libcxx.expect]]
 file = "libcxx/test/std/containers/sequences/vector.bool/ctor_exceptions.pass.cpp"
-sha256 = "f0a3662fb27d1b091f912dc20e1bd77beeab941b1f68f293d748463457a1eadd"
+sha256 = "9ca34bf937426b8b0a197ee0f25969c1d3bd4f777907d4cf5bf9d5cf4672ff07"
 fails = "compile"
 paragraph = "[container.alloc.reqmts]: the allocator is the storage's, Boost's small_vector allocator of blocks, and takes none of the test's allocators of bool"
 
@@ -374,7 +374,7 @@ paragraph = "[containers]: Boost's small_vector is not usable in a constant expr
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/cmp_c++20.cc"
-sha256 = "1804758f43e81f6b95e02a6b13affbf3d368bbd800f5b496b0a641392c71118c"
+sha256 = "faf96611c3e03cf220d8024e3b4dce376012e3519ff73151b669333919135d18"
 fails = "compile"
 paragraph = "[containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it"
 
@@ -410,7 +410,7 @@ paragraph = "[containers]: Boost's small_vector is not usable in a constant expr
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/modifiers/swap/constexpr.cc"
-sha256 = "830691ce96813b0107a07c691d6f37f0cf3e0bf2776cf33715aeeec608767737"
+sha256 = "bb3761002509813f7d6c0a84bc4c3582e16bcbc9d83dd6f1c0eeea70845e2643"
 fails = "compile"
 paragraph = "[containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it"
 
@@ -426,7 +426,7 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
-sha256 = "7a9d4f5ed8c151cdcd65b8d3c3ba09d9ae12f926a284b4690cd19fcbfb9f58a6"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
 line = "static_assert(test());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -524,49 +524,49 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_copyable_views());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_move_only_views());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_c_array());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_lvalue_vector());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1614R2_spaceship/test.cpp"
-sha256 = "a07edb1d484035aa4a918239c473fcdfc177cc0e63971463c8bbb6f909727a38"
+sha256 = "0abc9beae07c092dd20b17f8ec463ea87bfd9a42748bd695d877fdba2dc3b246"
 line = "static_assert(test_vector());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P2165R4_tuple_like_pair/test.cpp"
-sha256 = "368134487c675ead699f6c08610c32f381f179d85577f82ca141d12d5a15f26f"
+sha256 = "55d47615346e40dcd79833e168713ad39110eeb5eac31669105b673ca7611491"
 line = "static_assert(test_pair_like_const_assignment<BinaryArray>());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P2165R4_tuple_like_pair/test.cpp"
-sha256 = "368134487c675ead699f6c08610c32f381f179d85577f82ca141d12d5a15f26f"
+sha256 = "55d47615346e40dcd79833e168713ad39110eeb5eac31669105b673ca7611491"
 line = "static_assert(test_pair_like_const_assignment<BinaryTuple>());"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
@@ -650,21 +650,21 @@ departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_vector_bool(0, R{some_ints}, some_ints));"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_vector_bool(5, R{some_ints}, other_short_result));"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1206R7_vector_insert_range/test.cpp"
-sha256 = "07edc91415d6a3e11fba4a46c0d35e60408aa65d83fd97fda071e27046682322"
+sha256 = "97533ab694dc83ffa4bf27ca51db376d7af1fffad93007dd3bd4529b61396693"
 line = "static_assert(test_vector_bool(11, R{some_ints}, other_long_result));"
 drop = true
 departure = "Boost's small_vector is not usable in a constant expression"

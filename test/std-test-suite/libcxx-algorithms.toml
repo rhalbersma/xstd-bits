@@ -28,7 +28,7 @@ departure = "libc++'s word-wise algorithms over its own __bit_iterator"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/ranges.swap_ranges.pass.cpp"
-sha256 = "e3e399398efac2044031b0e1b4ecd06802d9e8fba96fe295e900622574682176"
+sha256 = "fb0582f6d9ac18c1b35a24f4ba621cbfb36a828dc109e8080ac8268eb2e03d71"
 line = "static_assert(test());"
 drop = true
 departure = "libc++'s word-wise algorithms over its own __bit_iterator"
