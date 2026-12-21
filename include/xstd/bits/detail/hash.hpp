@@ -11,11 +11,13 @@
 #include <xstd/bits/detail/ownership.hpp>  // owner, reads, set_reading_tag, storage_access
 #include <xstd/bits/detail/shift.hpp>      // shr
 #include <boost/hash2/endian.hpp>          // endian
-#include <algorithm>                       // min
+#include <algorithm>                       // min, transform
 #include <array>                           // array
 #include <concepts>                        // derived_from, integral
 #include <cstddef>                         // size_t
 #include <cstdint>                         // uint64_t
+#include <functional>                      // bit_or
+#include <numeric>                         // transform_reduce
 #include <ranges>                          // contiguous_range, data, iota, range_value_t, size, sized_range
 #include <span>                            // dynamic_extent, span
 #include <type_traits>                     // make_unsigned_t, remove_cvref_t
@@ -30,10 +32,10 @@ constexpr auto append_integral(Hash& h, Flavor const& /* f */, T x)
 {
         auto const value = static_cast<std::uint64_t>(static_cast<std::make_unsigned_t<T>>(x));
         auto bytes       = std::array<unsigned char, sizeof(T)>{};
-        for (auto const i : std::views::iota(0UZ, sizeof(T))) {
+        std::ranges::transform(std::views::iota(0UZ, sizeof(T)), bytes.begin(), [&](std::size_t i) -> unsigned char {
                 auto const position = Flavor::byte_order == boost::hash2::endian::big ? sizeof(T) - 1UZ - i : i;
-                bytes[i]            = static_cast<unsigned char>(value >> (bits_per_byte * position));
-        }
+                return static_cast<unsigned char>(value >> (bits_per_byte * position));
+        });
         h.update(bytes.data(), bytes.size());
 }
 
@@ -60,11 +62,8 @@ template<class Blocks>
                 constexpr auto bytes_per_string_block = bools_per_block / bits_per_byte;
                 auto const first                      = k * bytes_per_string_block;
                 auto const last                       = std::ranges::min(first + bytes_per_string_block, std::ranges::size(blocks) * bytes_per_block<Blocks>);
-                auto block                            = std::uint64_t{0};
-                for (auto const j : std::views::iota(first, last)) {
-                        block |= static_cast<std::uint64_t>(block_byte(blocks, j)) << (bits_per_byte * (j - first));
-                }
-                return block;
+                auto const indices                    = std::views::iota(first, last);
+                return std::transform_reduce(indices.begin(), indices.end(), std::uint64_t{0}, std::bit_or{}, [&](std::size_t j) -> std::uint64_t { return static_cast<std::uint64_t>(block_byte(blocks, j)) << (bits_per_byte * (j - first)); });
         }
 }
 
@@ -124,9 +123,7 @@ constexpr auto assemble_bit_bytes(Hash& h, Blocks const& blocks, std::size_t n)
         auto buffer = std::array<unsigned char, assembly_bytes>();
         for (auto first = 0UZ; first < n; first += assembly_bytes) {
                 auto const count = std::ranges::min(assembly_bytes, n - first);
-                for (auto const j : std::views::iota(0UZ, count)) {
-                        buffer[j] = block_byte(blocks, first + j);
-                }
+                std::ranges::transform(std::views::iota(first, first + count), buffer.begin(), [&](std::size_t j) -> unsigned char { return block_byte(blocks, j); });
                 h.update(buffer.data(), count);
         }
 }
