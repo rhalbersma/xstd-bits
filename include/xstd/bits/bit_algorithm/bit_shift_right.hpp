@@ -42,6 +42,13 @@ constexpr auto bit_shift_right(R&& r, std::ranges::range_difference_t<R> n) noex
                 auto&& c     = storage_access::bits(r);
                 auto const s = bits::detail::first_position(r);
                 auto const z = static_cast<std::size_t>(last - first);
+                // A window over all of its storage takes the storage's own shift, as a whole sequence does.
+                if constexpr (requires { c <<= m; }) {
+                        if (s == 0UZ and z == c.size()) {
+                                c <<= m;
+                                return {first + n, last};
+                        }
+                }
                 bits::detail::copy_bools<true>(c, s + m, c, s, z - m);
                 c.set(s, m, false);
         }

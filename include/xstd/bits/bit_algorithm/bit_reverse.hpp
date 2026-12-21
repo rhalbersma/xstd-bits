@@ -24,7 +24,17 @@ constexpr auto bit_reverse(R&& r) noexcept
         if constexpr (bits::detail::whole_sequence<R> and requires { storage_access::bits(r).reverse(); }) {
                 storage_access::bits(r).reverse();
         } else {
-                bits::detail::reverse_bools(storage_access::bits(r), bits::detail::first_position(r), std::ranges::size(r));
+                auto&& c       = storage_access::bits(r);
+                auto const s   = bits::detail::first_position(r);
+                auto const len = std::ranges::size(r);
+                // A window over all of its storage takes the storage's own reversal, as a whole sequence does.
+                if constexpr (requires { c.reverse(); }) {
+                        if (s == 0UZ and len == c.size()) {
+                                c.reverse();
+                                return std::ranges::borrowed_iterator_t<R>(std::ranges::end(r));
+                        }
+                }
+                bits::detail::reverse_bools(c, s, len);
         }
         return std::ranges::borrowed_iterator_t<R>(std::ranges::end(r));
 }

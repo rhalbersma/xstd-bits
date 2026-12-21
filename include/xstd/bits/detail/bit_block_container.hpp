@@ -33,7 +33,7 @@
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, shift_left, shift_right
+#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, shift_left, shift_right, transform
 #include <array>                                             // array
 #include <bit>                                               // has_single_bit
 #include <cassert>                                           // assert
@@ -41,7 +41,7 @@
 #include <cstddef>                                           // ptrdiff_t, size_t
 #include <cstdint>                                           // uint64_t
 #include <functional>                                        // plus
-#include <iterator>                                          // prev
+#include <iterator>                                          // make_reverse_iterator, prev
 #include <limits>                                            // numeric_limits
 #include <memory>                                            // allocator_traits
 #include <new>                                               // bad_alloc
@@ -1106,19 +1106,12 @@ public:
                                 std::shift_right(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
                         } else {
                                 auto const R_shift = bits_per_block - L_shift;
-                                if (n_blocks == 0UZ) {
-                                        // Each block from itself and the one below: one fixed offset, so it vectorizes.
-                                        for (auto i = last_block(); 0UZ < i; --i) {
-                                                m_blocks[i] = static_cast<block_type>(shl(m_blocks[i], L_shift) | shr(m_blocks[i - 1UZ], R_shift));
-                                        }
-                                        m_blocks[0] = shl(m_blocks[0], L_shift);
-                                } else {
-                                        for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {
-                                                // Read one block lower: the splice of [i - n_blocks - 1, i - n_blocks].
-                                                m_blocks[i] = straddled_block(i - n_blocks - 1UZ, L_shift, R_shift);
-                                        }
-                                        m_blocks[n_blocks] = shl(m_blocks[0], L_shift);
-                                }
+                                auto const blocks  = std::ranges::begin(m_blocks);
+                                auto const top     = std::ranges::end(m_blocks);
+                                auto const from    = top - static_cast<std::ptrdiff_t>(n_blocks);
+                                // Top down, so each block reads only unwritten ones, n_blocks and n_blocks + 1 below.
+                                std::transform(std::make_reverse_iterator(from), std::make_reverse_iterator(blocks + 1), std::make_reverse_iterator(from - 1), std::make_reverse_iterator(top), [=](block_type hi, block_type lo) noexcept -> block_type { return static_cast<block_type>(shl(hi, L_shift) | shr(lo, R_shift)); });
+                                blocks[static_cast<std::ptrdiff_t>(n_blocks)] = shl(blocks[0], L_shift);
                         }
                         std::ranges::fill_n(std::ranges::begin(m_blocks), static_cast<std::ptrdiff_t>(n_blocks), zero);
                 }
@@ -1154,19 +1147,12 @@ public:
                                 std::shift_left(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
                         } else {
                                 auto const L_shift = bits_per_block - R_shift;
-                                if (n_blocks == 0UZ) {
-                                        // Each block from itself and the next: a constant offset, so it vectorizes.
-                                        for (auto const i : std::views::iota(0UZ, last_block())) {
-                                                m_blocks[i] = static_cast<block_type>(shr(m_blocks[i], R_shift) | shl(m_blocks[i + 1UZ], L_shift));
-                                        }
-                                        m_blocks[last_block()] = shr(m_blocks[last_block()], R_shift);
-                                } else {
-                                        for (auto const i : std::views::iota(0UZ, last_block() - n_blocks)) {
-                                                // block_at(i * bits_per_block + n), without recomputing the division.
-                                                m_blocks[i] = straddled_block(i + n_blocks, L_shift, R_shift);
-                                        }
-                                        m_blocks[last_block() - n_blocks] = shr(m_blocks[last_block()], R_shift);
-                                }
+                                auto const blocks  = std::ranges::begin(m_blocks);
+                                auto const from    = blocks + static_cast<std::ptrdiff_t>(n_blocks);
+                                auto const last    = blocks + static_cast<std::ptrdiff_t>(last_block());
+                                // Bottom up, so each block reads only unwritten ones, n_blocks and n_blocks + 1 above.
+                                std::transform(from, last, from + 1, blocks, [=](block_type lo, block_type hi) noexcept -> block_type { return static_cast<block_type>(shr(lo, R_shift) | shl(hi, L_shift)); });
+                                blocks[static_cast<std::ptrdiff_t>(last_block() - n_blocks)] = shr(*last, R_shift);
                         }
                         std::ranges::fill_n(std::ranges::prev(std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks)), static_cast<std::ptrdiff_t>(n_blocks), zero);
                 }
@@ -1181,9 +1167,7 @@ public:
                         m_blocks[0] = shr(reversed(m_blocks[0]), static_num_unused_bits);
                 } else if constexpr (can_permute) {
                         std::ranges::reverse(m_blocks);
-                        for (auto& block : m_blocks) {
-                                block = reversed(block);
-                        }
+                        std::ranges::transform(m_blocks, std::ranges::begin(m_blocks), reversed);
                         if constexpr (static_has_unused_bits) {
                                 rotate_blocks_down(static_num_unused_bits);
                         } else if constexpr (has_stored_size) {
@@ -1787,10 +1771,11 @@ private:
         {
                 auto const L_shift = bits_per_block - R_shift;
                 auto const first   = m_blocks[0];
-                for (auto const i : std::views::iota(0UZ, last_block())) {
-                        m_blocks[i] = straddled_block(i, L_shift, R_shift);
-                }
-                m_blocks[last_block()] = static_cast<block_type>(shl(first, L_shift) | shr(m_blocks[last_block()], R_shift));
+                auto const blocks  = std::ranges::begin(m_blocks);
+                auto const last    = blocks + static_cast<std::ptrdiff_t>(last_block());
+                // Each block is read before the one below it is written, so the splice runs in place from the bottom.
+                std::transform(blocks, last, blocks + 1, blocks, [=](block_type lo, block_type hi) noexcept -> block_type { return static_cast<block_type>(shl(hi, L_shift) | shr(lo, R_shift)); });
+                *last = static_cast<block_type>(shl(first, L_shift) | shr(*last, R_shift));
         }
 
         [[nodiscard]] constexpr auto last_block() const noexcept

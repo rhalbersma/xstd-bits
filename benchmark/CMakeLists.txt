@@ -78,6 +78,7 @@ set(${project_id}_benchmark_x86_64 $<IN_LIST:${CMAKE_SYSTEM_PROCESSOR},x86_64$<S
 set(cxx_compile_options_march_native $<${${project_id}_benchmark_gnu_like}:-march=native>)
 set(cxx_compile_options_march_x86_64_v2 $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=x86-64-v2>)
 set(cxx_compile_options_march_x86_64_v4 $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=x86-64-v4>)
+set(cxx_compile_options_march_broadwell $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=broadwell>)
 
 # An x86-64-v4 executable stops on its first AVX-512 instruction where the processor has none, so its smoke test asks first.
 set(${project_id}_smoke_x86_64_v4 TRUE)
@@ -137,6 +138,9 @@ foreach(t ${targets})
         set(target_compile_options_march ${cxx_compile_options_march_x86_64_v2})
     elseif(target_id STREQUAL "benchmark.sequence.hinnant")
         set(target_compile_options_march ${cxx_compile_options_march_x86_64_v4})
+    # The sweep targets the AVX2 workstation it is tuned for: a Broadwell-EP, with no AVX-512, GFNI or vector popcount.
+    elseif(target_id STREQUAL "benchmark.sequence.algorithms")
+        set(target_compile_options_march ${cxx_compile_options_march_broadwell})
     else()
         set(target_compile_options_march ${cxx_compile_options_march_native})
     endif()
