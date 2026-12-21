@@ -17,7 +17,7 @@
 #include <bit>                                  // bit_floor
 #include <cstddef>                              // size_t
 #include <limits>                               // numeric_limits
-#include <ranges>                               // views::iota
+#include <numeric>                              // transform_reduce
 
 namespace xstd::bits::detail {
 
@@ -222,10 +222,8 @@ template<class Bits>
         while (true) {
                 // Lanes or'd in groups of eight: standard libraries vectorize a search for a value, not a predicate.
                 for (; i + group < last; i += group) {
-                        auto any = block_type{};
-                        for (auto const j : std::views::iota(0UZ, group)) {
-                                any = static_cast<block_type>(any | has_lane(static_cast<block_type>(blocks[i + j] ^ flip)));
-                        }
+                        auto const lanes = blocks.subspan(i, group);
+                        auto const any   = std::transform_reduce(lanes.begin(), lanes.end(), block_type{}, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs | rhs); }, [&](block_type block) -> block_type { return has_lane(static_cast<block_type>(block ^ flip)); });
                         if (any != block_type{}) {
                                 break;
                         }
