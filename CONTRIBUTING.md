@@ -97,7 +97,7 @@ to *use* xstd-bits:
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs Kitware's from its apt archive |
+| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) | the unit tests under `test/src/` | Declared under the `test` feature of the checked-in [`vcpkg.json`](vcpkg.json) manifest, a default feature, which the `*-vcpkg` presets resolve from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | Boost.Container, Boost.DynamicBitset, Boost.Hash2, Boost.Iterator and Boost.Unordered | the tests of the opt-in headers and the columns they compare against | Under the same `test` feature; `test/CMakeLists.txt` requires Boost.Hash2 and Boost.Container, which the tests link as a consumer of those headers would |
 | [range-v3](https://github.com/ericniebler/range-v3) | the unit tests | Required by `test/CMakeLists.txt`, and under the same `test` feature |
@@ -169,7 +169,7 @@ An umbrella source takes the stem like any other, so `test/src/bits/bit_ranges.c
 ## Getting a toolchain
 
 Ubuntu 24.04 ships GCC 13, clang 18, CMake 3.28 and Boost 1.83, and none of them is what CI builds with: GCC 13
-rejects `-std=c++2c`, [`CMakeLists.txt`](CMakeLists.txt) asks for CMake 3.30, clang-format before 22 reads `{ a * b }`
+rejects `-std=c++2c`, clang-format before 22 reads `{ a * b }`
 in a requires-expression as a pointer declaration, so it calls files dirty that are clean against
 [`.clang-format`](.clang-format), and Boost 1.83 predates Boost.Hash2, which the library's headers include.
 [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh), rendered from the manifest, runs cpp-ci's own setup script at
@@ -180,7 +180,7 @@ the pinned commit, which brings a container as close to the GitHub Actions ladde
   apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg, and range-v3 and Google Benchmark, from apt;
 - the coverage job's gcovr, from cpp-ci's own hash-pinned requirements;
-- CMake from Kitware's apt archive, Ubuntu's own being older than the 3.30 `CMakeLists.txt` requires;
+- CMake from Kitware's apt archive, the release CI builds with;
 - Boost 1.92's Container, Dynamic Bitset, Hash2, Test and Unordered, the libraries [`vcpkg.json`](vcpkg.json) names,
   built by GCC 15 from Boost's CMake release tarball, checked against the SHA-256 Boost publishes, into `/usr/local`,
   and again at `-m32` into `/usr/local/i686` for the i686 leg, as CI's vcpkg builds them for its 32-bit triplet.
