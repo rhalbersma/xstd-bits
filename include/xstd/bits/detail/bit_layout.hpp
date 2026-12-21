@@ -12,7 +12,7 @@
 #include <xstd/bits/detail/shift.hpp>              // shl, shr
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/limits.hpp>                    // numeric_limits
-#include <algorithm>                               // copy, min
+#include <algorithm>                               // copy, copy_n, min
 #include <array>                                   // array
 #include <bit>                                     // bit_cast, endian
 #include <cstddef>                                 // size_t
@@ -20,7 +20,7 @@
 #include <iterator>                                // size
 #include <limits>                                  // numeric_limits
 #include <memory>                                  // addressof
-#include <ranges>                                  // iota, range_value_t, size
+#include <ranges>                                  // iota, range_value_t, size, ssize
 #include <span>                                    // as_bytes, as_writable_bytes, dynamic_extent, span
 #include <type_traits>                             // is_bounded_array_v, is_class_v, is_trivially_copyable_v, remove_const_t
 
@@ -163,9 +163,7 @@ template<std::size_t N, class Bits>
                 // Trivially copyable by container_source, so the object representation reads straight out.
                 if consteval {
                         auto const object = object_bytes(b);
-                        for (auto const j : std::views::iota(0UZ, std::size(bytes))) {
-                                bytes[j] = object[j];
-                        }
+                        std::ranges::copy_n(object.begin(), std::ranges::ssize(bytes), bytes.begin());
                 } else {
                         std::memcpy(bytes.data(), std::addressof(b), std::size(bytes));
                 }
@@ -190,9 +188,7 @@ template<class Bits, std::size_t N>
                 // Zero bytes past the width and a bit_cast, so nothing of Bits is constructed or called.
                 auto object = std::array<unsigned char, sizeof(Bits)>();
                 if consteval {
-                        for (auto const j : std::views::iota(0UZ, std::size(bytes))) {
-                                object[j] = bytes[j];
-                        }
+                        std::ranges::copy(bytes, object.begin());
                 } else {
                         std::memcpy(object.data(), bytes.data(), std::size(bytes));
                 }

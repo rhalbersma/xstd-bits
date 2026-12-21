@@ -8,7 +8,7 @@
 
 #include <xstd/bits/detail/bit_convertible.hpp> // bit_convert_source, bit_source, bit_target
 #include <xstd/bits/detail/bit_layout.hpp>      // bits_per_byte, block_byte, or_block_byte, value_bytes
-#include <algorithm>                            // count, min
+#include <algorithm>                            // count, min, transform
 #include <cstddef>                              // size_t
 #include <ranges>                               // iota
 #include <span>                                 // span
@@ -62,9 +62,7 @@ struct bit_target<std::valarray<bool>>
                 auto bytes       = std::vector<unsigned char>((width + bits_per_byte - 1UZ) / bits_per_byte);
                 source::copy(from, std::span(bytes));
                 auto to = std::valarray<bool>(width);
-                for (auto const i : std::views::iota(0UZ, width)) {
-                        to[i] = ((static_cast<unsigned>(block_byte(bytes, i / bits_per_byte)) >> (i % bits_per_byte)) & 1U) != 0U;
-                }
+                std::ranges::transform(std::views::iota(0UZ, width), std::begin(to), [&](std::size_t i) -> bool { return ((static_cast<unsigned>(block_byte(bytes, i / bits_per_byte)) >> (i % bits_per_byte)) & 1U) != 0U; });
                 return to;
         }
 };

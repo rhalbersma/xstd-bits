@@ -12,6 +12,7 @@
 #include <concepts>                             // same_as
 #include <cstddef>                              // size_t
 #include <limits>                               // numeric_limits
+#include <numeric>                              // transform_reduce
 #include <ranges>                               // views::iota
 #include <span>                                 // span
 #include <utility>                              // pair
@@ -53,10 +54,8 @@ template<bool Aligned, class Block>
         }
         // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
         for (; k + group <= whole; k += group) {
-                auto any = Block{};
-                for (auto const g : std::views::iota(0UZ, group)) {
-                        any = static_cast<Block>(any | diff(k + g));
-                }
+                auto const lanes = std::views::iota(k, k + group);
+                auto const any   = std::transform_reduce(lanes.begin(), lanes.end(), Block{}, [](Block lhs, Block rhs) -> Block { return static_cast<Block>(lhs | rhs); }, diff);
                 if (any != Block{}) {
                         break;
                 }
