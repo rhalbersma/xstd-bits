@@ -10,6 +10,9 @@ by what a user of the library meets. The numbers are this repository's pull requ
   buffer while the longer side moves over it, and a range within one block turns by two shifts. Hinnant's rotate of
   100,000 bits by a quarter drops from 9.85 to 0.58 µs under Clang, against libc++'s 1.91 µs, and to 0.71 µs under
   GCC. `bit_valarray`'s `cshift` turns the same way.
+- `xstd::ranges::bit_equal` and `bit_mismatch` over two whole containers, and the containers' `<=>`, find their first
+  differing block with `memcmp` and grouped scans rather than one block at a time: over 100,000 bits each drops from
+  0.36–0.50 to 0.12–0.14 µs, level with `memcmp`.
 - `bit_find`, `bit_find_last` and `bit_count` over a window read its blocks as stored, and the searches test eight
   blocks at a time, so the compiler vectorizes them: a find over 100,000 bits drops from 0.84 to 0.11 µs.
 - `bit_swap_ranges` trades whole blocks as stored, and where each block of one side straddles two of the other,

@@ -16,6 +16,7 @@
 #include <xstd/bits/detail/block_intersects.hpp>             // block_intersects
 #include <xstd/bits/detail/borrowed_block_span.hpp>          // borrowed_block_span
 #include <xstd/bits/detail/from_blocks.hpp>                  // from_blocks_t
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>           // first_differing_block
 #include <xstd/bits/detail/non_volatile.hpp>                 // non_volatile
 #include <xstd/bits/detail/num_blocks.hpp>                   // holds_width, num_blocks_v, whole_blocks_width_v
 #include <xstd/bits/detail/owned_bit_blocks.hpp>             // owned_bit_blocks
@@ -1538,10 +1539,8 @@ public:
                                 return {0UZ, zero};
                         }
                         auto const last = num_blocks() - 1UZ;
-                        for (auto const i : std::views::iota(0UZ, last)) {
-                                if (auto const diff = static_cast<block_type>(this->m_blocks[i] ^ other.m_blocks[i]); diff != zero) {
-                                        return {i, diff};
-                                }
+                        if (auto const [block, difference] = first_differing_block<true>(blocks().first(last), other.blocks().first(last), 0UZ); block != last) {
+                                return {block, difference};
                         }
                         return {last, static_cast<block_type>(this->m_blocks[last] ^ other.m_blocks[last])};
                 }

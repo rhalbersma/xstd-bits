@@ -49,16 +49,15 @@ template<class R1, class R2>
         }
         auto const& x = storage_access::bits(r1);
         auto const& y = storage_access::bits(r2);
-        if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
+        auto const xf = first_position(r1);
+        auto const yf = first_position(r2);
+        // Blocks side by side compare in one memcmp, which a search for the first difference cannot use as a whole.
+        if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                return equal_in_blocks(x, xf, y, yf, n);
+        } else if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
                 return first_mismatch(x, y, n) == n;
         } else {
-                auto const xf = first_position(r1);
-                auto const yf = first_position(r2);
-                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
-                        return equal_in_blocks(x, xf, y, yf, n);
-                } else {
-                        return not find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool { return word_at(x, xf + k, xf + k + count) != word_at(y, yf + k, yf + k + count); });
-                }
+                return not find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool { return word_at(x, xf + k, xf + k + count) != word_at(y, yf + k, yf + k + count); });
         }
 }
 
