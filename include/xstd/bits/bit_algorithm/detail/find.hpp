@@ -36,7 +36,6 @@ template<class Bits>
 {
         using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        constexpr auto group  = 8UZ;
         if (len == 0UZ) {
                 return len;
         }
@@ -55,21 +54,9 @@ template<class Bits>
         if (head != block_type{}) {
                 return found(first, head);
         }
-        auto i = first + 1UZ;
-        // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
-        for (; i + group <= last; i += group) {
-                auto any = block_type{};
-                for (auto const j : std::views::iota(0UZ, group)) {
-                        any = static_cast<block_type>(any | static_cast<block_type>(blocks[i + j] ^ flip));
-                }
-                if (any != block_type{}) {
-                        break;
-                }
-        }
-        for (; i < last; ++i) {
-                if (auto const block = static_cast<block_type>(blocks[i] ^ flip); block != block_type{}) {
-                        return found(i, block);
-                }
+        auto const middle = blocks.subspan(first + 1UZ, last - first - 1UZ);
+        if (auto const skipped = value ? xstd::ranges::countr_zero(middle) : xstd::ranges::countr_one(middle); skipped < middle.size() * digits) {
+                return ((first + 1UZ) * digits) + skipped - n;
         }
         auto const tail = static_cast<block_type>(static_cast<block_type>(blocks[last] ^ flip) & above);
         return tail == block_type{} ? len : found(last, tail);
@@ -105,7 +92,6 @@ template<class Bits>
 {
         using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        constexpr auto group  = 8UZ;
         if (len == 0UZ) {
                 return len;
         }
@@ -124,21 +110,9 @@ template<class Bits>
         if (tail != block_type{}) {
                 return found(last, tail);
         }
-        auto hi = last;
-        // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
-        for (; hi >= first + 1UZ + group; hi -= group) {
-                auto any = block_type{};
-                for (auto const j : std::views::iota(hi - group, hi)) {
-                        any = static_cast<block_type>(any | static_cast<block_type>(blocks[j] ^ flip));
-                }
-                if (any != block_type{}) {
-                        break;
-                }
-        }
-        for (auto i = hi - 1UZ, N = hi - (first + 1UZ); i - (first + 1UZ) < N; --i) {
-                if (auto const block = static_cast<block_type>(blocks[i] ^ flip); block != block_type{}) {
-                        return found(i, block);
-                }
+        auto const middle = blocks.subspan(first + 1UZ, last - first - 1UZ);
+        if (auto const skipped = value ? xstd::ranges::countl_zero(middle) : xstd::ranges::countl_one(middle); skipped < middle.size() * digits) {
+                return (last * digits) - 1UZ - skipped - n;
         }
         auto const head = static_cast<block_type>(static_cast<block_type>(blocks[first] ^ flip) & below);
         return head == block_type{} ? len : found(first, head);

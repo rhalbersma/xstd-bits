@@ -246,6 +246,25 @@ the code that uses it, and no user spells it. Follow the standard's practice wit
   `bit_convert` takes. A public concept carries semantics: do not promote one to keep a `detail` name out of a
   signature, and do not merge two to save a name.
 
+## Blocks are xstd-ints' business
+
+xstd-ints owns every operation on an integer and on a range of whole blocks read as one wide integer: `<bit>`'s
+counts, shifts, rotations, reversals and permutations, in `xstd::` for one block and in `xstd::ranges::` for a range.
+xstd-bits gives the standard library's interfaces over bit-packed containers, iterators and algorithms, and builds
+them on those operations rather than beside them. A loop over blocks that computes what an xstd-ints function
+computes is a duplicate: call the function, or make the xstd-ints one fast and call that.
+
+A window of bits splits into three: a head up to the first block boundary, a middle of whole blocks, and a tail.
+The head and tail are one block each, masked, and take the `xstd::` form; the middle is a `subspan` and takes the
+`xstd::ranges::` form; what remains is glue, the positions, lengths and masks that join them. A rename is glue too,
+as `find_first` over `xstd::ranges::countr_zero`.
+
+On a block, call the `xstd::` form, never the `std::` one: `std::popcount` and its kin take only the standard unsigned
+types, while a block may be `unsigned __int128`, a `_BitInt` or Boost's and Abseil's 128-bit types.
+
+A storage of one or two blocks known at compile time may keep an arm of its own where the range form does not compile
+to the same instructions; such an arm is measured, not assumed.
+
 ## Push implementation down, pull interface up
 
 A definition lives at the lowest folder that every user of it can reach, and a public header is a front over
