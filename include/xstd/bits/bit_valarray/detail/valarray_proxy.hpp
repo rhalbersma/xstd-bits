@@ -222,15 +222,13 @@ template<xstd::unsigned_integer Block>
 class mask_selection
 {
         std::span<Block const> m_masks;
-        std::size_t m_size = 0UZ;
+        std::size_t m_size;
 
 public:
         [[nodiscard]] constexpr explicit mask_selection(std::span<Block const> masks) noexcept
                 : m_masks(masks)
+                , m_size(xstd::ranges::popcount(masks))
         {
-                for (auto const mask : m_masks) {
-                        m_size += xstd::ranges::popcount(mask);
-                }
         }
 
         [[nodiscard]] constexpr auto size() const noexcept

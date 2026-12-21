@@ -6,14 +6,15 @@
 #ifndef XSTD_BITS_BIT_VALARRAY_DETAIL_GSLICE_INDEX_HPP
 #define XSTD_BITS_BIT_VALARRAY_DETAIL_GSLICE_INDEX_HPP
 
-#include <algorithm> // max
-#include <cassert>   // assert
-#include <cstddef>   // size_t
-#include <cstdint>   // uint64_t
-#include <ranges>    // iota
-#include <span>      // span
-#include <utility>   // move
-#include <vector>    // vector
+#include <algorithm>  // fold_left, max
+#include <cassert>    // assert
+#include <cstddef>    // size_t
+#include <cstdint>    // uint64_t
+#include <functional> // multiplies
+#include <ranges>     // iota
+#include <span>       // span
+#include <utility>    // move
+#include <vector>     // vector
 
 // A gslice's positions, worked out once: one bit per position where they ascend, the positions themselves where not.
 namespace xstd::bits::detail {
@@ -86,11 +87,7 @@ struct gslice_index
         [[nodiscard]] static auto count_of(std::span<std::size_t const> dim_lengths) noexcept
                 -> std::size_t
         {
-                auto result = dim_lengths.empty() ? 0UZ : 1UZ;
-                for (auto const length : dim_lengths) {
-                        result *= length;
-                }
-                return result;
+                return dim_lengths.empty() ? 0UZ : std::ranges::fold_left(dim_lengths, 1UZ, std::multiplies{});
         }
 
         // The span the positions cover where row-major order ascends, each stride clearing all inside it.
