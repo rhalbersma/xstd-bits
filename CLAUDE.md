@@ -5,6 +5,7 @@
 how the code reads, which no gate checks. Code satisfies all three; nothing here licenses a
 clang-format diff.
 
+<!-- cpp-ci: begin comments -->
 ## Comments
 
 What follows is about explanatory prose in hand-written C++. A license header, an `#endif` naming
@@ -33,6 +34,7 @@ bound by these rules. Other file types use their own comment syntax and are not 
 Shorten to the claim the code cannot make for itself. A measurement, a standard citation or a
 rejected alternative earns its line when it says why this code is the way it is; the reasoning that
 led there belongs in a document or in the commit that made the change.
+<!-- cpp-ci: end comments -->
 
 ## Include order
 
@@ -59,6 +61,7 @@ belong to the line rather than to the position: move the whole line or none of i
 changes which header is found first, so build and test afterwards rather than trusting that only
 whitespace moved.
 
+<!-- cpp-ci: begin trailing-return-types -->
 ## Trailing return types
 
 Every function starts with `auto`. No leading return types, `main` included, which is
@@ -89,6 +92,7 @@ for_each_block(n, len, [&](std::size_t pos, block_type mask) -> void { block_at(
         return m_offset;
 }
 ```
+<!-- cpp-ci: end trailing-return-types -->
 
 ## Template declarations
 
@@ -113,6 +117,7 @@ constructor's `M` beside `N`. A type parameter names what it holds, `Block` for 
 them and `Bits` for either, and takes `Other…` where an enclosing template already has the name. A type
 transformation's parameter names what it takes, `Owner` for the owning container whose block or width it changes.
 
+<!-- cpp-ci: begin one-order -->
 ## One order for a type's parts
 
 A class's data members, its constructor's parameters and its accessors come in one order. A reader who has met one
@@ -137,7 +142,9 @@ public:
 
 A member that no parameter sets, as a ply counted from the parent, keeps its place among the members, and a parameter
 with no member of its own, as a step cost added into a running total, comes after those that have one.
+<!-- cpp-ci: end one-order -->
 
+<!-- cpp-ci: begin language-already-says -->
 ## What the language already says
 
 Do not write out what a declaration already has.
@@ -167,6 +174,7 @@ A **lambda** is implicitly `constexpr` when it is eligible, so that is not writt
 not implicitly `noexcept`: `static_assert(!noexcept(plain(1)))` holds for a lambda with nothing
 written on it. Write `noexcept` on a lambda where it is wanted, and keep it where it is already
 there.
+<!-- cpp-ci: end language-already-says -->
 
 ## Loops
 
@@ -364,56 +372,41 @@ A comment or formatting change is not exempt, because two gates read lines rathe
 the wrong half, where it goes silent with nothing to say it has. Check that the code is byte-identical when a
 change is meant to be comment-only, and that every marker still sits on the line it names.
 
-## Pull requests and CI
-
-A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs only Pages and Scorecard, as the weekly canary runs the full matrix there. Pull requests whose
-CI runs side by side finish no sooner for it: each waits longer for its first result, and every merge makes the
-others' runs stale. CI is therefore a queue, one pull request long, across xstd-ints, xstd-bits, xstd-misc and cpp-ci,
-which draw on one account's runners.
-
-- **One run in flight across the four repositories.** Before opening a pull request, or pushing to one, check that
-  xstd-ints, xstd-bits, xstd-misc and cpp-ci have no run queued or in progress, on a pull request or from a push to
-  `main`, as a merge's push runs take the same runners. If one has, finish the change locally and push only the
-  branch, which runs nothing; open the pull request when the queue is empty.
-- **A pull request is what merges or reverts as one.** Changes that touch the same files, or that are only tests or
-  only documentation, go in one pull request rather than one per issue. A pull request that changes only paths no
-  ladder builds, which `.github/workflows/changes.yml` lists, skips the ladders and costs minutes rather than hours,
-  so it may open beside a long run, and merges after it: merged first, it would put the long run behind `main`.
-- **Neither stack nor fan out.** Each pull request branches off `main` and waits there. Its turn starts by merging
-  `main` into it, never rebasing, so its one run is against the `main` it will land on. A stack costs the same runs
-  and adds a restack whenever a lower pull request changes; pull requests in parallel make every merge put the rest
-  out of date.
-- **Push once per round.** Reproduce a failure and fix it locally, with `ci-local.sh` as above, and push when
-  everything passes. A push cancels the run before it, but not the jobs that already took their slots.
-- **Merge on green, then start the next.** A green, conflict-free pull request is squash-merged at once. The next
-  one opens once the merge has landed. Runs on a pull request that will be updated before it merges are cancelled
-  rather than left to finish.
-
-How an agent drives a pull request from opened to merged is in
-[`.claude/skills/steward/SKILL.md`](.claude/skills/steward/SKILL.md).
-
+<!-- cpp-ci: begin ci-queue -->
 ## CI queue
 
-One steward session opens, drives and merges every pull request across cpp-ci, xstd-misc, xstd-ints, xstd-bits,
-ludi-geom, ludi-tree, dctl and egdb-draughts, which share one account's runners. **Workers never open a pull
-request.** The queue is the pinned [CI queue](https://github.com/rhalbersma/cpp-ci/issues/142) issue in cpp-ci: its
-table is the single source of truth, and its body names the steward session. Where any other text in this file or a
-skill tells you to open or merge a pull request, this section governs instead.
+cpp-ci, xstd-misc, xstd-ints, xstd-bits, ludi-geom, ludi-tree, ludi-dctl and ludi-egdb share one account's runners.
+A push to a pull request runs dozens of jobs, and pull requests whose CI runs side by side finish no sooner for it:
+each waits longer for its first result, and every merge makes the others' runs stale. CI is therefore a queue, one
+pull request long, and one steward session opens, drives and merges every pull request in it. **Workers never open a
+pull request.** The queue is the pinned [CI queue](https://github.com/rhalbersma/cpp-ci/issues/142) issue in cpp-ci:
+its table is the single source of truth, and its body names the steward session. Where any other text in this file or
+a skill tells you to open or merge a pull request, this section governs instead.
+
+- **A pull request is what merges or reverts as one.** Changes that touch the same files, or that are only tests or
+  only documentation, go on one branch rather than one per issue.
+- **Branch off `main`, and neither stack nor fan out.** The steward merges `main` into a branch when its turn comes,
+  never rebasing, so its one run is against the `main` it will land on.
+- **Push once per round.** Reproduce a failure and fix it locally, and enqueue again when everything passes: a push
+  to an open pull request cancels the run before it, but not the jobs that already took their slots.
 
 To enqueue a branch:
 
 1. Get `tools/ci-local.sh` green, the full run and not `--quick`. In a repository without that script, run its own
    local tests instead.
-2. Push the branch. A branch with no pull request runs no CI.
-3. Comment on the queue issue with: repo, branch, head sha, your session id, `ci-local full: green`, and any
-   dependency, such as `needs xstd-ints v0.6.0 tagged`.
-4. Wake the steward with `send_message`.
+2. Run `tools/enqueue.sh`, with `--depends` for what the entry waits on, such as `--depends "xstd-ints v0.6.0
+   tagged"`. It refuses a `HEAD` the full run did not record as green, pushes the branch, which runs no CI by itself,
+   and comments on the queue issue. Without the script, push the branch and comment there with the repo, branch,
+   head sha, your session id, `ci-local full: green` and the dependency.
+3. Wake the steward, which the script prints, with `send_message`: a comment alone wakes no session.
 
-The steward merges `main` into the branch, opens the pull request and squash-merges it on green. A real failure comes
-back to you with the failing job, a log excerpt and a diagnosis. Fix it, get the full local run green again, push, and
-re-enqueue.
+The steward merges `main` into the branch, opens the pull request as a draft and hands it to auto-merge, which
+squash-merges it once the required checks pass; where a repository has no required checks yet, the steward merges it
+by hand on green. A real failure comes back to you with the failing job, a log excerpt and a diagnosis. Fix it, get
+the full local run green again, and re-enqueue.
+<!-- cpp-ci: end ci-queue -->
 
+<!-- cpp-ci: begin nodiscard -->
 ## `[[nodiscard]]`
 
 Every function that returns a value carries it. Two kinds do not.
@@ -432,3 +425,4 @@ them for their effect alone is ordinary use:
 - `test_set`, whose previous bit is useful and routinely dropped
 
 A function returning `void` needs nothing: there is no result to discard.
+<!-- cpp-ci: end nodiscard -->
