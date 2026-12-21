@@ -26,6 +26,7 @@
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
 #include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
+#include <xstd/ints/bit/bit_reverse.hpp>                     // bit_reverse
 #include <xstd/ints/bit/ranges/bit_reverse.hpp>              // ranges::bit_reverse
 #include <xstd/ints/bit/ranges/countl_zero.hpp>              // ranges::countl_zero
 #include <xstd/ints/bit/ranges/countr_one.hpp>               // ranges::countr_one
@@ -37,7 +38,7 @@
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, max, min
+#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, max, min, transform
 #include <array>                                             // array
 #include <bit>                                               // has_single_bit
 #include <cassert>                                           // assert
@@ -985,25 +986,25 @@ public:
         constexpr auto operator&=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs &= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs & rhs); });
         }
 
         constexpr auto operator|=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs |= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs | rhs); });
         }
 
         constexpr auto operator^=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs ^= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs ^ rhs); });
         }
 
         constexpr auto operator-=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs &= static_cast<block_type>(~rhs); });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs & static_cast<block_type>(~rhs)); });
         }
 
         // An elementwise kernel over two storages of one width: each block through f, then the padding cleared.
@@ -1013,9 +1014,7 @@ public:
                 -> bit_block_container&
         {
                 assert(size() == other.size());
-                for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                        m_blocks[i] = f(m_blocks[i], other.m_blocks[i]);
-                }
+                std::ranges::transform(blocks(), other.blocks(), blocks().begin(), f);
                 erase_unused();
                 return *this;
         }
@@ -1026,9 +1025,7 @@ public:
         constexpr auto transform(F f) noexcept
                 -> bit_block_container&
         {
-                for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                        m_blocks[i] = f(m_blocks[i]);
-                }
+                std::ranges::transform(blocks(), blocks().begin(), f);
                 erase_unused();
                 return *this;
         }
@@ -1145,16 +1142,7 @@ public:
         constexpr auto flip() noexcept
                 -> bit_block_container&
         {
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = static_cast<block_type>(~m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        m_blocks[0] = static_cast<block_type>(~m_blocks[0]);
-                        m_blocks[1] = static_cast<block_type>(~m_blocks[1]);
-                } else if constexpr (not(has_static_size and N == 0)) {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                m_blocks[i] = static_cast<block_type>(~m_blocks[i]);
-                        }
-                }
+                std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
                 erase_unused();
                 store_count(size() - stored_count());
                 return *this;
@@ -1504,27 +1492,11 @@ public:
                 return found == std::ranges::end(blocks) ? n : *found;
         }
 
-        // A block's bits end for end, as log2(digits) swaps of ever narrower halves where the width has them.
+        // A block's bits end for end.
         [[nodiscard]] static constexpr auto reversed(block_type block) noexcept
                 -> block_type
         {
-                if constexpr (std::has_single_bit(bits_per_block)) {
-                        auto mask = shr(ones, bits_per_block / 2UZ);
-                        for (auto width = bits_per_block / 2UZ; 0UZ < width; width /= 2UZ) {
-                                block = static_cast<block_type>(static_cast<block_type>(shr(block, width) & mask) | shl(static_cast<block_type>(block & mask), width));
-                                mask  = static_cast<block_type>(mask ^ shl(mask, width / 2UZ));
-                        }
-                        return block;
-                } else {
-                        // A width with no halves to swap, as a bit-precise block may have: one position at a time.
-                        auto reversed_block = zero;
-                        for (auto const i : std::views::iota(0UZ, bits_per_block)) {
-                                if (bits::detail::block_intersects(block, shl(unit, i))) {
-                                        reversed_block = static_cast<block_type>(reversed_block | shl(unit, left_bit - i));
-                                }
-                        }
-                        return reversed_block;
-                }
+                return xstd::bit_reverse(block);
         }
 
 private:
@@ -1534,17 +1506,15 @@ private:
                 -> bit_block_container&
         {
                 if constexpr (has_static_size and static_num_blocks == 1) {
-                        op(this->m_blocks[0], other.m_blocks[0]);
+                        this->m_blocks[0] = op(this->m_blocks[0], other.m_blocks[0]);
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         // Both operand blocks loaded first, so no store through this can alias them.
-                        auto const rhs0 = other.m_blocks[0];
-                        auto const rhs1 = other.m_blocks[1];
-                        op(this->m_blocks[0], rhs0);
-                        op(this->m_blocks[1], rhs1);
+                        auto const rhs0   = other.m_blocks[0];
+                        auto const rhs1   = other.m_blocks[1];
+                        this->m_blocks[0] = op(this->m_blocks[0], rhs0);
+                        this->m_blocks[1] = op(this->m_blocks[1], rhs1);
                 } else if constexpr (has_static_size and N != 0) {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], other.m_blocks[i]);
-                        }
+                        std::ranges::transform(blocks(), other.blocks(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
                         if (this->size() != other.size()) {
                                 combine_blocks(op, [&](std::size_t i) -> block_type { return other.padded_block(i); });
@@ -1555,22 +1525,14 @@ private:
                 return *this;
         }
 
-        // A run-time width's loop, which sums the kept count in the same pass that writes the blocks.
+        // A run-time width's kernel, which recounts what it kept where the count is stored.
         template<class Op, class Operand>
         constexpr auto combine_blocks(Op op, Operand operand) noexcept
                 -> void
         {
+                std::ranges::transform(blocks(), std::views::iota(0UZ, num_blocks()) | std::views::transform(operand), blocks().begin(), op);
                 if constexpr (has_stored_count) {
-                        auto kept = 0UZ;
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], operand(i));
-                                kept += xstd::ranges::popcount(this->m_blocks[i]);
-                        }
-                        store_count(kept);
-                } else {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], operand(i));
-                        }
+                        store_count(xstd::ranges::popcount(blocks()));
                 }
         }
 
