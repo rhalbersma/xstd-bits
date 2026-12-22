@@ -597,7 +597,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/114758.cc` | `3e53f4132b5f` | compiles |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/29134.cc` | `2efccc47ee46` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/constexpr.cc` | `f379b0056969` | compiles |  |
-| `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc` | `2abacbbcaff7` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc` | `2abacbbcaff7` | runs, adapted | VERIFY( vb.capacity() < old_capacity ); ([vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to); VERIFY( vb.size() == vb.capacity() ); ([vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to) |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/clear_allocator.cc` | `bb108788064d` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/cmp_c++20.cc` | `faf96611c3e0` | compiles |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/cons/1.cc` | `ca036fccaa25` | runs |  |
@@ -610,7 +610,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/1.cc` | `411c76dc9f86` | compiles |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/constexpr.cc` | `a5004d73da49` | compiles |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/range_proxy.cc` | `4df841b61dca` | runs |  |
-| `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc` | `9e47dee822ea` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc` | `9e47dee822ea` | runs, adapted | std::vector<bool>::swap(v[0], v[1]); // { dg-warning "deprecated" "::swap" { target { c++26 && { ! debug_mode } } } } ([vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced) |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace.cc` | `ddbe7dccf46a` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace_cxx17_return.cc` | `901f55b22f07` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace_rvalue.cc` | `ec86a3c0fdab` | compiles |  |
@@ -684,7 +684,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/114758.cc` | `3e53f4132b5f` | compiles |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/29134.cc` | `2efccc47ee46` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/constexpr.cc` | `f379b0056969` | fails to compile | [containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it |
-| `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc` | `2abacbbcaff7` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc` | `2abacbbcaff7` | runs, adapted | VERIFY( vb.capacity() < old_capacity ); ([vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to); VERIFY( vb.size() == vb.capacity() ); ([vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to) |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/clear_allocator.cc` | `bb108788064d` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/cmp_c++20.cc` | `faf96611c3e0` | fails to compile | [containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/cons/1.cc` | `ca036fccaa25` | runs |  |
@@ -697,7 +697,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/1.cc` | `411c76dc9f86` | fails to compile | [containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/constexpr.cc` | `a5004d73da49` | fails to compile | [containers]: Boost's small_vector is not usable in a constant expression, so neither is a bit vector over it |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/range_proxy.cc` | `4df841b61dca` | runs |  |
-| `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc` | `9e47dee822ea` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc` | `9e47dee822ea` | runs, adapted | std::vector<bool>::swap(v[0], v[1]); // { dg-warning "deprecated" "::swap" { target { c++26 && { ! debug_mode } } } } ([vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced) |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace.cc` | `ddbe7dccf46a` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace_cxx17_return.cc` | `901f55b22f07` | runs |  |
 | `libstdc++-v3/testsuite/23_containers/vector/bool/emplace_rvalue.cc` | `ec86a3c0fdab` | compiles |  |
@@ -777,7 +777,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/set/debug/insert4_neg.cc` | `2c9731601a6c` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/1.cc` | `ef173f6e5e69` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc` | `8553f7614b71` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
-| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_assign_neg.cc` | `dd47b112c2cf` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_neg.cc` | `811b2c91edec` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/erasure.cc` | `83e1869408fb` | runs, adapted | auto num = std::erase_if(s, is_odd); (erase_if is xstd's, found by argument-dependent lookup); std::erase_if(s, pred); (erase_if is xstd's, found by argument-dependent lookup) |
@@ -885,7 +885,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/set/debug/insert4_neg.cc` | `2c9731601a6c` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/1.cc` | `ef173f6e5e69` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc` | `8553f7614b71` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
-| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_assign_neg.cc` | `dd47b112c2cf` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_neg.cc` | `811b2c91edec` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/erasure.cc` | `83e1869408fb` | runs, adapted | auto num = std::erase_if(s, is_odd); (erase_if is xstd's, found by argument-dependent lookup); std::erase_if(s, pred); (erase_if is xstd's, found by argument-dependent lookup) |
@@ -993,7 +993,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/set/debug/insert4_neg.cc` | `2c9731601a6c` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/1.cc` | `ef173f6e5e69` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc` | `8553f7614b71` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
-| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_assign_neg.cc` | `dd47b112c2cf` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_neg.cc` | `811b2c91edec` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/erasure.cc` | `83e1869408fb` | runs, adapted | auto num = std::erase_if(s, is_odd); (erase_if is xstd's, found by argument-dependent lookup); std::erase_if(s, pred); (erase_if is xstd's, found by argument-dependent lookup) |
@@ -1101,7 +1101,7 @@ A row's `outcome` is one of:
 | `libstdc++-v3/testsuite/23_containers/set/debug/insert4_neg.cc` | `2c9731601a6c` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/1.cc` | `ef173f6e5e69` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc` | `8553f7614b71` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
-| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | runs |  |
+| `libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc` | `fbc11301a866` | fails to compile | none of the set's: a test of libstdc++'s debug-mode iterator invalidation |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_assign_neg.cc` | `dd47b112c2cf` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/debug/move_neg.cc` | `811b2c91edec` | not run | no rewrite reaches it, so it tests the standard library |
 | `libstdc++-v3/testsuite/23_containers/set/erasure.cc` | `83e1869408fb` | runs, adapted | auto num = std::erase_if(s, is_odd); (erase_if is xstd's, found by argument-dependent lookup); std::erase_if(s, pred); (erase_if is xstd's, found by argument-dependent lookup) |
