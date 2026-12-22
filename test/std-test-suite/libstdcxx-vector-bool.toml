@@ -38,6 +38,13 @@ line = "std::vector<bool>::swap(v1[0], v1[1]); // { dg-warning \"deprecated\" \"
 to = "swap(v1[0], v1[1]);"
 departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
 
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/element_access/ref_swap.cc"
+sha256 = "9e47dee822ea3c81b582f9c7b27e5e6c8290d19d17f4eea34d6a677530d34e94"
+line = "std::vector<bool>::swap(v[0], v[1]); // { dg-warning \"deprecated\" \"::swap\" { target { c++26 && { ! debug_mode } } } }"
+to = "swap(v[0], v[1]);"
+departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
+
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/requirements/citerators.cc"
 sha256 = "0852cdd15aa23cd516dbb90b93c01c427b6c6b1c3b363edcb3525cd275f39d17"
