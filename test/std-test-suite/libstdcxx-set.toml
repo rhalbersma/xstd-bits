@@ -100,3 +100,9 @@ file = "libstdc++-v3/testsuite/23_containers/set/debug/invalidation/2.cc"
 sha256 = "8553f7614b71d1c8aaa859f3af38ef67812efdb13c2f04363e5a7ada980d8d34"
 fails = "compile"
 paragraph = "none of the set's: a test of libstdc++'s debug-mode iterator invalidation"
+
+[[libstdcxx.expect]]
+file = "libstdc++-v3/testsuite/23_containers/set/debug/invalidation/erase_if.cc"
+sha256 = "fbc11301a866af2122b9fd4fa6b2e7b82997994d01f880122c3f21293e2f3203"
+fails = "compile"
+paragraph = "none of the set's: a test of libstdc++'s debug-mode iterator invalidation"
