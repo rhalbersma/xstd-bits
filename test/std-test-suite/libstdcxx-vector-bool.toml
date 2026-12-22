@@ -45,6 +45,20 @@ line = "std::vector<bool>::swap(v[0], v[1]); // { dg-warning \"deprecated\" \"::
 to = "swap(v[0], v[1]);"
 departure = "[vector.bool.pspc]/11 swaps two references through a hidden friend of reference (P3612R1); the test calls the static member it replaced"
 
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc"
+sha256 = "2abacbbcaff783aa4b2abb53dd25541ffe56b158b84bb7fb264b633526458ac7"
+line = "VERIFY( vb.capacity() < old_capacity );"
+to = "VERIFY( vb.capacity() <= old_capacity );"
+departure = "[vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to"
+
+[[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/23_containers/vector/bool/capacity/shrink_to_fit.cc"
+sha256 = "2abacbbcaff783aa4b2abb53dd25541ffe56b158b84bb7fb264b633526458ac7"
+line = "VERIFY( vb.size() == vb.capacity() );"
+to = "VERIFY( vb.size() <= vb.capacity() );"
+departure = "[vector.capacity] makes shrink_to_fit a non-binding request; the blocks' own vector may keep the room its allocator rounded up to"
+
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/23_containers/vector/bool/requirements/citerators.cc"
 sha256 = "0852cdd15aa23cd516dbb90b93c01c427b6c6b1c3b363edcb3525cd275f39d17"
