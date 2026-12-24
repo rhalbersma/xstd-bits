@@ -533,23 +533,7 @@ public:
         }
 
         // Memberwise, width first, unused bits clear; noexcept by choice, as std::array's and std::vector's == are not.
-        [[nodiscard]] friend auto operator==(bit_block_container const&, bit_block_container const&) noexcept -> bool
-                requires (not folds_blocks)
-        = default;
-
-        // A few static blocks: every block's xor or-ed together and tested once, where memcmp branches per block.
-        [[nodiscard]] friend constexpr auto operator==(bit_block_container const& lhs, bit_block_container const& rhs) noexcept
-                -> bool
-                requires folds_blocks
-        {
-                return [&]<std::size_t... I>(std::index_sequence<I...>) -> bool {
-                        // Each step cast to a block: a fold passes on an int, and absl::uint128's |= is not constexpr.
-                        // block_type{}, as MSVC finds no static data member from a generic lambda in a hidden friend.
-                        auto differ = block_type{};
-                        ((differ = static_cast<block_type>(differ | static_cast<block_type>(lhs.m_blocks[I] ^ rhs.m_blocks[I]))), ...);
-                        return differ == block_type{};
-                }(std::make_index_sequence<static_num_blocks>());
-        }
+        [[nodiscard]] friend auto operator==(bit_block_container const&, bit_block_container const&) noexcept -> bool = default;
 
         // No operator<=>: the two readings order the same bits differently, so the storage picks none.
 
