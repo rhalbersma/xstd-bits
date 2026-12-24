@@ -168,6 +168,13 @@ BOOST_AUTO_TEST_CASE(TheCeilingIsStdVectorBoolsRowForRow)
         BOOST_CHECK_THROW(v.resize(pmax + 1UZ), std::length_error);
         BOOST_CHECK_THROW(m.resize(pmax + 1UZ), std::length_error);
 
+        // A measured range past the bound is refused before any element is read, by either constructor.
+        auto const wide = std::views::iota(0UZ, v.max_size() + 1UZ);
+        BOOST_CHECK_THROW(static_cast<void>(xstd::bit_vector(wide.begin(), wide.end())), std::length_error);
+#if defined(__cpp_lib_containers_ranges)
+        BOOST_CHECK_THROW(static_cast<void>(xstd::bit_vector(std::from_range, wide)), std::length_error);
+#endif
+
         // Nothing moved: a refused growth is not a partial one.
         BOOST_CHECK(v.empty());
         BOOST_CHECK(m.empty());

@@ -6,6 +6,8 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
+  element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
 - `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_partition_point` halve the blocks where they scanned
   them: over 100,000 bits they are up to 23 times as fast.
 - `bit_transform`, the containers' compound operators and the set operations combine whole blocks through
