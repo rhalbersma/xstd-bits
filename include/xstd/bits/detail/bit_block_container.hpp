@@ -1016,7 +1016,10 @@ public:
         {
                 assert(size() == other.size());
                 std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), f);
-                erase_unused();
+                // Padding clear in both stays clear under &, | and ^, and a needless store delays a read of the same block.
+                if (f(zero, zero) != zero) {
+                        erase_unused();
+                }
                 return *this;
         }
 
@@ -1181,7 +1184,7 @@ public:
                 -> void
         {
                 if constexpr (has_stored_size) {
-                        if (not other.any()) {
+                        if (other.size() <= this->size() or not other.any()) {
                                 return;
                         }
                         if (auto const n = other.exclusive_find_prev(other.size()) + 1UZ; n > this->size()) {
@@ -1528,7 +1531,7 @@ private:
                                 }
                                 // The tail's keys, from whichever of the two parts has the fewer blocks to count.
                                 auto kept = 0UZ;
-                                if (keeps) {
+                                if (keeps and not tail.empty()) {
                                         kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
                                 }
                                 std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
