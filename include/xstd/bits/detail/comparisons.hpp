@@ -35,6 +35,11 @@ template<bit_block_container_type Bits>
                 // A capacity of nought holds no position, so any two are equal.
                 return true;
         } else {
+                if constexpr (Bits::has_stored_count) {
+                        if (x.count() != y.count()) {
+                                return false;
+                        }
+                }
                 // ranges::equal over the shared prefix as an iterator pair, which lowers to a memcmp.
                 auto const shared = static_cast<std::ptrdiff_t>(std::ranges::min(x.num_blocks(), y.num_blocks()));
                 auto const xf     = std::ranges::begin(x.blocks());
