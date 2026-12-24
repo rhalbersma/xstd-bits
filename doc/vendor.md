@@ -1271,7 +1271,7 @@ A row's `outcome` is one of:
 | `tests/std/tests/Dev11_0000000_user_defined_literals/test.cpp` | `1147e8aa2c1c` | runs |  |
 | `tests/std/tests/Dev11_0019127_singular_iterators/test.cpp` | `9a85688d9936` | runs |  |
 | `tests/std/tests/Dev11_0732166_unordered_strong_guarantee/test.cpp` | `f6a41b24cd22` | runs |  |
-| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | fails to compile | none of the bit set's: MSVC rejects exporting a class whose base instantiates a static data member template, reported as rhalbersma/xstd-bits#529 |
+| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | compiles |  |
 | `tests/std/tests/GH_002058_debug_iterator_race/test.cpp` | `e3b0bfaffc91` | runs |  |
 | `tests/std/tests/GH_002992_unwrappable_iter_sent_pairs/test.compile.pass.cpp` | `d21c02ed734f` | fails to compile | the MSVC STL's internal unwrapping, _Unwrapped and _Unwrappable_sentinel_for, in which only its own iterators take part |
 | `tests/std/tests/GH_005968_headers_provide_begin_end/test_set.cpp` | `9591e70ee6af` | not run | not a test source |
@@ -1303,7 +1303,7 @@ A row's `outcome` is one of:
 | `tests/std/tests/Dev11_0000000_user_defined_literals/test.cpp` | `1147e8aa2c1c` | runs |  |
 | `tests/std/tests/Dev11_0019127_singular_iterators/test.cpp` | `9a85688d9936` | runs |  |
 | `tests/std/tests/Dev11_0732166_unordered_strong_guarantee/test.cpp` | `f6a41b24cd22` | runs |  |
-| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | fails to compile | none of the bit set's: MSVC rejects exporting a class whose base instantiates a static data member template, reported as rhalbersma/xstd-bits#529 |
+| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | fails to compile | none of the fixed set's: MSVC rejects exporting a class whose base instantiates a static data member template, reported as rhalbersma/xstd-bits#529 |
 | `tests/std/tests/GH_002058_debug_iterator_race/test.cpp` | `e3b0bfaffc91` | runs |  |
 | `tests/std/tests/GH_002992_unwrappable_iter_sent_pairs/test.compile.pass.cpp` | `d21c02ed734f` | fails to compile | the MSVC STL's internal unwrapping, _Unwrapped and _Unwrappable_sentinel_for, in which only its own iterators take part |
 | `tests/std/tests/GH_005968_headers_provide_begin_end/test_set.cpp` | `9591e70ee6af` | not run | not a test source |
@@ -1335,7 +1335,7 @@ A row's `outcome` is one of:
 | `tests/std/tests/Dev11_0000000_user_defined_literals/test.cpp` | `1147e8aa2c1c` | runs |  |
 | `tests/std/tests/Dev11_0019127_singular_iterators/test.cpp` | `9a85688d9936` | runs |  |
 | `tests/std/tests/Dev11_0732166_unordered_strong_guarantee/test.cpp` | `f6a41b24cd22` | runs |  |
-| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | fails to compile | none of the bit set's: MSVC rejects exporting a class whose base instantiates a static data member template, reported as rhalbersma/xstd-bits#529 |
+| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | compiles |  |
 | `tests/std/tests/GH_002058_debug_iterator_race/test.cpp` | `e3b0bfaffc91` | runs |  |
 | `tests/std/tests/GH_002992_unwrappable_iter_sent_pairs/test.compile.pass.cpp` | `d21c02ed734f` | fails to compile | the MSVC STL's internal unwrapping, _Unwrapped and _Unwrappable_sentinel_for, in which only its own iterators take part |
 | `tests/std/tests/GH_005968_headers_provide_begin_end/test_set.cpp` | `9591e70ee6af` | not run | not a test source |
@@ -1367,7 +1367,7 @@ A row's `outcome` is one of:
 | `tests/std/tests/Dev11_0000000_user_defined_literals/test.cpp` | `1147e8aa2c1c` | runs |  |
 | `tests/std/tests/Dev11_0019127_singular_iterators/test.cpp` | `9a85688d9936` | runs |  |
 | `tests/std/tests/Dev11_0732166_unordered_strong_guarantee/test.cpp` | `f6a41b24cd22` | runs |  |
-| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | fails to compile | none of the bit set's: MSVC rejects exporting a class whose base instantiates a static data member template, reported as rhalbersma/xstd-bits#529 |
+| `tests/std/tests/GH_001638_dllexport_derived_classes/test.compile.pass.cpp` | `8f5be5f6ee2b` | compiles |  |
 | `tests/std/tests/GH_002058_debug_iterator_race/test.cpp` | `e3b0bfaffc91` | runs |  |
 | `tests/std/tests/GH_002992_unwrappable_iter_sent_pairs/test.compile.pass.cpp` | `d21c02ed734f` | fails to compile | the MSVC STL's internal unwrapping, _Unwrapped and _Unwrappable_sentinel_for, in which only its own iterators take part |
 | `tests/std/tests/GH_005968_headers_provide_begin_end/test_set.cpp` | `9591e70ee6af` | not run | not a test source |
