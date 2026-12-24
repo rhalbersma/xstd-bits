@@ -17,6 +17,7 @@
 #include <concepts>                               // same_as
 #include <cstddef>                                // ptrdiff_t, size_t
 #include <cstdint>                                // uint64_t, uint8_t
+#include <cstdlib>                                // abs
 #include <random>                                 // mt19937_64
 #include <ranges>                                 // iota, iterator_t, size
 #include <utility>                                // declval
@@ -96,6 +97,29 @@ BOOST_AUTO_TEST_CASE(EveryPairOfPositionsIsEquallyLikely)
         }
         BOOST_CHECK_EQUAL(seen[2], 0);
         BOOST_CHECK(800 < seen[0] and seen[0] < 1200 and 800 < seen[3] and seen[3] < 1200 and 3700 < seen[1] and seen[1] < 4300);
+}
+
+// Whether few or most are taken, each of twelve positions over two blocks is taken as often as any other.
+BOOST_AUTO_TEST_CASE(EveryPositionOfTwoBlocksIsEquallyLikely)
+{
+        auto g               = std::mt19937_64(test::spec::random::seed());
+        constexpr auto draws = 8000;
+        for (auto const few : {3, 9}) {
+                auto wrong = 0;
+                for (auto const at : std::views::iota(0UZ, 12UZ)) {
+                        auto a   = xstd::basic_bit_array<std::uint8_t, 12>();
+                        a[at]    = true;
+                        auto hit = 0;
+                        for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
+                                auto out = xstd::bit_array<12>();
+                                static_cast<void>(xstd::ranges::bit_sample(a, out.begin(), few, g));
+                                hit += static_cast<int>(std::ranges::count(out, true));
+                        }
+                        // Six standard deviations of a binomial at few / 12.
+                        wrong += static_cast<int>(std::abs(hit - (draws * few / 12)) > 233);
+                }
+                BOOST_CHECK_EQUAL(wrong, 0);
+        }
 }
 
 // From any bools of ours into a mutable iterator of ours, with a generator taken by reference or as a temporary.

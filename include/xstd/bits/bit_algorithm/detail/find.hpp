@@ -6,20 +6,21 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 
-#include <xstd/bits/detail/any_block.hpp>       // either_block
-#include <xstd/bits/detail/block_chunks.hpp>    // find_chunk, find_chunk_down
-#include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl, shr
-#include <xstd/ints/bit/ranges/countl_one.hpp>  // ranges::countl_one
-#include <xstd/ints/bit/ranges/countl_zero.hpp> // ranges::countl_zero
-#include <xstd/ints/bit/ranges/countr_one.hpp>  // ranges::countr_one
-#include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
-#include <xstd/ints/bit/ranges/popcount.hpp>    // ranges::popcount
-#include <algorithm>                            // min, partition_point, transform
-#include <array>                                // array
-#include <bit>                                  // bit_floor
-#include <cstddef>                              // size_t
-#include <limits>                               // numeric_limits
-#include <ranges>                               // iota
+#include <xstd/bits/detail/any_block.hpp>           // either_block
+#include <xstd/bits/detail/block_chunks.hpp>        // find_chunk, find_chunk_down
+#include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // one_or_two_blocks
+#include <xstd/ints/bit/ranges/countl_one.hpp>      // ranges::countl_one
+#include <xstd/ints/bit/ranges/countl_zero.hpp>     // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_one.hpp>      // ranges::countr_one
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
+#include <xstd/ints/bit/ranges/popcount.hpp>        // ranges::popcount
+#include <algorithm>                                // min, partition_point, transform
+#include <array>                                    // array
+#include <bit>                                      // bit_floor
+#include <cstddef>                                  // size_t
+#include <limits>                                   // numeric_limits
+#include <ranges>                                   // iota
 
 namespace xstd::bits::detail {
 
@@ -185,7 +186,7 @@ template<class Block>
         -> Block
 {
         constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<Block>::digits);
-        for (auto covered = 1UZ; covered < width;) {
+        for (auto covered = 1UZ; covered < width and lo != Block{};) {
                 auto const step = std::ranges::min(covered, width - covered);
                 lo              = static_cast<Block>(lo & static_cast<Block>(shr(lo, step) | shl(hi, digits - step)));
                 hi              = static_cast<Block>(hi & shr(hi, step));
@@ -199,7 +200,7 @@ template<class Block>
 [[nodiscard]] constexpr auto run_starts(Block block, std::size_t width) noexcept
         -> Block
 {
-        for (auto covered = 1UZ; covered < width;) {
+        for (auto covered = 1UZ; covered < width and block != Block{};) {
                 auto const step = std::ranges::min(covered, width - covered);
                 block           = static_cast<Block>(block & static_cast<Block>(block >> step));
                 covered += step;
@@ -296,11 +297,34 @@ template<class Bits>
         }
 }
 
+// The start of the first run of at most a block's want positions holding value, over a storage of one or two blocks.
+template<one_or_two_blocks Bits>
+[[nodiscard]] constexpr auto search_run_in_two(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
+        -> std::size_t
+{
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        auto const flip       = flip_for<block_type>(value);
+        auto const held       = [&](std::size_t k) -> block_type { return static_cast<block_type>(static_cast<block_type>(c.block_at(n + k) ^ flip) & partial_block_mask<block_type>(std::ranges::min(len - k, digits))); };
+        auto const start      = [&](std::size_t k, block_type starts) -> std::size_t { return starts == block_type{} ? len : k + xstd::ranges::countr_zero(starts); };
+        if (len <= digits) {
+                return len < want ? len : start(0UZ, run_starts(held(0UZ), want));
+        }
+        auto const hi    = held(digits);
+        auto const found = start(0UZ, run_starts(held(0UZ), hi, want));
+        return found != len ? found : start(digits, run_starts(hi, want));
+}
+
 // The start of the first run of want positions holding value among the len from n, counted from n, or len where none.
 template<class Bits>
 [[nodiscard]] constexpr auto search_run(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
         -> std::size_t
 {
+        if constexpr (one_or_two_blocks<Bits>) {
+                if (want <= Bits::bits_per_block) {
+                        return search_run_in_two(c, n, len, want, value);
+                }
+        }
         if constexpr (requires { c.blocks(); }) {
                 return search_run_in_blocks(c, n, len, want, value);
         }
