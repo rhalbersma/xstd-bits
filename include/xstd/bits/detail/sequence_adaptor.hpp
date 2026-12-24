@@ -32,7 +32,7 @@
 #include <cstddef>                                           // ptrdiff_t, size_t
 #include <format>                                            // enable_nonlocking_formatter_optimization, formatter
 #include <initializer_list>                                  // initializer_list
-#include <iterator>                                          // input_iterator, make_reverse_iterator, random_access_iterator_tag, reverse_iterator, sentinel_for
+#include <iterator>                                          // distance, forward_iterator_tag, input_iterator, iterator_traits, make_reverse_iterator, random_access_iterator_tag, reverse_iterator, sentinel_for
 #include <memory>                                            // addressof
 #include <new>                                               // bad_alloc
 #include <optional>                                          // nullopt, optional
@@ -567,21 +567,15 @@ public:
                 requires bits::detail::input_iterator_pair<I, S> and can_grow and std::constructible_from<value_type, std::iter_reference_t<I>>
         [[nodiscard]] constexpr sequence_adaptor(I first, S last)
         {
-                // A capacity of nought refuses any element outright, rather than through a loop that cannot go round.
-                if constexpr (bits_type::has_zero_capacity) {
-                        refuse_any(first != last);
-                } else {
-                        for (; first != last; ++first) {
-                                m_bits.push_back(static_cast<value_type>(*first));
-                        }
-                }
+                append_iterators(std::move(first), std::move(last));
         }
 
         template<std::ranges::input_range R>
                 requires can_grow and std::constructible_from<value_type, std::ranges::range_reference_t<R>>
         [[nodiscard]] constexpr sequence_adaptor(std::from_range_t, R&& rg)
-                : sequence_adaptor(std::ranges::begin(rg), std::ranges::end(rg))
-        {}
+        {
+                append_range(std::forward<R>(rg));
+        }
 
         [[nodiscard]] constexpr sequence_adaptor(std::initializer_list<value_type> il)
                 requires can_grow
@@ -641,16 +635,16 @@ public:
         [[nodiscard]] constexpr sequence_adaptor(I first, S last, allocator_param const& alloc)
                 : members_type(std::in_place, alloc)
         {
-                for (; first != last; ++first) {
-                        m_bits.push_back(static_cast<value_type>(*first));
-                }
+                append_iterators(std::move(first), std::move(last));
         }
 
         template<std::ranges::input_range R>
                 requires can_grow and std::constructible_from<value_type, std::ranges::range_reference_t<R>> and is_allocator_aware
         [[nodiscard]] constexpr sequence_adaptor(std::from_range_t, R&& rg, allocator_param const& alloc)
-                : sequence_adaptor(std::ranges::begin(rg), std::ranges::end(rg), alloc)
-        {}
+                : members_type(std::in_place, alloc)
+        {
+                append_range(std::forward<R>(rg));
+        }
 
         [[nodiscard]] constexpr sequence_adaptor(sequence_adaptor const& other, allocator_param const& alloc)
                 requires can_grow and is_allocator_aware
@@ -694,9 +688,7 @@ public:
                 -> void
         {
                 m_bits.clear();
-                for (; first != last; ++first) {
-                        m_bits.push_back(static_cast<value_type>(*first));
-                }
+                append_iterators(std::move(first), std::move(last));
         }
 
         constexpr auto assign(std::initializer_list<value_type> il)
@@ -1208,6 +1200,25 @@ private:
                                 auto const width = size();
                                 m_bits.resize(width + (last - pos));
                                 m_bits.block_at(width, block, partial_block_mask<block_type>(last - pos));
+                        }
+                }
+        }
+
+        // A C++20 pair is checked and packed as a range; a C++17 forward pair has its count checked before it is read.
+        template<class I, class S>
+        constexpr auto append_iterators(I first, S last)
+                -> void
+        {
+                if constexpr (std::input_iterator<I> and std::sentinel_for<S, I>) {
+                        append_range(std::ranges::subrange(std::move(first), std::move(last)));
+                } else if constexpr (bits_type::has_zero_capacity) {
+                        refuse_any(first != last);
+                } else {
+                        if constexpr (std::derived_from<typename std::iterator_traits<I>::iterator_category, std::forward_iterator_tag>) {
+                                make_room(bits_type::check_addressable_width(bits_type::width_sum(size(), static_cast<std::size_t>(std::distance(first, last)))));
+                        }
+                        for (; first != last; ++first) {
+                                m_bits.push_back(static_cast<value_type>(*first));
                         }
                 }
         }

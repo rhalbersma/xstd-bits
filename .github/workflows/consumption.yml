@@ -22,7 +22,7 @@ on:
 jobs:
   # The installed package, found and built against by a consumer of each of CMake's three kinds.
   consumption:
-    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       # The consumer opts in to the inplace and ext/ columns, so it find_package()s boost_container from vcpkg.
       vcpkg: true

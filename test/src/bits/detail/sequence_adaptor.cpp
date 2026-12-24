@@ -387,6 +387,20 @@ BOOST_AUTO_TEST_CASE(TheAppendsSumSaturatesRatherThanWrapping)
         BOOST_CHECK_EQUAL(d.size(), 1UZ);
 }
 
+// The constructors and assign over a range too long to hold refuse it by its count, before reading an element.
+BOOST_AUTO_TEST_CASE(TheConstructorsRefuseARangeTooLongToHold)
+{
+        constexpr auto top = std::numeric_limits<std::size_t>::max();
+
+        auto const rg = counting_to(top);
+        BOOST_CHECK_THROW(static_cast<void>(Dynamic(std::from_range, rg)), std::length_error);
+        BOOST_CHECK_THROW(static_cast<void>(Dynamic(rg.begin(), rg.end())), std::length_error);
+
+        auto d = Dynamic(3, true);
+        BOOST_CHECK_THROW(d.assign(rg.begin(), rg.end()), std::length_error);
+        BOOST_CHECK_THROW(d.assign_range(rg), std::length_error);
+}
+
 // The same sum through insert_range: the copy is what the length_error unwinds, so the sequence is untouched.
 BOOST_AUTO_TEST_CASE(ARefusedInsertRangeLeavesTheSequenceAsItWas)
 {

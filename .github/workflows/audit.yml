@@ -23,6 +23,6 @@ jobs:
   # The stubs render from the manifest, every name an include comment lists is used, every ranges:: names its namespace,
   # and the headers are layered.
   audit:
-    uses: rhalbersma/cpp-ci/.github/workflows/audit.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/audit.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       run: python3 -I tools/audit.py

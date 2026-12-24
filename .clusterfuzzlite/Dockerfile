@@ -6,7 +6,7 @@
 # Pinned by digest, as the workflows pin their actions: the builder's clang and libc++ are what the targets compile with.
 FROM gcr.io/oss-fuzz-base/base-builder@sha256:e67da2b0f6156b29b62734305a8c74db61aaf3158c7ab96386a07974fb33cdc8
 
-# The builder's CMake is 3.29, and CMakeLists.txt requires 3.30; the same hash-pinned wheel the toolchain script installs.
+# The builder's CMake is 3.29, and the xstd-ints and xstd-misc the build fetches ask for 3.30; the same hash-pinned wheel.
 COPY tools/cmake-requirements.txt /tmp/cmake-requirements.txt
 RUN unset CFLAGS CXXFLAGS && pip3 install --no-cache-dir --require-hashes -r /tmp/cmake-requirements.txt && rm /tmp/cmake-requirements.txt
 

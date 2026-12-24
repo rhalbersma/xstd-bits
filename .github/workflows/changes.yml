@@ -48,8 +48,8 @@ jobs:
             exit 0
           fi
           git diff --name-only "${BASE}" HEAD > "${RUNNER_TEMP}/changed"
-          unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$|^\.github/cpp-ci\.toml$|^test/codegen/|^test/fuzz/|^test/proofs/'
-          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|canary|cflite_batch|cflite_pr|claims|clang-format|codegen|codeql|compile-budget|consumption|coverage|mutation|pages|proofs|scorecard|std-test-suite-trunk)\.yml$'
+          unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$|^\.github/cpp-ci\.toml$|^\.claude/|^test/codegen/|^test/fuzz/|^test/proofs/'
+          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|canary|cflite_batch|cflite_pr|claims|clang-format|codegen|codeql|compile-budget|consumption|coverage|mutation|pages|proofs|scorecard)\.yml$'
           build=false
           if grep -qvE "${unbuilt}" "${RUNNER_TEMP}/changed"; then
             build=true
