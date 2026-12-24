@@ -98,6 +98,21 @@ sha256 = "ec8d6979cbf1a0008507b4d81daa39f9770b422bcb68278d9a00b76187356c05"
 fails = "compile"
 paragraph = "[set.overview]: the bit set's value_type is its key, std::size_t, so the stacks and queues its iterators deduce hold std::size_t where the test asserts int, and its allocator-extended ones are ill-formed"
 
+# The suite's trunk is written for the MSVC STL and compiler it ships with, which the newest published toolset can trail.
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P1614R2_spaceship/test.cpp"
+sha256 = "0abc9beae07c092dd20b17f8ec463ea87bfd9a42748bd695d877fdba2dc3b246"
+line = "static_assert(nan_s <=> nan_s == std::partial_ordering::unordered);"
+drop = true
+departure = "none of ours: MSVC's constant evaluation of a comparison with NaN, DevCom-445462, in the test's std::chrono half; the run-time half is kept"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P1614R2_spaceship/test.cpp"
+sha256 = "0abc9beae07c092dd20b17f8ec463ea87bfd9a42748bd695d877fdba2dc3b246"
+line = "static_assert(nan_tp <=> nan_tp == std::partial_ordering::unordered);"
+drop = true
+departure = "none of ours: MSVC's constant evaluation of a comparison with NaN, DevCom-445462, in the test's std::chrono half; the run-time half is kept"
+
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P2286R8_text_formatting_range_set/test.cpp"
 sha256 = "1236b0b4932c3dd056f10babdfbf3a5f9f0dcf9b072974fbd4a4c53f2e138811"

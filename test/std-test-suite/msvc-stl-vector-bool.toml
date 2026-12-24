@@ -96,6 +96,63 @@ line = "STATIC_ASSERT(stl_checked == _Range_verifiable_v<vector<bool>::const_rev
 drop = true
 departure = "the MSVC STL's internal _Range_verifiable_v, true only for the iterators it marks as checked"
 
+# The suite's trunk is written for the MSVC STL and compiler it ships with, which the newest published toolset can trail.
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds3), mdspan<byte, extents<size_t, 6, 5>>>);"
+to = "static_assert(same_as<decltype(mds3), mdspan<byte, extents<size_t, 6, 5>>> || same_as<decltype(mds3), mdspan<byte, dextents<size_t, 2>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds4), mdspan<byte, extents<size_t, 2, 3, 5>>>);"
+to = "static_assert(same_as<decltype(mds4), mdspan<byte, extents<size_t, 2, 3, 5>>> || same_as<decltype(mds4), mdspan<byte, dextents<size_t, 3>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds5), mdspan<byte, extents<size_t, 2, dynamic_extent, 5>>>);"
+to = "static_assert(same_as<decltype(mds5), mdspan<byte, extents<size_t, 2, dynamic_extent, 5>>> || same_as<decltype(mds5), mdspan<byte, dextents<size_t, 3>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds6), mdspan<byte, extents<size_t, dynamic_extent, 5>>>);"
+to = "static_assert(same_as<decltype(mds6), mdspan<byte, extents<size_t, dynamic_extent, 5>>> || same_as<decltype(mds6), mdspan<byte, dextents<size_t, 2>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds7), mdspan<byte, extents<size_t, 6, dynamic_extent>>>);"
+to = "static_assert(same_as<decltype(mds7), mdspan<byte, extents<size_t, 6, dynamic_extent>>> || same_as<decltype(mds7), mdspan<byte, dextents<size_t, 2>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0009R18_mdspan_mdspan/test.cpp"
+sha256 = "909d96250ae2b3870fc432fc9eff5e5ff62cb4a663e5c948e6bd39be293de47d"
+line = "static_assert(same_as<decltype(mds8), mdspan<byte, extents<size_t, 6, dynamic_extent>>>);"
+to = "static_assert(same_as<decltype(mds8), mdspan<byte, extents<size_t, 6, dynamic_extent>>> || same_as<decltype(mds8), mdspan<byte, dextents<size_t, 2>>>);"
+departure = "none of ours: P3029R1's deduction of static extents from integral constants, which the compiler's own <mdspan> can predate"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P1614R2_spaceship/test.cpp"
+sha256 = "0abc9beae07c092dd20b17f8ec463ea87bfd9a42748bd695d877fdba2dc3b246"
+line = "static_assert(nan_s <=> nan_s == std::partial_ordering::unordered);"
+drop = true
+departure = "none of ours: MSVC's constant evaluation of a comparison with NaN, DevCom-445462, in the test's std::chrono half; the run-time half is kept"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P1614R2_spaceship/test.cpp"
+sha256 = "0abc9beae07c092dd20b17f8ec463ea87bfd9a42748bd695d877fdba2dc3b246"
+line = "static_assert(nan_tp <=> nan_tp == std::partial_ordering::unordered);"
+drop = true
+departure = "none of ours: MSVC's constant evaluation of a comparison with NaN, DevCom-445462, in the test's std::chrono half; the run-time half is kept"
+
 # The test deduces std::vector from bool arguments and compares the result with the type the rewrite names.
 
 [[msvc-stl.assertion]]

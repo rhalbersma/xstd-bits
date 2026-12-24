@@ -418,6 +418,111 @@ paragraph = "[containers]: Boost's small_vector is not usable in a constant expr
 # so they reach the small bit vector on the MSVC leg alone, where Boost's small_vector cannot follow.
 
 [[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<17>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<17, 1>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<32>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<32, 5>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<43>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<43, 10>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<64>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<64, 16>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<120>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_gh_5345<120, 31>());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_fill());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_find());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_count());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_transform());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/GH_000625_vector_bool_optimization/test.cpp"
+sha256 = "3198b18ff49e1c253fdbc4971932e5948280019725fc1921674b13a8d4530b6d"
+line = "static_assert(test_meow_of());"
+drop = true
+departure = "Boost's small_vector is not usable in a constant expression"
+
+[[msvc-stl.assertion]]
 file = "tests/std/tests/GH_005315_destructor_tombstones/test.cpp"
 sha256 = "60086bed07244353eee14cff887d39e72979fd5ae7499c3b9a2922c67cb3136a"
 line = "static_assert(test_constexpr());"
