@@ -29,8 +29,31 @@ cell, so a column is a harder test than any one container sets.
   in the algorithms that take 10 to 30 ns. A `bit_array` knows both when it is compiled and pays neither.
 - **The set operations.** A `bit_set` stores its count, so `size()` takes no time, and each operation ends by counting
   the bits it wrote. `dynamic_bitset` does not count until it is asked.
-- **`generate` with a generator that costs nothing.** Bytes store each result where it falls, while bits must first be
-  shifted into a block. With a generator that does any work, such as the xorshift timed as `generate`, the two tie;
-  `generate_counter` counts by threes and shows the difference.
+- **A function that costs nothing.** `for_each` hands every bool to a function, and `generate` takes every bool from
+  one. Where that function only adds to a sum or a counter, the compiler vectorizes it over bytes, while bits must
+  first be shifted out of a block or into one. With a function that does any work, such as the xorshift timed as
+  `generate`, the two tie; `for_each` sums its bools, and `generate_counter` counts by threes.
 - **`push_heap`.** It reads one position and mostly stops there, and reading a bit takes a shift and a mask.
 
+## The results
+
+<!-- tables from tools/sweep-table.py go here -->
+
+## Running it
+
+The benchmarks are the four `benchmark/src/sequence/sweep_*.cpp`, built with `-march=broadwell`. Build them in Release,
+with GCC against libstdc++ and with Clang against libc++, run each with JSON output, and render the tables:
+
+```sh
+cmake --preset ... -DCMAKE_BUILD_TYPE=Release -DXSTD_BITS_BUILD_BENCHMARKS=ON
+cmake --build build --target benchmark.sequence.sweep_{nonmodifying,modifying,sorting,sets}
+for family in nonmodifying modifying sorting sets; do
+        build/benchmark/benchmark.sequence.sweep_$family --benchmark_repetitions=3 --benchmark_out=gcc-$family.json --benchmark_out_format=json
+done
+# the same again with Clang and -DCMAKE_CXX_FLAGS=-stdlib=libc++, writing clang-*.json
+python3 tools/sweep-table.py GCC=gcc-{nonmodifying,modifying,sorting,sets}.json \
+        Clang=clang-{nonmodifying,modifying,sorting,sets}.json
+```
+
+`--behind` lists each timing that trails its fastest rival instead. Run it on an idle machine: most of these tests take
+nanoseconds, and a build alongside them moves every number in the tables.
