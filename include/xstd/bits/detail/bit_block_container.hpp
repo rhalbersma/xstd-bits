@@ -1014,7 +1014,7 @@ public:
                 -> bit_block_container&
         {
                 assert(size() == other.size());
-                std::ranges::transform(blocks(), other.blocks(), blocks().begin(), f);
+                std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), f);
                 erase_unused();
                 return *this;
         }
@@ -1500,7 +1500,7 @@ public:
         }
 
 private:
-        // The four compound operators' one kernel: unrolled at one and two static blocks, else a loop.
+        // The four compound operators' one kernel: unrolled at one and two blocks, else the iterator form GCC vectorizes.
         template<class Op>
         constexpr auto combine(bit_block_container const& other [[maybe_unused]], Op op [[maybe_unused]]) noexcept
                 -> bit_block_container&
@@ -1514,26 +1514,17 @@ private:
                         this->m_blocks[0] = op(this->m_blocks[0], rhs0);
                         this->m_blocks[1] = op(this->m_blocks[1], rhs1);
                 } else if constexpr (has_static_size and N != 0) {
-                        std::ranges::transform(blocks(), other.blocks(), blocks().begin(), op);
+                        std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
-                        if (this->size() != other.size()) {
-                                combine_blocks(op, [&](std::size_t i) -> block_type { return other.padded_block(i); });
-                        } else {
-                                combine_blocks(op, [&](std::size_t i) -> block_type { return other.m_blocks[i]; });
+                        auto const shared = static_cast<std::ptrdiff_t>(std::ranges::min(num_blocks(), other.num_blocks()));
+                        auto const middle = blocks().begin() + shared;
+                        std::transform(blocks().begin(), middle, other.blocks().begin(), blocks().begin(), op);
+                        std::transform(middle, blocks().end(), middle, [&](block_type block) -> block_type { return op(block, zero); });
+                        if constexpr (has_stored_count) {
+                                store_count(xstd::ranges::popcount(blocks()));
                         }
                 }
                 return *this;
-        }
-
-        // A run-time width's kernel, which recounts what it kept where the count is stored.
-        template<class Op, class Operand>
-        constexpr auto combine_blocks(Op op, Operand operand) noexcept
-                -> void
-        {
-                std::ranges::transform(blocks(), std::views::iota(0UZ, num_blocks()) | std::views::transform(operand), blocks().begin(), op);
-                if constexpr (has_stored_count) {
-                        store_count(xstd::ranges::popcount(blocks()));
-                }
         }
 
         // The blocks refuse growth a whole block at a time, so a capacity short of their last bit is held here.

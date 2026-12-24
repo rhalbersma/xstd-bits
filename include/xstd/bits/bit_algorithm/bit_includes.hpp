@@ -8,12 +8,11 @@
 
 #include <xstd/bits/bit_algorithm/detail/block_includes.hpp> // block_includes
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp>     // any_word, bounds_of, key_sentinel_for, same_key_iterators
+#include <xstd/bits/detail/any_block.hpp>                    // any_block
 #include <xstd/bits/detail/comparable_readings.hpp>          // comparable_readings
 #include <xstd/bits/detail/iterator_concepts.hpp>            // key_iterator
 #include <xstd/bits/detail/ownership.hpp>                    // reads_keys, storage_access
-#include <algorithm>                                         // all_of
 #include <concepts>                                          // same_as
-#include <ranges>                                            // zip
 #include <type_traits>                                       // remove_cvref_t, type_identity_t
 
 namespace xstd::ranges {
@@ -33,11 +32,9 @@ template<bits::detail::reads_keys S>
         } else if constexpr (storage::has_static_size and storage::static_num_blocks == 2) {
                 return bits::detail::block_includes(x[0], y[0]) and bits::detail::block_includes(x[1], y[1]);
         } else {
-                // zip stops at the shorter, which is exactly the blocks both storages have.
-                auto const shared = std::ranges::all_of(std::views::zip(x.blocks(), y.blocks()), [](auto&& _) -> bool {
-                        auto&& [lhs, rhs] = _;
-                        return bits::detail::block_includes(lhs, rhs);
-                });
+                using block_type = storage::block_type;
+                // The search stops at the shorter, which is exactly the blocks both storages have.
+                auto const shared = not bits::detail::any_block(x.blocks(), y.blocks(), [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(rhs & static_cast<block_type>(~lhs)); });
                 if constexpr (storage::has_static_size) {
                         // One width, so the shared blocks are all the blocks.
                         return shared;

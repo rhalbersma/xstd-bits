@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_EQUAL_RANGE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_EQUAL_RANGE_HPP
 
-#include <xstd/bits/bit_algorithm/detail/find.hpp>            // find_value
+#include <xstd/bits/bit_algorithm/detail/find.hpp>            // find_sorted_value
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // reads_bools, storage_access
@@ -22,7 +22,7 @@ template<bits::detail::reads_bools R>
 [[nodiscard]] constexpr auto bit_equal_range(R&& r, bool value) noexcept
         -> std::ranges::borrowed_subrange_t<R>
 {
-        auto const first_true = std::ranges::begin(r) + static_cast<std::ptrdiff_t>(bits::detail::find_value(bits::detail::storage_access::bits(r), bits::detail::first_position(r), std::ranges::size(r), true));
+        auto const first_true = std::ranges::begin(r) + static_cast<std::ptrdiff_t>(bits::detail::find_sorted_value(bits::detail::storage_access::bits(r), bits::detail::first_position(r), std::ranges::size(r), true));
         if (value) {
                 return std::ranges::borrowed_subrange_t<R>(first_true, std::ranges::end(r));
         }

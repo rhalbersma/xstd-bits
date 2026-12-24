@@ -10,8 +10,9 @@
 #include <xstd/bits/detail/block_chunks.hpp>        // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/num_blocks.hpp>          // holds_width
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
+#include <xstd/ints/bit/ranges/bit_reverse.hpp>     // ranges::bit_reverse
 #include <xstd/ints/limits.hpp>                     // numeric_limits
-#include <algorithm>                                // ranges::copy, ranges::copy_backward, ranges::for_each, ranges::reverse, ranges::transform, swap_ranges, transform
+#include <algorithm>                                // ranges::copy, ranges::copy_backward, ranges::for_each, swap_ranges, transform
 #include <array>                                    // array
 #include <concepts>                                 // convertible_to, invocable, same_as
 #include <cstddef>                                  // size_t
@@ -57,6 +58,28 @@ constexpr auto write_down(Dst&& dst, std::size_t d, std::size_t len, F block) no
 {
         using bits_type = std::remove_cvref_t<Dst>;
         for_each_chunk_down<bits_type::bits_per_block>(d, len, [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, block(k, count), partial_block_mask<typename bits_type::block_type>(count)); });
+}
+
+// The len positions of dst from d: a head and a tail from block(k, count), and between them middle(head, whole blocks).
+template<class Dst, class F, class Middle>
+constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, F block, Middle middle) noexcept
+        -> void
+{
+        using block_type      = std::remove_cvref_t<Dst>::block_type;
+        constexpr auto digits = std::remove_cvref_t<Dst>::bits_per_block;
+        auto const write      = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, block(k, count), partial_block_mask<block_type>(count)); };
+        auto const head       = min_count(len, (digits - (d % digits)) % digits);
+        auto const whole      = (len - head) / digits;
+        auto const tail       = head + (whole * digits);
+        if (head != 0UZ) {
+                write(0UZ, head);
+        }
+        if (whole != 0UZ) {
+                middle(head, dst.blocks().subspan((d + head) / digits, whole));
+        }
+        if (tail < len) {
+                write(tail, len - tail);
+        }
 }
 
 // The len bools of src from position s, as copy writes them to dst from position d: lowest first, or Backward highest.
@@ -191,8 +214,7 @@ constexpr auto reverse_bools(Bits&& c, std::size_t s, std::size_t len) noexcept
                         auto const high_kept = blocks[last - 1UZ];
                         auto const span      = last - first;
                         auto const touched   = blocks.subspan(first, span);
-                        std::ranges::reverse(touched);
-                        std::ranges::transform(touched, touched.begin(), [](block_type block) -> block_type { return bits_type::reversed(block); });
+                        xstd::ranges::bit_reverse(touched, touched);
                         auto const from = ((first + last) * digits) - s - len;
                         if (from < s) {
                                 copy_bools<true>(c, s, c, from, len);
@@ -351,16 +373,6 @@ template<class Block, class F>
         };
 }
 
-// The len bools of src from position s, each through f, written to dst from position d a block at a time.
-template<class Dst, class Src, class F>
-constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::size_t len, F& f)
-        -> void
-{
-        using block_type = std::remove_cvref_t<Dst>::block_type;
-        auto const op    = unary_table<block_type>(f);
-        write_up(dst, d, len, [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); });
-}
-
 // A function of two bools as a block expression: its truth table, asked once at each of the four pairs.
 template<class Block, class F>
 [[nodiscard]] constexpr auto binary_table(F& f)
@@ -376,6 +388,71 @@ template<class Block, class F>
                 auto const neither = static_cast<Block>(static_cast<Block>(nx & ny) & t00);
                 return static_cast<Block>(static_cast<Block>(both | x_only) | static_cast<Block>(y_only | neither));
         };
+}
+
+// use given the k-th of src's whole blocks from position p: as stored on a block boundary, else joined from two.
+template<class Src, class F>
+constexpr auto with_whole_blocks(Src const& src, std::size_t p, F use) noexcept
+        -> void
+{
+        using block_type      = Src::block_type;
+        constexpr auto digits = Src::bits_per_block;
+        auto const from       = src.blocks().data() + (p / digits);
+        auto const shift      = p % digits;
+        if (shift == 0UZ) {
+                use([=](std::size_t k) noexcept -> block_type { return from[k]; });
+        } else {
+                auto const up = digits - shift;
+                use([=](std::size_t k) noexcept -> block_type { return static_cast<block_type>(shr(from[k], shift) | shl(from[k + 1UZ], up)); });
+        }
+}
+
+// Whether every Src stores its bits as Dst does, in blocks of one type to be read and written whole.
+template<class Dst, class... Srcs>
+concept shares_blocks = requires (Dst& dst) { dst.blocks(); } and (... and (std::same_as<typename Dst::block_type, typename Srcs::block_type> and requires (Srcs const& src) { src.blocks(); }));
+
+// The len bools of src from position s, each through f, written to dst from position d a block at a time.
+template<class Dst, class Src, class F>
+constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::size_t len, F& f)
+        -> void
+{
+        using bits_type  = std::remove_cvref_t<Dst>;
+        using block_type = bits_type::block_type;
+        auto const op    = unary_table<block_type>(f);
+        auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); };
+        if constexpr (shares_blocks<bits_type, Src>) {
+                write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
+                        with_whole_blocks(src, s + head, [&](auto x) -> void {
+                                auto const k = std::views::iota(0UZ, to.size());
+                                std::transform(k.begin(), k.end(), to.begin(), [=](std::size_t i) -> block_type { return op(x(i)); });
+                        });
+                });
+        } else {
+                write_up(dst, d, len, block);
+        }
+}
+
+// The len bools of x from position i and of y from position j, each pair through f, written to dst from position d.
+template<class Dst, class X, class Y, class F>
+constexpr auto transform_bools(Dst&& dst, std::size_t d, X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len, F& f)
+        -> void
+{
+        using bits_type  = std::remove_cvref_t<Dst>;
+        using block_type = bits_type::block_type;
+        auto const op    = binary_table<block_type>(f);
+        auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(x, i + k, count), read_block<block_type>(y, j + k, count)); };
+        if constexpr (shares_blocks<bits_type, X, Y>) {
+                write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
+                        with_whole_blocks(x, i + head, [&](auto xs) -> void {
+                                with_whole_blocks(y, j + head, [&](auto ys) -> void {
+                                        auto const k = std::views::iota(0UZ, to.size());
+                                        std::transform(k.begin(), k.end(), to.begin(), [=](std::size_t n) -> block_type { return op(xs(n), ys(n)); });
+                                });
+                        });
+                });
+        } else {
+                write_up(dst, d, len, block);
+        }
 }
 
 // A function std::ranges::transform could write into a sequence of bools: called with bools, answering a bool.

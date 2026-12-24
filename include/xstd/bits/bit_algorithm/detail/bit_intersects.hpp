@@ -7,13 +7,12 @@
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_BIT_INTERSECTS_HPP
 
 #include <xstd/bits/bit_algorithm/detail/key_window.hpp> // any_word, bounds_of, key_sentinel_for, same_key_iterators
+#include <xstd/bits/detail/any_block.hpp>                // any_block
 #include <xstd/bits/detail/block_intersects.hpp>         // block_intersects
 #include <xstd/bits/detail/comparable_readings.hpp>      // comparable_readings
 #include <xstd/bits/detail/iterator_concepts.hpp>        // key_iterator
 #include <xstd/bits/detail/ownership.hpp>                // reads_keys, storage_access
-#include <algorithm>                                     // any_of
 #include <concepts>                                      // same_as
-#include <ranges>                                        // zip
 #include <type_traits>                                   // remove_cvref_t, type_identity_t
 
 namespace xstd::ranges {
@@ -26,7 +25,7 @@ template<bits::detail::reads_keys S>
         auto const& x = bits::detail::storage_access::bits(s1);
         auto const& y = bits::detail::storage_access::bits(s2);
         using storage = std::remove_cvref_t<decltype(x)>;
-        // Only the blocks both storages have can meet, so zip stopping at the shorter is the question.
+        // Only the blocks both storages have can meet, so stopping at the shorter is the question.
         if constexpr (storage::has_static_size and storage::static_num_blocks == 0) {
                 return false;
         } else if constexpr (storage::has_static_size and storage::static_num_blocks == 1) {
@@ -34,10 +33,8 @@ template<bits::detail::reads_keys S>
         } else if constexpr (storage::has_static_size and storage::static_num_blocks == 2) {
                 return bits::detail::block_intersects(x[0], y[0]) or bits::detail::block_intersects(x[1], y[1]);
         } else {
-                return std::ranges::any_of(std::views::zip(x.blocks(), y.blocks()), [](auto&& _) -> bool {
-                        auto&& [lhs, rhs] = _;
-                        return bits::detail::block_intersects(lhs, rhs);
-                });
+                using block_type = storage::block_type;
+                return bits::detail::any_block(x.blocks(), y.blocks(), [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs & rhs); });
         }
 }
 

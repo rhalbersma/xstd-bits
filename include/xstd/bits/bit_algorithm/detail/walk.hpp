@@ -81,11 +81,20 @@ template<class Bits, class F>
 constexpr auto walk_bools_up(Bits const& c, std::size_t n, std::size_t len, F& f)
         -> void
 {
-        using block_type = Bits::block_type;
-        for_each_chunk<Bits::bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void {
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        for_each_chunk<digits>(n, len, [&](std::size_t k, std::size_t count) -> void {
                 auto const block = c.block_at(n + k);
-                for (auto const i : std::views::iota(0UZ, count)) {
-                        f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
+                auto const visit = [&](std::size_t i) -> void { f(decay_copy((shr(block, i) & block_type{1}) != block_type{})); };
+                // A whole block's loop has a constant trip count, which Clang unrolls and vectorizes.
+                if (count == digits) {
+                        for (auto const i : std::views::iota(0UZ, digits)) {
+                                visit(i);
+                        }
+                } else {
+                        for (auto const i : std::views::iota(0UZ, count)) {
+                                visit(i);
+                        }
                 }
         });
 }
@@ -95,11 +104,19 @@ template<class Bits, class F>
 constexpr auto walk_bools_down(Bits const& c, std::size_t n, std::size_t len, F& f)
         -> void
 {
-        using block_type = Bits::block_type;
-        for_each_chunk_down<Bits::bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void {
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        for_each_chunk_down<digits>(n, len, [&](std::size_t k, std::size_t count) -> void {
                 auto const block = c.block_at(n + k);
-                for (auto i = count - 1UZ; i < count; --i) {
-                        f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
+                auto const visit = [&](std::size_t i) -> void { f(decay_copy((shr(block, i) & block_type{1}) != block_type{})); };
+                if (count == digits) {
+                        for (auto i = digits - 1UZ; i < digits; --i) {
+                                visit(i);
+                        }
+                } else {
+                        for (auto i = count - 1UZ; i < count; --i) {
+                                visit(i);
+                        }
                 }
         });
 }

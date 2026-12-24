@@ -13,11 +13,12 @@
 #include <xstd/ints/bit/ranges/countr_one.hpp>  // ranges::countr_one
 #include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
 #include <xstd/ints/bit/ranges/popcount.hpp>    // ranges::popcount
-#include <algorithm>                            // min
+#include <algorithm>                            // min, partition_point
 #include <bit>                                  // bit_floor
 #include <cstddef>                              // size_t
 #include <limits>                               // numeric_limits
 #include <numeric>                              // transform_reduce
+#include <ranges>                               // iota
 
 namespace xstd::bits::detail {
 
@@ -82,6 +83,41 @@ template<class Bits>
                         return true;
                 });
                 return found;
+        }
+}
+
+// The first of the len positions from n that holds value, counted from n, or len where none does, every one after it holding it too.
+template<class Bits>
+[[nodiscard]] constexpr auto find_sorted_value(Bits const& c, std::size_t n, std::size_t len, bool value) noexcept
+        -> std::size_t
+{
+        using block_type      = Bits::block_type;
+        constexpr auto digits = Bits::bits_per_block;
+        if (len == 0UZ) {
+                return len;
+        }
+        auto const flip = flip_for<block_type>(value);
+        if constexpr (requires { c.blocks(); }) {
+                auto const blocks = c.blocks();
+                auto const first  = n / digits;
+                auto const last   = (n + len - 1UZ) / digits;
+                auto const head   = shr(static_cast<block_type>(blocks[first] ^ flip), n % digits);
+                if (first == last or head != block_type{}) {
+                        return head == block_type{} ? len : std::ranges::min(static_cast<std::size_t>(xstd::ranges::countr_zero(head)), len);
+                }
+                auto const rest  = blocks.subspan(first + 1UZ, last - first);
+                auto const split = std::ranges::partition_point(rest.first(rest.size() - 1UZ), [&](block_type block) -> bool { return block == flip; });
+                auto const i     = static_cast<std::size_t>(split - rest.begin());
+                auto const block = static_cast<block_type>(rest[i] ^ flip);
+                return std::ranges::min(((first + 1UZ + i) * digits) + xstd::ranges::countr_zero(block) - n, len);
+        } else {
+                auto const block_from = [&](std::size_t i) -> block_type {
+                        auto const k = i * digits;
+                        return static_cast<block_type>(static_cast<block_type>(c.block_at(n + k) ^ flip) & partial_block_mask<block_type>(std::ranges::min(digits, len - k)));
+                };
+                auto const chunks = std::views::iota(0UZ, ((len - 1UZ) / digits) + 1UZ);
+                auto const split  = std::ranges::partition_point(chunks, [&](std::size_t i) -> bool { return block_from(i) == block_type{}; });
+                return split == chunks.end() ? len : (*split * digits) + xstd::ranges::countr_zero(block_from(*split));
         }
 }
 
