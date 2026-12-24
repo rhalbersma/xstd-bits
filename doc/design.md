@@ -3994,7 +3994,9 @@ owner holds. Every write keeps the count:
 - the shifts by the positions they drop, and `resize` by the positions that leave and arrive, applied once the
   growth has succeeded, so a refused allocation leaves the count with the blocks it describes;
 - `&=`, `|=`, `^=` and `-=` by a popcount summed in the loop that writes the blocks, so a set operation stays one
-  pass, and `transform` the same way, less what `erase_unused` is about to clear, which only the last block holds;
+  pass. Where the left operand is wider, `|=`, `^=` and `-=` leave its further blocks unwritten and count the
+  shorter of the two parts, so a narrow right operand costs its own width, and an empty one nothing;
+- `transform` in its loop likewise, and `transform` the same way, less what `erase_unused` is about to clear, which only the last block holds;
 - `set()`, `reset()` and `flip()` by arithmetic on the width, and a rotation or a reversal not at all, a
   permutation of the bits leaving their number as it was.
 
