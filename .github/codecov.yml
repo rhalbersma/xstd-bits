@@ -3,11 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# Mirrors the --fail-under-line 100 and --fail-under-branch 100 gate already
-# enforced by the Coverage workflow (see .github/workflows/coverage.yml): both
-# the whole project and every patch must stay at 100% line and branch
-# coverage, with zero tolerance. This turns Codecov's own PR status checks into
-# a second, branch-protection-enforceable gate on top of the CI job itself.
+# Mirrors the Coverage workflow's gate of 100% line and 100% branch coverage: the whole project and every patch stay at
+# 100%, with zero tolerance, so Codecov's statuses are a second gate that branch protection can require.
 coverage:
   status:
     project:

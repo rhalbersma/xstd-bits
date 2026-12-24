@@ -9,8 +9,8 @@
 
 prefix = "XSTD_BITS"
 copyright = "2014-2026"
-pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
-release = "v0.22.0"
+pin = "77831900f20dea6fc2fac3b027596a1357049f8e"
+release = "v0.25.0"
 
 [readme]
 repository = "rhalbersma/xstd-bits"
@@ -21,7 +21,6 @@ claims = "41 10 * * 4"
 codeql = "17 4 * * 1"
 coverage = "30 3 * * 4"
 scorecard = "30 5 * * 1"
-std_test_suite_trunk = "23 4 * * 2"
 
 [changes]
 unbuilt = ["^test/codegen/", "^test/fuzz/", "^test/proofs/"]

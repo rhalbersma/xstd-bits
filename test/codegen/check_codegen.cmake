@@ -9,7 +9,7 @@
 # functions that must compile to the same instructions: the same mnemonics as often, in whatever order the compiler
 # schedules them and whichever registers it allocates.
 
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.28)
 
 separate_arguments(flags UNIX_COMMAND "${FLAGS}")
 execute_process(

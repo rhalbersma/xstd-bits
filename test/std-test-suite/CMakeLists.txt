@@ -21,23 +21,14 @@ include(${cpp-ci_SOURCE_DIR}/cmake/StdTestSuite.cmake)
 
 # One suite's tests against one subject, from the suite's mappings of the directories it takes and the subject's mapping
 # of the type it reads them against, and a test that doc/vendor.md records what became of each of them in this build.
-# The mappings are written against the stable rung's suites. The development rung runs GCC trunk's against them as an
-# early warning: an entry trunk has edited is reported rather than failing configuration, and doc/vendor.md records the
-# stable rung alone.
+# The mappings are written against the trunk commits the development rung builds with.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 
 # The suites hash their subjects through std::hash, whose opt-in headers include Boost.Hash2.
 find_package(boost_hash2 CONFIG REQUIRED)
-set(XSTD_BITS_STD_TEST_SUITE_RUNG stable CACHE STRING "The cpp-ci rung whose pinned suites run: stable, or development")
-set_property(CACHE XSTD_BITS_STD_TEST_SUITE_RUNG PROPERTY STRINGS stable development)
-set(rung ${XSTD_BITS_STD_TEST_SUITE_RUNG})
 function(xstd_bits_std_test_suite suite subject)
     set(name ${suite}-${subject})
     list(TRANSFORM ARGN PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/ OUTPUT_VARIABLE mappings)
-    if(NOT rung STREQUAL "stable")
-        std_test_suite(${suite} NAME ${name} MAPPING ${mappings} ${CMAKE_CURRENT_SOURCE_DIR}/${subject}.toml LINK_LIBRARIES xstd::bits Boost::hash2 RUNG ${rung} WARN_STALE)
-        return()
-    endif()
     std_test_suite(${suite} NAME ${name} MAPPING ${mappings} ${CMAKE_CURRENT_SOURCE_DIR}/${subject}.toml LINK_LIBRARIES xstd::bits Boost::hash2)
     add_test(
         NAME std-test-suite.${name}.table
