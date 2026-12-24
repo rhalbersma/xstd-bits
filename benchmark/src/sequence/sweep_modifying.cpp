@@ -39,6 +39,7 @@
 #include <benchmark/benchmark.h>                           // Initialize, RunSpecifiedBenchmarks, Shutdown
 #include <algorithm>                                       // the standard forms
 #include <cstddef>                                         // size_t
+#include <cstdint>                                         // uint64_t
 #include <functional>                                      // bit_and, bit_xor, identity, logical_not, plus
 #include <random>                                          // mt19937_64
 #include <utility>                                         // forward
@@ -52,6 +53,21 @@ namespace {
         static auto engine = std::mt19937_64{};
         return engine;
 }
+
+// Marsaglia's 64-bit xorshift, one bool a step.
+struct xorshift
+{
+        std::uint64_t state = 88172645463325252U;
+
+        [[nodiscard]] auto operator()() noexcept
+                -> bool
+        {
+                state ^= state << 13U;
+                state ^= state >> 7U;
+                state ^= state << 17U;
+                return (state & 1U) != 0U;
+        }
+};
 
 XSTD_SWEEP_FORMS(copy);
 XSTD_SWEEP_FORMS(copy_n);
@@ -120,8 +136,10 @@ auto register_all()
         dynamic("fill", scrambled{}, input::kept, [](auto& s) { return &(s.a.set()); });
         compare<fill_n_forms>("fill_n", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.n, true); });
         dynamic("fill_n", scrambled{}, input::kept, [](auto& s) { return &(s.a.set()); });
-        compare<generate_forms>("generate", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), [x = 0U]() mutable -> bool { return (++x % 3U) == 0U; }); });
-        compare<generate_n_forms>("generate_n", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.n, [x = 0U]() mutable -> bool { return (++x % 3U) == 0U; }); });
+        // Random bools, and a counter that costs next to nothing and so times the writing alone.
+        compare<generate_forms>("generate", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), xorshift{}); });
+        compare<generate_n_forms>("generate_n", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.n, xorshift{}); });
+        compare<generate_forms>("generate_counter", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), [x = 0U]() mutable -> bool { return (++x % 3U) == 0U; }); });
         compare<remove_forms>("remove", scrambled{}, input::restored, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), false); });
         compare<remove_if_forms>("remove_if", scrambled{}, input::restored, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), std::logical_not<>{}); });
         compare<remove_copy_forms>("remove_copy", scrambled{}, input::kept, [](auto alg, auto& s) -> decltype(auto) { return alg(s.first(), s.last(), s.target(), false); });

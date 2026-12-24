@@ -6,13 +6,12 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_GENERATE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_GENERATE_HPP
 
-#include <xstd/bits/detail/blit.hpp>       // write_up
-#include <xstd/bits/detail/pack_bools.hpp> // pack_bools
-#include <xstd/bits/detail/shift.hpp>      // shl
-#include <cstddef>                         // size_t
-#include <functional>                      // invoke
-#include <ranges>                          // iota
-#include <type_traits>                     // remove_cvref_t
+#include <xstd/bits/detail/blit.hpp>  // write_up
+#include <xstd/bits/detail/shift.hpp> // shl
+#include <cstddef>                    // size_t
+#include <functional>                 // invoke
+#include <ranges>                     // iota
+#include <type_traits>                // remove_cvref_t
 
 namespace xstd::bits::detail {
 
@@ -23,19 +22,16 @@ constexpr auto generate_bools(Dst&& dst, std::size_t d, std::size_t len, Gen& ge
 {
         using block_type      = std::remove_cvref_t<Dst>::block_type;
         constexpr auto digits = std::remove_cvref_t<Dst>::bits_per_block;
-        auto const next       = [&] -> bool { return static_cast<bool>(std::invoke(gen)); };
-        write_up(dst, d, len, [&](std::size_t, std::size_t count) -> block_type {
-                if (count == digits) {
-                        return pack_bools<block_type, digits>(next);
-                }
+        // Every position is or'd in, set or not: a branch on what gen gives would be one no processor predicts.
+        auto const draw = [&](std::size_t count) -> block_type {
                 auto block = block_type{};
                 for (auto const j : std::views::iota(0UZ, count)) {
-                        if (next()) {
-                                block = static_cast<block_type>(block | shl(block_type{1}, j));
-                        }
+                        block = static_cast<block_type>(block | shl(static_cast<block_type>(static_cast<bool>(std::invoke(gen))), j));
                 }
                 return block;
-        });
+        };
+        // A whole block's loop has a constant trip count, which compilers unroll.
+        write_up(dst, d, len, [&](std::size_t, std::size_t count) -> block_type { return count == digits ? draw(digits) : draw(count); });
 }
 
 } // namespace xstd::bits::detail
