@@ -11,9 +11,10 @@
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
 #include <xstd/bits/detail/key_order.hpp>           // descends
-#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // equal_in_blocks, mismatch_in_blocks, side_by_side_blocks
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // equal_in_blocks, mismatch_in_blocks
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
 #include <xstd/bits/detail/word_at.hpp>             // word_at, word_digits
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <algorithm>                                // max, min

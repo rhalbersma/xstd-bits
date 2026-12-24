@@ -6,25 +6,18 @@
 #ifndef XSTD_BITS_DETAIL_MISMATCH_IN_BLOCKS_HPP
 #define XSTD_BITS_DETAIL_MISMATCH_IN_BLOCKS_HPP
 
-#include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl, shr
-#include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
-#include <algorithm>                            // min, ranges::equal
-#include <concepts>                             // same_as
-#include <cstddef>                              // size_t
-#include <limits>                               // numeric_limits
-#include <numeric>                              // transform_reduce
-#include <ranges>                               // views::iota
-#include <span>                                 // span
-#include <utility>                              // pair
+#include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
+#include <algorithm>                                // min, ranges::equal
+#include <cstddef>                                  // size_t
+#include <limits>                                   // numeric_limits
+#include <numeric>                                  // transform_reduce
+#include <ranges>                                   // views::iota
+#include <span>                                     // span
+#include <utility>                                  // pair
 
 namespace xstd::bits::detail {
-
-// Two storages whose stored blocks one loop can read side by side.
-template<class X, class Y>
-concept side_by_side_blocks = std::same_as<typename X::block_type, typename Y::block_type> and requires (X const& x, Y const& y) {
-        x.blocks();
-        y.blocks();
-};
 
 // The first of xs's blocks that differs from ys read shift bits up, with the difference, or xs.size() and zero.
 template<bool Aligned, class Block>

@@ -63,7 +63,7 @@ auto shuffle_bools(Bits&& c, std::size_t s, std::size_t len, std::size_t ones, G
         auto const placed   = minority == ones;
         c.set(s, len, not placed);
         // Floyd's sampling: the rarer value goes to a drawn position or, where that is taken, to the newest one.
-        auto const place = [&](std::size_t at, std::size_t newest) -> void { c.assign(s + (c.test(s + at) == placed ? newest : at), placed); };
+        auto const place = [&](std::size_t at, std::size_t newest) -> void { c.assign(s + at + ((newest - at) * static_cast<std::size_t>(c.test(s + at) == placed)), placed); };
         auto const draw  = [&](std::size_t bound) -> std::size_t { return distribution()(gen, distribution::param_type(0UZ, bound - 1UZ)); };
         auto const first = len - minority;
         // Two positions from one draw below the product of their bounds, wherever that product fits.

@@ -6,13 +6,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <xstd/bits/bit_array.hpp>  // bit_array
 #include <xstd/bits/bit_vector.hpp> // bit_vector
 #include <boost/dynamic_bitset.hpp> // dynamic_bitset
 #include <benchmark/benchmark.h>    // ClobberMemory, DoNotOptimize, RegisterBenchmark, State
+#include <array>                    // array
 #include <cstddef>                  // ptrdiff_t, size_t
 #include <cstdint>                  // uint64_t
 #include <ranges>                   // iota
 #include <string>                   // string
+#include <tuple>                    // tuple_size, tuple_size_v
 #include <type_traits>              // is_void_v
 #include <utility>                  // forward
 #include <vector>                   // vector
@@ -20,7 +23,7 @@
 // One harness for every bit_ algorithm, against the standard one over each container and dynamic_bitset's own member.
 namespace sweep {
 
-// Which positions are set, as a function of the position and the width; each algorithm names the one it works hardest on.
+// Which positions are set, by position and width; each algorithm names the pattern it works hardest on.
 struct zeros
 {
         [[nodiscard]] static constexpr auto operator()(std::size_t, std::size_t) noexcept -> bool
@@ -95,7 +98,7 @@ struct sorted_halves
         }
 };
 
-// The arrangement whose successor moves every bit: a zero, the ones, then the zeros; and its mirror for the predecessor.
+// The arrangement whose successor moves every bit, a zero, the ones, then the zeros; its mirror for the predecessor.
 struct before_carry
 {
         [[nodiscard]] static constexpr auto operator()(std::size_t i, std::size_t n) noexcept -> bool
@@ -125,16 +128,53 @@ struct scrambled
         }
 };
 
+// A container of n zeros, or an array, whose type has the width.
+template<class C>
+[[nodiscard]] auto zeroed(std::size_t n)
+        -> C
+{
+        if constexpr (requires { std::tuple_size<C>::value; }) {
+                return C{};
+        } else {
+                return C(n);
+        }
+}
+
 template<class C, class Pattern>
 [[nodiscard]] auto patterned(std::size_t off, std::size_t n, Pattern pattern)
         -> C
 {
-        auto c = C(off + n);
+        auto c = zeroed<C>(off + n);
         for (auto const i : std::views::iota(0UZ, n)) {
                 c[off + i] = pattern(i, n);
         }
         return c;
 }
+
+// The width of an array as a constant, and of anything else as a number.
+template<class C>
+struct extent
+{
+        using type = std::ptrdiff_t;
+};
+
+template<class C>
+        requires requires { std::tuple_size<C>::value; }
+struct extent<C>
+{
+        struct type
+        {
+                [[nodiscard]] constexpr explicit(false) type(std::ptrdiff_t) noexcept {}
+
+                [[nodiscard]] constexpr explicit(false) operator std::ptrdiff_t() const noexcept
+                {
+                        return static_cast<std::ptrdiff_t>(std::tuple_size_v<C>);
+                }
+        };
+};
+
+template<class C>
+using extent_t = extent<C>::type;
 
 // What an algorithm works on: an input, an equal second one, and somewhere to write, each from the same offset.
 template<class C>
@@ -146,22 +186,32 @@ struct subject
         C out;
         C out2;
         std::ptrdiff_t off;
-        std::ptrdiff_t n;
+        extent_t<C> n;
 
         template<class Pattern>
         subject(std::size_t offset, std::size_t width, Pattern pattern)
                 : seed(patterned<C>(offset, width, pattern))
                 , a(seed)
                 , b(seed)
-                , out(offset + (2UZ * width))
-                , out2(offset + (2UZ * width))
+                , out(zeroed<C>(offset + (2UZ * width)))
+                , out2(zeroed<C>(offset + (2UZ * width)))
                 , off(static_cast<std::ptrdiff_t>(offset))
                 , n(static_cast<std::ptrdiff_t>(width))
         {}
 
+        // An array's positions are constants, as they are to its users: the whole of it, from its beginning.
+        [[nodiscard]] auto from_offset(C& c) const
+        {
+                if constexpr (requires { std::tuple_size<C>::value; }) {
+                        return c.begin();
+                } else {
+                        return c.begin() + off;
+                }
+        }
+
         [[nodiscard]] auto first()
         {
-                return a.begin() + off;
+                return from_offset(a);
         }
 
         [[nodiscard]] auto last()
@@ -171,7 +221,7 @@ struct subject
 
         [[nodiscard]] auto first2()
         {
-                return b.begin() + off;
+                return from_offset(b);
         }
 
         [[nodiscard]] auto last2()
@@ -181,12 +231,12 @@ struct subject
 
         [[nodiscard]] auto target()
         {
-                return out.begin() + off;
+                return from_offset(out);
         }
 
         [[nodiscard]] auto target2()
         {
-                return out2.begin() + off;
+                return from_offset(out2);
         }
 
         [[nodiscard]] auto middle()
@@ -201,12 +251,33 @@ struct subject
         }
 };
 
-// Whether the input is put back before each run, an algorithm that sorts it otherwise meeting a sorted one from then on.
+// Whether the input is put back before each run: a sort would otherwise meet a sorted input from the second run on.
 enum class input : unsigned char
 {
         kept,
         restored,
 };
+
+// Keeps a result as numbers: an iterator of two words stored whole and read back stalls, which only one form would pay.
+template<class C, class Result>
+auto keep(subject<C>& s, Result const& result)
+        -> void
+{
+        if constexpr (requires { result - s.first(); }) {
+                benchmark::DoNotOptimize(static_cast<std::ptrdiff_t>(result - s.first()));
+        } else if constexpr (requires { result.value; }) {
+                benchmark::DoNotOptimize(result.value);
+        } else if constexpr (requires { result.in1; result.in2; }) {
+                keep(s, result.in1);
+        } else if constexpr (requires { result.in; }) {
+                keep(s, result.in);
+        } else if constexpr (requires { result.begin(); result.end(); }) {
+                keep(s, result.begin());
+                keep(s, result.end());
+        } else {
+                benchmark::DoNotOptimize(result);
+        }
+}
 
 template<class C, class Pattern, class Body>
 auto time(benchmark::State& state, Pattern pattern, input policy, Body body)
@@ -220,8 +291,7 @@ auto time(benchmark::State& state, Pattern pattern, input policy, Body body)
                 if constexpr (std::is_void_v<decltype(body(s))>) {
                         body(s);
                 } else {
-                        auto result = body(s);
-                        benchmark::DoNotOptimize(result);
+                        keep(s, body(s));
                 }
                 benchmark::ClobberMemory();
         }
@@ -261,6 +331,13 @@ auto compare(std::string const& name, Pattern pattern, input policy, Body body, 
                 add<xstd::bit_vector>(name, "bit_vector_std", pattern, policy, standard)->Apply(widths);
         }
         add<xstd::bit_vector>(name, "bit_vector_bit", pattern, policy, bitwise)->Apply(widths);
+        // An algorithm that writes past its input's width has no array to write to.
+        if constexpr (not requires { Forms::outgrows_input; }) {
+                add<std::array<unsigned char, 64>>(name + "_fixed", "bytes", pattern, policy, standard)->Args({64, 0});
+                add<xstd::bit_array<64>>(name + "_fixed", "bit_vector_bit", pattern, policy, bitwise)->Args({64, 0});
+                add<std::array<unsigned char, 128>>(name + "_fixed", "bytes", pattern, policy, standard)->Args({128, 0});
+                add<xstd::bit_array<128>>(name + "_fixed", "bit_vector_bit", pattern, policy, bitwise)->Args({128, 0});
+        }
 }
 
 // The member of dynamic_bitset that does the same.

@@ -6,12 +6,13 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_MISMATCH_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_MISMATCH_HPP
 
-#include <xstd/bits/detail/blit.hpp>               // read_block
-#include <xstd/bits/detail/block_chunks.hpp>       // find_chunk
-#include <xstd/bits/detail/mismatch_in_blocks.hpp> // mismatch_in_blocks, side_by_side_blocks
-#include <xstd/bits/detail/shift.hpp>              // partial_block_mask, shr
-#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
-#include <cstddef>                                 // size_t
+#include <xstd/bits/detail/blit.hpp>                // read_block
+#include <xstd/bits/detail/block_chunks.hpp>        // find_chunk
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // mismatch_in_blocks
+#include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shr
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
+#include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
+#include <cstddef>                                  // size_t
 
 namespace xstd::bits::detail {
 

@@ -86,7 +86,7 @@ template<class Bits>
         }
 }
 
-// The first of the len positions from n that holds value, counted from n, or len where none does, every one after it holding it too.
+// find_value where every position after the first that holds value holds it too, so that halving finds it.
 template<class Bits>
 [[nodiscard]] constexpr auto find_sorted_value(Bits const& c, std::size_t n, std::size_t len, bool value) noexcept
         -> std::size_t
@@ -193,6 +193,19 @@ template<class Block>
         return lo;
 }
 
+// The starts in block whose next width positions, none of them past it, all hold ones.
+template<class Block>
+[[nodiscard]] constexpr auto run_starts(Block block, std::size_t width) noexcept
+        -> Block
+{
+        for (auto covered = 1UZ; covered < width;) {
+                auto const step = std::ranges::min(covered, width - covered);
+                block           = static_cast<Block>(block & static_cast<Block>(block >> step));
+                covered += step;
+        }
+        return block;
+}
+
 // The start of the first run of want positions holding value among the len from n, counted from n, over stored blocks.
 template<class Bits>
 [[nodiscard]] constexpr auto search_run_in_blocks(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
@@ -242,9 +255,12 @@ template<class Bits>
                 }
                 return len;
         };
-        auto const scan = [&](std::size_t i) -> std::size_t { return confirm(i, run_starts(held(i), held(i + 1UZ), width)); };
+        auto const scan = [&](std::size_t i) -> std::size_t { return confirm(i, i == last ? run_starts(held(i), width) : run_starts(held(i), held(i + 1UZ), width)); };
         if (auto const found = scan(first); found != len) {
                 return found;
+        }
+        if (last - first < 2UZ) {
+                return first == last ? len : scan(last);
         }
         // A run of want positions holds an aligned lane of the widest power of two bits with 2 * lane - 1 <= want.
         auto const lane     = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);

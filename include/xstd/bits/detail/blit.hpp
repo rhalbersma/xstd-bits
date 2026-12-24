@@ -10,6 +10,7 @@
 #include <xstd/bits/detail/block_chunks.hpp>        // for_each_chunk, for_each_chunk_down, min_count
 #include <xstd/bits/detail/num_blocks.hpp>          // holds_width
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
 #include <xstd/ints/bit/ranges/bit_reverse.hpp>     // ranges::bit_reverse
 #include <xstd/ints/limits.hpp>                     // numeric_limits
 #include <algorithm>                                // ranges::copy, ranges::copy_backward, ranges::for_each, swap_ranges, transform
@@ -89,7 +90,7 @@ constexpr auto copy_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t 
 {
         using block_type = std::remove_cvref_t<Dst>::block_type;
         auto const read  = [&](std::size_t k, std::size_t count) -> block_type { return read_block<block_type>(src, s + k, count); };
-        if constexpr (std::same_as<block_type, typename Src::block_type> and requires { dst.blocks(); src.blocks(); }) {
+        if constexpr (side_by_side_blocks<std::remove_cvref_t<Dst>, Src>) {
                 constexpr auto digits = std::remove_cvref_t<Dst>::bits_per_block;
                 auto const write      = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, read(k, count), partial_block_mask<block_type>(count)); };
                 // The head brings dst to a block boundary, so each whole block of dst is written as stored.
@@ -164,7 +165,7 @@ constexpr auto reverse_copy_bools(Dst&& dst, std::size_t d, Src const& src, std:
         constexpr auto digits = bits_type::bits_per_block;
         // The count read from below the reversed position k land at the top, and come down to the bottom.
         auto const reversed_from = [&](std::size_t k, std::size_t count) -> block_type { return shr(bits_type::reversed(read_block<block_type>(src, s + len - k - count, count)), digits - count); };
-        if constexpr (std::same_as<block_type, typename Src::block_type> and requires { dst.blocks(); src.blocks(); }) {
+        if constexpr (side_by_side_blocks<std::remove_cvref_t<Dst>, Src>) {
                 auto const write = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, reversed_from(k, count), partial_block_mask<block_type>(count)); };
                 // The head brings dst to a block boundary, so each whole block of dst is one block of src reversed.
                 auto const head  = min_count(len, (digits - (d % digits)) % digits);
@@ -261,7 +262,7 @@ constexpr auto swap_bools(X&& x, std::size_t i, Y&& y, std::size_t j, std::size_
                 x.block_at(i + k, read_block<x_block>(y, j + k, count), partial_block_mask<x_block>(count));
                 y.block_at(j + k, from_x, partial_block_mask<y_block>(count));
         };
-        if constexpr (std::same_as<x_block, y_block> and requires { x.blocks(); y.blocks(); }) {
+        if constexpr (side_by_side_blocks<std::remove_cvref_t<X>, std::remove_cvref_t<Y>>) {
                 // The head brings x to a block boundary, so each whole block of x trades as stored.
                 auto const head  = min_count(len, (step - (i % step)) % step);
                 auto const whole = (len - head) / step;
@@ -407,10 +408,6 @@ constexpr auto with_whole_blocks(Src const& src, std::size_t p, F use) noexcept
         }
 }
 
-// Whether every Src stores its bits as Dst does, in blocks of one type to be read and written whole.
-template<class Dst, class... Srcs>
-concept shares_blocks = requires (Dst& dst) { dst.blocks(); } and (... and (std::same_as<typename Dst::block_type, typename Srcs::block_type> and requires (Srcs const& src) { src.blocks(); }));
-
 // The len bools of src from position s, each through f, written to dst from position d a block at a time.
 template<class Dst, class Src, class F>
 constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::size_t len, F& f)
@@ -420,7 +417,7 @@ constexpr auto transform_bools(Dst&& dst, std::size_t d, Src const& src, std::si
         using block_type = bits_type::block_type;
         auto const op    = unary_table<block_type>(f);
         auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); };
-        if constexpr (shares_blocks<bits_type, Src>) {
+        if constexpr (side_by_side_blocks<bits_type, Src>) {
                 write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
                         with_whole_blocks(src, s + head, [&](auto x) -> void {
                                 auto const k = std::views::iota(0UZ, to.size());
@@ -441,7 +438,7 @@ constexpr auto transform_bools(Dst&& dst, std::size_t d, X const& x, std::size_t
         using block_type = bits_type::block_type;
         auto const op    = binary_table<block_type>(f);
         auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(x, i + k, count), read_block<block_type>(y, j + k, count)); };
-        if constexpr (shares_blocks<bits_type, X, Y>) {
+        if constexpr (side_by_side_blocks<bits_type, X, Y>) {
                 write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
                         with_whole_blocks(x, i + head, [&](auto xs) -> void {
                                 with_whole_blocks(y, j + head, [&](auto ys) -> void {

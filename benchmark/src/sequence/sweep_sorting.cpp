@@ -93,7 +93,13 @@ struct partition_point_forms
         static constexpr auto bitwise  = [](auto&&... x) -> decltype(auto) { return xstd::ranges::bit_partition_point(std::forward<decltype(x)>(x)...); };
 };
 
-XSTD_SWEEP_FORMS(merge);
+struct merge_forms
+{
+        static constexpr auto standard       = [](auto&&... x) -> decltype(auto) { return std::ranges::merge(std::forward<decltype(x)>(x)...); };
+        static constexpr auto bitwise        = [](auto&&... x) -> decltype(auto) { return xstd::ranges::bit_merge(std::forward<decltype(x)>(x)...); };
+        static constexpr auto outgrows_input = true;
+};
+
 XSTD_SWEEP_FORMS(inplace_merge);
 XSTD_SWEEP_FORMS(push_heap);
 XSTD_SWEEP_FORMS(pop_heap);
