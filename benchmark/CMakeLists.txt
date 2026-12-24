@@ -139,7 +139,7 @@ foreach(t ${targets})
     elseif(target_id STREQUAL "benchmark.sequence.hinnant")
         set(target_compile_options_march ${cxx_compile_options_march_x86_64_v4})
     # The sweep targets the AVX2 workstation it is tuned for: a Broadwell-EP, with no AVX-512, GFNI or vector popcount.
-    elseif(target_id STREQUAL "benchmark.sequence.algorithms")
+    elseif(target_id MATCHES "^benchmark[.]sequence[.]sweep_")
         set(target_compile_options_march ${cxx_compile_options_march_broadwell})
     else()
         set(target_compile_options_march ${cxx_compile_options_march_native})
