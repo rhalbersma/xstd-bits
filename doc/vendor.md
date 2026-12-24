@@ -40,7 +40,7 @@ A row's `outcome` is one of:
 
 | test | sha256 | outcome | note |
 | :--- | :--- | :--- | :--- |
-| `libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/copy.pass.cpp` | `7bd9be9a55d6` | runs |  |
+| `libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/copy.pass.cpp` | `7bd9be9a55d6` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/copy_backward.pass.cpp` | `ca6d59106db1` | runs |  |
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/copy_n.pass.cpp` | `3dc1b3b8d30e` | runs |  |
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/ranges.copy.pass.cpp` | `c63d01192620` | runs |  |
@@ -57,7 +57,7 @@ A row's `outcome` is one of:
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.rotate/ranges_rotate.pass.cpp` | `c14ff24d631e` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.rotate/rotate.pass.cpp` | `dc5893911fb3` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
 | `libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/ranges.swap_ranges.pass.cpp` | `fb0582f6d9ac` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
-| `libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/swap_ranges.pass.cpp` | `31d6f02713da` | runs |  |
+| `libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/swap_ranges.pass.cpp` | `31d6f02713da` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
 | `libcxx/test/std/algorithms/alg.nonmodifying/alg.contains/ranges.contains.pass.cpp` | `522a05997384` | runs |  |
 | `libcxx/test/std/algorithms/alg.nonmodifying/alg.count/count.pass.cpp` | `1ac8db305ae4` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |
 | `libcxx/test/std/algorithms/alg.nonmodifying/alg.count/ranges.count.pass.cpp` | `417e99545def` | runs, adapted | static_assert(test()); (libc++'s word-wise algorithms over its own __bit_iterator) |

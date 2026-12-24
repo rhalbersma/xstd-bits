@@ -13,6 +13,13 @@ take = [
 # The standard algorithms walk bit_vector's iterators a bit at a time, past Clang's constant-evaluation step limit; the
 # run-time half is kept.
 [[libcxx.assertion]]
+file = "libcxx/test/std/algorithms/alg.modifying.operations/alg.copy/copy.pass.cpp"
+sha256 = "7bd9be9a55d60b295c5049b677c038375f33aa06c40ab83a710905ce32fd3a68"
+line = "static_assert(test());"
+drop = true
+departure = "libc++'s word-wise algorithms over its own __bit_iterator"
+
+[[libcxx.assertion]]
 file = "libcxx/test/std/algorithms/alg.modifying.operations/alg.rotate/ranges_rotate.pass.cpp"
 sha256 = "c14ff24d631ee29d3634b69f47291eeb1f6a815411adaa89d2b77bbdbd06b207"
 line = "static_assert(test());"
@@ -29,6 +36,13 @@ departure = "libc++'s word-wise algorithms over its own __bit_iterator"
 [[libcxx.assertion]]
 file = "libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/ranges.swap_ranges.pass.cpp"
 sha256 = "fb0582f6d9ac18c1b35a24f4ba621cbfb36a828dc109e8080ac8268eb2e03d71"
+line = "static_assert(test());"
+drop = true
+departure = "libc++'s word-wise algorithms over its own __bit_iterator"
+
+[[libcxx.assertion]]
+file = "libcxx/test/std/algorithms/alg.modifying.operations/alg.swap/swap_ranges.pass.cpp"
+sha256 = "31d6f02713da7fca53dfa0fde231a987df7793fcaac60e375ef1d3bdd6c9932d"
 line = "static_assert(test());"
 drop = true
 departure = "libc++'s word-wise algorithms over its own __bit_iterator"
