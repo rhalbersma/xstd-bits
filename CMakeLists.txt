@@ -312,6 +312,7 @@ target_sources(
         include/xstd/bits/bit_vector/container_hash.hpp
         include/xstd/bits/detail/adapted_bits.hpp
         include/xstd/bits/detail/allocator_base_type.hpp
+        include/xstd/bits/detail/any_block.hpp
         include/xstd/bits/detail/assert.hpp
         include/xstd/bits/detail/inplace_blocks.hpp
         include/xstd/bits/detail/bit_block_container.hpp
@@ -342,6 +343,7 @@ target_sources(
         include/xstd/bits/detail/storage_rebind.hpp
         include/xstd/bits/detail/range_const_reference.hpp
         include/xstd/bits/detail/shift.hpp
+        include/xstd/bits/detail/side_by_side_blocks.hpp
         include/xstd/bits/detail/walk_block.hpp
         include/xstd/bits/detail/word_at.hpp
         include/xstd/bits/detail/storage_ptr.hpp

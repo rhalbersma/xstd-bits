@@ -6,13 +6,14 @@
 #ifndef XSTD_BITS_DETAIL_MISMATCH_IN_BLOCKS_HPP
 #define XSTD_BITS_DETAIL_MISMATCH_IN_BLOCKS_HPP
 
+#include <xstd/bits/detail/any_block.hpp>           // either_block
 #include <xstd/bits/detail/shift.hpp>               // partial_block_mask, shl, shr
 #include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
-#include <algorithm>                                // min, ranges::equal
+#include <algorithm>                                // min, ranges::equal, transform
+#include <array>                                    // array
 #include <cstddef>                                  // size_t
 #include <limits>                                   // numeric_limits
-#include <numeric>                                  // transform_reduce
 #include <ranges>                                   // views::iota
 #include <span>                                     // span
 #include <utility>                                  // pair
@@ -48,8 +49,9 @@ template<bool Aligned, class Block>
         // Or'd in groups of eight: standard libraries vectorize a search for a value, never one for a predicate.
         for (; k + group <= whole; k += group) {
                 auto const lanes = std::views::iota(k, k + group);
-                auto const any   = std::transform_reduce(lanes.begin(), lanes.end(), Block{}, [](Block lhs, Block rhs) -> Block { return static_cast<Block>(lhs | rhs); }, diff);
-                if (any != Block{}) {
+                std::array<Block, group> diffs; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
+                std::transform(lanes.begin(), lanes.end(), diffs.begin(), diff);
+                if (either_block(diffs) != Block{}) {
                         break;
                 }
         }

@@ -6,6 +6,16 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_partition_point` halve the blocks where they scanned
+  them: over 100,000 bits they are up to 23 times as fast.
+- `bit_transform`, the containers' compound operators and the set operations combine whole blocks through
+  `std::transform`, which GCC vectorizes: a transform of 100,000 bits drops from 2.0 to 0.25 µs under GCC.
+- `bit_disjoint`, `bit_intersects`, `bit_includes`, `bit_all_of`, `bit_any_of`, `bit_none_of`, `bit_contains` and the
+  searches test sixteen blocks at a time, which GCC and Clang vectorize.
+- A fold by `std::plus` or `std::bit_xor` is a count, and `bit_shuffle` draws one random number for every two of the
+  rarer value.
+- One- and two-block arrays run every algorithm a block at a time in straight-line code.
+- [Every algorithm, timed](doc/sweep.md) times each of the 101 against the fastest standard form.
 - `bit_rotate` turns bits as libc++ turns `vector<bool>`: the shorter side swaps into place, or waits in a 64-block
   buffer while the longer side moves over it, and a range within one block turns by two shifts. Hinnant's rotate of
   100,000 bits by a quarter drops from 9.85 to 0.58 µs under Clang, against libc++'s 1.91 µs, and to 0.71 µs under

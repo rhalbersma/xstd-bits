@@ -6,6 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FIND_HPP
 
+#include <xstd/bits/detail/any_block.hpp>       // either_block
 #include <xstd/bits/detail/block_chunks.hpp>    // find_chunk, find_chunk_down
 #include <xstd/bits/detail/shift.hpp>           // partial_block_mask, shl, shr
 #include <xstd/ints/bit/ranges/countl_one.hpp>  // ranges::countl_one
@@ -13,11 +14,11 @@
 #include <xstd/ints/bit/ranges/countr_one.hpp>  // ranges::countr_one
 #include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
 #include <xstd/ints/bit/ranges/popcount.hpp>    // ranges::popcount
-#include <algorithm>                            // min, partition_point
+#include <algorithm>                            // min, partition_point, transform
+#include <array>                                // array
 #include <bit>                                  // bit_floor
 #include <cstddef>                              // size_t
 #include <limits>                               // numeric_limits
-#include <numeric>                              // transform_reduce
 #include <ranges>                               // iota
 
 namespace xstd::bits::detail {
@@ -275,8 +276,9 @@ template<class Bits>
                 // Lanes or'd in groups of eight: standard libraries vectorize a search for a value, not a predicate.
                 for (; i + group < last; i += group) {
                         auto const lanes = blocks.subspan(i, group);
-                        auto const any   = std::transform_reduce(lanes.begin(), lanes.end(), block_type{}, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs | rhs); }, [&](block_type block) -> block_type { return has_lane(static_cast<block_type>(block ^ flip)); });
-                        if (any != block_type{}) {
+                        std::array<block_type, group> starts; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
+                        std::transform(lanes.begin(), lanes.end(), starts.begin(), [&](block_type block) -> block_type { return has_lane(static_cast<block_type>(block ^ flip)); });
+                        if (either_block(starts) != block_type{}) {
                                 break;
                         }
                 }

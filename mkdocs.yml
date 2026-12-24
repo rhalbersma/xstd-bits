@@ -236,6 +236,7 @@ nav:
   - Design: design.md
   - Migration: migration.md
   - Hinnant's benchmark: hinnant.md
+  - Every algorithm, timed: sweep.md
 
 theme:
   name: material

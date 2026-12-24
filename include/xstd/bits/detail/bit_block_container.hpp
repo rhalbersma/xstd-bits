@@ -783,7 +783,7 @@ public:
                 -> bool
         {
                 assert(n <= size() and len <= size() - n);
-                return find_block(n, len, [](block_type block, block_type mask) -> bool { return static_cast<block_type>(block & mask) != zero; });
+                return holds(n, len, true);
         }
 
         // Not count() == len: a clear position ends it, which is what a block that is not all ones says in one test.
@@ -791,7 +791,7 @@ public:
                 -> bool
         {
                 assert(n <= size() and len <= size() - n);
-                return not find_block(n, len, [](block_type block, block_type mask) -> bool { return static_cast<block_type>(block & mask) != mask; });
+                return not holds(n, len, false);
         }
 
         // Its own 0, and the same instructions the hand-written version emitted.
@@ -1662,25 +1662,27 @@ private:
                 for_each_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void { f(n + k, partial_block_mask<block_type>(count)); });
         }
 
-        // Whether a block of [n, n + len), masked to the range, satisfies pred; the first that does ends the walk.
-        template<class Pred>
-        [[nodiscard]] constexpr auto find_block(std::size_t n, std::size_t len, Pred pred) const noexcept
+        // Whether any position of [n, n + len) holds value: the masked first and last blocks, then the whole ones between.
+        [[nodiscard]] constexpr auto holds(std::size_t n, std::size_t len, bool value) const noexcept
                 -> bool
         {
                 if (len == 0UZ) {
                         return false;
                 }
-                // The first and last blocks masked, the whole blocks between asked as stored; one block is both ends.
                 auto const [first, head] = index_offset(n);
                 auto const [last, tail]  = index_offset(n + len - 1UZ);
                 auto const from_head     = shl(ones, head);
                 auto const to_tail       = shr(ones, left_bit - tail);
+                auto const flip          = value ? zero : ones;
+                auto const among         = [&](std::size_t index, block_type mask) -> bool { return static_cast<block_type>(static_cast<block_type>(m_blocks[index] ^ flip) & mask) != zero; };
                 if (first == last) {
-                        return pred(m_blocks[first], static_cast<block_type>(from_head & to_tail));
+                        return among(first, static_cast<block_type>(from_head & to_tail));
                 }
-                auto const blocks = std::ranges::begin(m_blocks);
-                auto const middle = std::ranges::subrange(blocks + static_cast<std::ptrdiff_t>(first + 1UZ), blocks + static_cast<std::ptrdiff_t>(last));
-                return pred(m_blocks[first], from_head) or std::ranges::any_of(middle, [&](block_type block) -> bool { return pred(block, ones); }) or pred(m_blocks[last], to_tail);
+                if (among(first, from_head) or among(last, to_tail)) {
+                        return true;
+                }
+                auto const middle = std::span<block_type const>(std::ranges::data(m_blocks) + first + 1UZ, last - first - 1UZ);
+                return (value ? xstd::ranges::countr_zero(middle) : xstd::ranges::countr_one(middle)) != middle.size() * bits_per_block;
         }
 
         // Whether the blocks hold more bits than the width names; width zero is why it is not a modulo.
