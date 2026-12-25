@@ -14,20 +14,50 @@
 #include <algorithm>                                // min, transform
 #include <array>                                    // array
 #include <cstddef>                                  // size_t
+#include <cstdint>                                  // uint64_t
 #include <limits>                                   // numeric_limits
 #include <random>                                   // uniform_int_distribution
 #include <ranges>                                   // iota
+#include <tuple>                                    // tie
 #include <type_traits>                              // remove_cvref_t
+#include <utility>                                  // pair
 
 namespace xstd::bits::detail {
 
-// Whether to take the next of left candidates while need are still wanted: true with probability need / left.
+// A uniform draw below bound.
 template<class Gen>
-[[nodiscard]] auto take_next(Gen& gen, std::size_t need, std::size_t left)
-        -> bool
+[[nodiscard]] auto draw_below(Gen& gen, std::size_t bound)
+        -> std::size_t
 {
         using distribution = std::uniform_int_distribution<std::size_t>;
-        return distribution()(gen, distribution::param_type(0UZ, left - 1UZ)) < need;
+        return distribution()(gen, distribution::param_type(0UZ, bound - 1UZ));
+}
+
+// Every bound of a pair drawn at once is at most this, so that the product of two of them fits in 64 bits.
+inline constexpr auto widest_pair = std::uint64_t{1} << 31U;
+
+// The two halves of the 96-bit product of a word and a bound: its integral part above 64 bits, and the rest.
+[[nodiscard]] constexpr auto scaled(std::uint64_t word, std::uint64_t bound) noexcept
+        -> std::pair<std::uint64_t, std::uint64_t>
+{
+        constexpr auto low = std::uint64_t{0xFFFF'FFFF};
+        return {(((word >> 32U) * bound) + (((word & low) * bound) >> 32U)) >> 32U, word * bound};
+}
+
+// Independent uniform draws below a and b from one word: Brackett-Rozinsky and Lemire, Batched Ranged Random Integers.
+template<class Gen>
+[[nodiscard]] auto draw_pair_below(Gen& gen, std::uint64_t a, std::uint64_t b)
+        -> std::pair<std::size_t, std::size_t>
+{
+        auto const product = a * b;
+        while (true) {
+                auto const [first, rest]     = scaled(std::uniform_int_distribution<std::uint64_t>()(gen), a);
+                auto const [second, residue] = scaled(rest, b);
+                // The words whose residue lies below 2^64 mod product are one too many for some pair of draws.
+                if (residue >= product or residue >= (std::uint64_t{0} - product) % product) {
+                        return {static_cast<std::size_t>(first), static_cast<std::size_t>(second)};
+                }
+        }
 }
 
 // Floyd's sampling of count of len positions: place(drawn, newest) takes drawn, or newest where drawn is taken.
@@ -35,20 +65,16 @@ template<class Gen, class F>
 auto draw_positions(std::size_t len, std::size_t count, Gen& gen, F place)
         -> void
 {
-        using distribution = std::uniform_int_distribution<std::size_t>;
-        auto const draw    = [&](std::size_t bound) -> std::size_t { return distribution()(gen, distribution::param_type(0UZ, bound - 1UZ)); };
-        auto const first   = len - count;
-        // Two positions from one draw below the product of their bounds, wherever that product fits.
-        constexpr auto widest = std::size_t{1} << (std::numeric_limits<std::size_t>::digits / 2);
-        auto const pairs      = len < widest ? count / 2UZ : 0UZ;
+        auto const first = len - count;
+        auto const pairs = len <= widest_pair ? count / 2UZ : 0UZ;
         for (auto const i : std::views::iota(0UZ, pairs)) {
-                auto const newest = first + (2UZ * i);
-                auto const both   = draw((newest + 1UZ) * (newest + 2UZ));
-                place(both / (newest + 2UZ), newest);
-                place(both % (newest + 2UZ), newest + 1UZ);
+                auto const newest       = first + (2UZ * i);
+                auto const [one, other] = draw_pair_below(gen, newest + 1UZ, newest + 2UZ);
+                place(one, newest);
+                place(other, newest + 1UZ);
         }
         for (auto const newest : std::views::iota(first + (2UZ * pairs), len)) {
-                place(draw(newest + 1UZ), newest);
+                place(draw_below(gen, newest + 1UZ), newest);
         }
 }
 
@@ -140,22 +166,31 @@ auto sample_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::
                         return;
                 }
         }
-        auto next   = s;
-        auto left   = len;
-        auto wanted = need;
+        auto next      = s;
+        auto left      = len;
+        auto wanted    = need;
+        auto spare     = 0UZ;
+        auto has_spare = false;
+        // Selection sampling: the next of left positions is taken with probability wanted / left, without a branch.
         write_up(dst, d, need, [&](std::size_t, std::size_t count) -> block_type {
                 auto block = block_type{};
-                for (auto const j : std::views::iota(0UZ, count)) {
-                        while (not take_next(gen, wanted, left)) {
-                                ++next;
-                                --left;
+                auto taken = 0UZ;
+                while (taken < count) {
+                        auto drawn = spare;
+                        if (has_spare) {
+                                has_spare = false;
+                        } else if (left == 1UZ or left > widest_pair) {
+                                drawn = draw_below(gen, left);
+                        } else {
+                                std::tie(drawn, spare) = draw_pair_below(gen, left, left - 1UZ);
+                                has_spare              = true;
                         }
-                        if (src.test(next)) {
-                                block = static_cast<block_type>(block | shl(block_type{1}, j));
-                        }
+                        auto const take = static_cast<std::size_t>(drawn < wanted);
+                        block           = static_cast<block_type>(block | shl(static_cast<block_type>(static_cast<std::size_t>(src.test(next)) & take), taken));
+                        taken += take;
+                        wanted -= take;
                         ++next;
                         --left;
-                        --wanted;
                 }
                 return block;
         });

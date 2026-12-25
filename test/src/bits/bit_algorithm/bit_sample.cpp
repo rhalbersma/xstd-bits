@@ -18,9 +18,9 @@
 #include <cstddef>                                // ptrdiff_t, size_t
 #include <cstdint>                                // uint64_t, uint8_t
 #include <cstdlib>                                // abs
-#include <random>                                 // mt19937_64
+#include <random>                                 // minstd_rand, mt19937_64
 #include <ranges>                                 // iota, iterator_t, size
-#include <utility>                                // declval
+#include <utility>                                // declval, exchange
 #include <vector>                                 // vector
 
 BOOST_AUTO_TEST_SUITE(BitSample)
@@ -68,6 +68,33 @@ template<class R>
         return wrong;
 }
 
+// A generator whose first word is zero and whose others are its engine's.
+struct after_a_zero
+{
+        using result_type = std::mt19937_64::result_type;
+
+        std::mt19937_64 engine;
+        bool started = false;
+
+        [[nodiscard]] static constexpr auto min() noexcept
+                -> result_type
+        {
+                return std::mt19937_64::min();
+        }
+
+        [[nodiscard]] static constexpr auto max() noexcept
+                -> result_type
+        {
+                return std::mt19937_64::max();
+        }
+
+        [[nodiscard]] auto operator()()
+                -> result_type
+        {
+                return std::exchange(started, true) ? engine() : result_type{0};
+        }
+};
+
 } // namespace
 
 // Every input of every column of ours and the whole views over them: the count, the order and the bounds written.
@@ -84,30 +111,32 @@ BOOST_AUTO_TEST_CASE(SamplesInOrderOverEveryColumn)
 // Two of 0011 draw 00, 01 and 11 one, four and one times in six, as every pair of positions is equally likely.
 BOOST_AUTO_TEST_CASE(EveryPairOfPositionsIsEquallyLikely)
 {
-        auto a               = xstd::bit_array<4>();
-        a[2]                 = true;
-        a[3]                 = true;
-        auto g               = std::mt19937_64(test::spec::random::seed());
-        auto seen            = std::array<int, 4>();
-        constexpr auto draws = 6000;
-        for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
-                auto out = xstd::bit_array<2>();
-                static_cast<void>(xstd::ranges::bit_sample(a, out.begin(), 2, g));
-                ++seen[(out[0] ? 2UZ : 0UZ) + (out[1] ? 1UZ : 0UZ)];
-        }
-        BOOST_CHECK_EQUAL(seen[2], 0);
-        BOOST_CHECK(800 < seen[0] and seen[0] < 1200 and 800 < seen[3] and seen[3] < 1200 and 3700 < seen[1] and seen[1] < 4300);
+        auto const likely = [](auto a, auto g) -> bool {
+                a[2]                 = true;
+                a[3]                 = true;
+                auto seen            = std::array<int, 4>();
+                constexpr auto draws = 6000;
+                for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
+                        auto out = xstd::bit_array<2>();
+                        static_cast<void>(xstd::ranges::bit_sample(a, out.begin(), 2, g));
+                        ++seen[(out[0] ? 2UZ : 0UZ) + (out[1] ? 1UZ : 0UZ)];
+                }
+                return seen[2] == 0 and 800 < seen[0] and seen[0] < 1200 and 800 < seen[3] and seen[3] < 1200 and 3700 < seen[1] and seen[1] < 4300;
+        };
+        BOOST_CHECK(likely(xstd::bit_array<4>(), std::mt19937_64(test::spec::random::seed())));
+        BOOST_CHECK(likely(xstd::bit_vector(4UZ), std::mt19937_64(test::spec::random::seed())));
+        BOOST_CHECK(likely(xstd::bit_vector(4UZ), std::minstd_rand(static_cast<std::minstd_rand::result_type>(test::spec::random::seed()))));
 }
 
-// Whether few or most are taken, each of twelve positions over two blocks is taken as often as any other.
-BOOST_AUTO_TEST_CASE(EveryPositionOfTwoBlocksIsEquallyLikely)
+// Whether few or most are taken, each of twelve positions, over two blocks or in a vector, is taken equally often.
+BOOST_AUTO_TEST_CASE(EveryPositionIsEquallyLikely)
 {
-        auto g               = std::mt19937_64(test::spec::random::seed());
-        constexpr auto draws = 8000;
-        for (auto const few : {3, 9}) {
-                auto wrong = 0;
+        auto g            = std::mt19937_64(test::spec::random::seed());
+        auto const uneven = [&](auto const& zeros, int few) -> int {
+                constexpr auto draws = 8000;
+                auto wrong           = 0;
                 for (auto const at : std::views::iota(0UZ, 12UZ)) {
-                        auto a   = xstd::basic_bit_array<std::uint8_t, 12>();
+                        auto a   = zeros;
                         a[at]    = true;
                         auto hit = 0;
                         for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
@@ -118,8 +147,26 @@ BOOST_AUTO_TEST_CASE(EveryPositionOfTwoBlocksIsEquallyLikely)
                         // Six standard deviations of a binomial at few / 12.
                         wrong += static_cast<int>(std::abs(hit - (draws * few / 12)) > 233);
                 }
-                BOOST_CHECK_EQUAL(wrong, 0);
+                return wrong;
+        };
+        for (auto const few : {3, 9}) {
+                BOOST_CHECK_EQUAL(uneven(xstd::basic_bit_array<std::uint8_t, 12>(), few), 0);
+                BOOST_CHECK_EQUAL(uneven(xstd::bit_vector(12UZ), few), 0);
         }
+}
+
+// A zero word would draw some pairs once too often: it is passed over, and the next word decides as if it came first.
+BOOST_AUTO_TEST_CASE(AWordTooManyIsDrawnAgain)
+{
+        auto const a  = test::algorithm::patterned(xstd::bit_vector(12UZ));
+        auto plain    = std::mt19937_64(test::spec::random::seed());
+        auto led      = after_a_zero{.engine = std::mt19937_64(test::spec::random::seed())};
+        auto expected = xstd::bit_array<6>();
+        auto actual   = xstd::bit_array<6>();
+        static_cast<void>(xstd::ranges::bit_sample(a, expected.begin(), 6, plain));
+        static_cast<void>(xstd::ranges::bit_sample(a, actual.begin(), 6, led));
+        BOOST_CHECK(actual == expected);
+        BOOST_CHECK_EQUAL(led.engine(), plain());
 }
 
 // From any bools of ours into a mutable iterator of ours, with a generator taken by reference or as a temporary.

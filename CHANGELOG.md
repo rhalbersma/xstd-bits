@@ -14,8 +14,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
   `std::transform`, which GCC vectorizes: a transform of 100,000 bits drops from 2.0 to 0.25 µs under GCC.
 - `bit_disjoint`, `bit_intersects`, `bit_includes`, `bit_all_of`, `bit_any_of`, `bit_none_of`, `bit_contains` and the
   searches test sixteen blocks at a time, which GCC and Clang vectorize.
-- A fold by `std::plus` or `std::bit_xor` is a count, and `bit_shuffle` draws one random number for every two of the
-  rarer value.
+- A fold by `std::plus` or `std::bit_xor` is a count.
+- `bit_sample` and `bit_shuffle` draw one random number for every two decisions and divide by none of them, and
+  `bit_sample` over a range takes no branch per `bool`: a sample from 100,000 bits takes about 0.4 ms under GCC, where
+  libstdc++'s takes 0.65 ms, and 0.6 ms under Clang, where libc++'s takes 3.1 ms.
 - One- and two-block arrays run every algorithm a block at a time in straight-line code.
 - [Every algorithm, timed](doc/sweep.md) times each of the 101 against the fastest standard form.
 - `bit_rotate` turns bits as libc++ turns `vector<bool>`: the shorter side swaps into place, or waits in a 64-block
