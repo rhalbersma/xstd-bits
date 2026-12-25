@@ -71,9 +71,17 @@ constexpr auto write_short(Dst&& dst, std::size_t d, std::size_t len, F block) n
         }
 }
 
+// Whether positions d and s lie equally far into their blocks, so that blocks from the one meet those from the other.
+template<std::size_t Digits>
+[[nodiscard]] constexpr auto on_one_boundary(std::size_t d, std::size_t s) noexcept
+        -> bool
+{
+        return d % Digits == s % Digits;
+}
+
 // More than a block of dst from d: a head and a tail from block(k, count), and between them middle(head, whole blocks).
 template<class Dst, class F, class Middle>
-constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, F const& block, Middle const& middle) noexcept
+constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, bool aligned, F const& block, Middle const& middle) noexcept
         -> void
 {
         using block_type      = std::remove_cvref_t<Dst>::block_type;
@@ -82,8 +90,16 @@ constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, F const& b
         auto const head       = (digits - (d % digits)) % digits;
         auto const whole      = (len - head) / digits;
         auto const tail       = head + (whole * digits);
+        // A tail that ends dst goes with the whole blocks where the sources are aligned, its unused bits cleared after.
+        auto const to_end = aligned and tail < len and d + len == dst.size();
         if (head != 0UZ) {
                 write(0UZ, head);
+        }
+        if (to_end) {
+                auto const to = dst.blocks().subspan((d + head) / digits, whole + 1UZ);
+                middle(head, to);
+                to[whole] = static_cast<block_type>(to[whole] & partial_block_mask<block_type>(len - tail));
+                return;
         }
         if (whole != 0UZ) {
                 middle(head, dst.blocks().subspan((d + head) / digits, whole));
@@ -482,7 +498,7 @@ constexpr auto transform_longer(Dst&& dst, std::size_t d, Src const& src, std::s
         using block_type = std::remove_cvref_t<Dst>::block_type;
         auto const op    = unary_table<block_type>(f);
         auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(src, s + k, count)); };
-        write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
+        write_whole(dst, d, len, on_one_boundary<std::remove_cvref_t<Dst>::bits_per_block>(d, s), block, [&](std::size_t head, auto to) -> void {
                 with_whole_blocks(src, s + head, [&](auto x) -> void {
                         auto const k = std::views::iota(0UZ, to.size());
                         std::transform(k.begin(), k.end(), to.begin(), [=](std::size_t i) -> block_type { return op(x(i)); });
@@ -520,7 +536,7 @@ constexpr auto transform_longer(Dst&& dst, std::size_t d, X const& x, std::size_
         using block_type = std::remove_cvref_t<Dst>::block_type;
         auto const op    = binary_table<block_type>(f);
         auto const block = [&](std::size_t k, std::size_t count) -> block_type { return op(read_block<block_type>(x, i + k, count), read_block<block_type>(y, j + k, count)); };
-        write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
+        write_whole(dst, d, len, on_one_boundary<std::remove_cvref_t<Dst>::bits_per_block>(d, i) and on_one_boundary<std::remove_cvref_t<Dst>::bits_per_block>(d, j), block, [&](std::size_t head, auto to) -> void {
                 with_whole_blocks(x, i + head, [&](auto xs) -> void {
                         with_whole_blocks(y, j + head, [&](auto ys) -> void {
                                 auto const k = std::views::iota(0UZ, to.size());
