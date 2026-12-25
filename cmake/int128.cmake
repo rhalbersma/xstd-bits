@@ -13,9 +13,9 @@ if(NOT TARGET Boost::int128 AND ${project_option_prefix}_TEST_FETCH_BOOST_INT128
     include(FetchContent)
     FetchContent_Declare(
         boost_int128
-        GIT_REPOSITORY https://github.com/cppalliance/int128.git
-        # A development commit rather than v3.1.0, the types having lost their _t suffix after it was cut. Pinned rather than tracking a branch.
-        GIT_TAG f437657470186b79f1f314bc2c76a112bcc2529c
+        GIT_REPOSITORY https://github.com/boostorg/int128.git
+        # The commit tagged boost-1.93.0, the first Boost release to ship it.
+        GIT_TAG 9f685a03f9113848a19194e0ddc9847db001a942
         # Its CMakeLists.txt builds its own test suite under BUILD_TESTING; naming a subdirectory without one keeps the download and drops that.
         SOURCE_SUBDIR does-not-exist
     )
