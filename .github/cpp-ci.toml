@@ -108,7 +108,7 @@ glob: xstd/**/*.hpp
 exclude: "*/detail/*"
 # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
 dependency_repos: |
-  https://github.com/rhalbersma/xstd-ints.git 439c300769c54e03933ad05d30f626fea5e8d5e3
+  https://github.com/rhalbersma/xstd-ints.git adc723ddf1390599db9f1f776fab91d537ea34cc
   https://github.com/rhalbersma/xstd-misc.git 04242b2617000ee1c44f873146661ebee3116210
 # One pass of the 126 headers takes about four minutes, and the time it reports never gates.
 repeat: 1
@@ -120,7 +120,7 @@ with = """
 vcpkg: true
 # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
 dependency_repos: |
-  https://github.com/rhalbersma/xstd-ints.git 439c300769c54e03933ad05d30f626fea5e8d5e3
+  https://github.com/rhalbersma/xstd-ints.git adc723ddf1390599db9f1f776fab91d537ea34cc
   https://github.com/rhalbersma/xstd-misc.git 04242b2617000ee1c44f873146661ebee3116210
 """
 

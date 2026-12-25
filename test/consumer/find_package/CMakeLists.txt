@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 4.2)
 project(consumer_find_package LANGUAGES CXX)
 
 # Three install trees: this library's own, xstd's (find_dependency'd) and vcpkg's, for the Boost the opt-in headers use.
-find_package(xstd-bits 0.3.0 CONFIG REQUIRED)
+find_package(xstd-bits 0.4.0 CONFIG REQUIRED)
 
 # The inplace column below C++26 and the ext/ column are opt-in: their consumer links Boost.Container itself.
 find_package(boost_container CONFIG REQUIRED)
