@@ -4,6 +4,19 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.4.0 (unreleased)
+
+### Dependencies
+
+- xstd-bits requires xstd-misc 0.5.1, in place of 0.3.0.
+- CMake 4.2 is the oldest version that builds it, in place of 3.28.
+
+### How it is checked
+
+- The standard libraries' own suites run at their trunk (#577).
+- The tests take Boost.Int128 as Boost 1.93.0 ships it.
+- CI runs on rhalbersma/cpp-ci v0.26.0, whose GCC legs run in a Debian testing container.
+
 ## 0.3.0 (2026-12-19)
 
 ### The algorithms: `<xstd/bits/bit_algorithm.hpp>`

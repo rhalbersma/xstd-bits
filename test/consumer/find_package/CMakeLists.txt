@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 project(consumer_find_package LANGUAGES CXX)
 
 # Three install trees: this library's own, xstd's (find_dependency'd) and vcpkg's, for the Boost the opt-in headers use.

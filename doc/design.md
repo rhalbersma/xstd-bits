@@ -3692,12 +3692,9 @@ GCC 16 with `-std=gnu++26`, and over `boost::container::static_vector` at C++23,
 member and free function, no allocator, and the two readings differing exactly where they should, the sequence
 starting at width zero and resizing while the set's width is its capacity ([width-is-capacity](#width-is-capacity)).
 
-What is still missing is CI. **CMake 3.28 cannot spell C++26 for GCC or Clang at all** -- not a GCC 16 gap, a
-CMake one -- and 3.28 is this project's declared minimum, so the option fails on the toolchain the matrix
-currently runs. It fails *legibly*: the configure step asks `CMAKE_CXX_COMPILE_FEATURES` what CMake actually
-knows and says so, rather than letting a `try_compile` blame the compiler for CMake's ignorance. Reaching the
-`std::inplace_vector` storage in CI needs a newer CMake on one leg, which is a change to the shared workflow rather than to this
-repository.
+CI builds the tests at C++26 on a leg of its own under GCC and under MinGW, which is where the
+`std::inplace_vector` storage runs. A compiler CMake cannot ask for C++26 fails *legibly*: the configure step asks
+`CMAKE_CXX_COMPILE_FEATURES` what CMake knows and says so, rather than letting a `try_compile` blame the compiler.
 
 `max_size()` is 24 on both names over `<24, std::uint8_t>`, this column being where the readings would part on
 it without the rule they share ([max-size-is-the-bits](#max-size-is-the-bits)).

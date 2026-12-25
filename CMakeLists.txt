@@ -3,10 +3,10 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 project(
     xstd-bits
-    VERSION 0.3.0
+    VERSION 0.4.0
     DESCRIPTION "Bitwise extensions to the C++ Standard Library"
     # Spelled out: project()'s own arguments expand before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL https://github.com/rhalbersma/xstd-bits
@@ -36,14 +36,14 @@ if(NOT xstd-ints_FOUND)
 endif()
 
 # xstd-misc supplies conditional_data_member_t and XSTD_NO_UNIQUE_ADDRESS, which bit_block_container uses to carry a run-time width without paying for it under a compile-time one, and simple_allocator and container_compatible_range, which the owners constrain their constructors and deduction guides by, and hash_algorithm and hash_algorithm_is_avalanching, which bit_hash and bit_digest are built on.
-find_package(xstd-misc 0.3.0 CONFIG QUIET)
+find_package(xstd-misc 0.5.1 CONFIG QUIET)
 if(NOT xstd-misc_FOUND)
     include(FetchContent)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        # Pinned to the commit xstd-misc's v0.3.0 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG c1e6218a82756b292c9e1f5ea3e0e1475585a57a
+        # Pinned to the commit xstd-misc's v0.5.1 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG 04242b2617000ee1c44f873146661ebee3116210
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()

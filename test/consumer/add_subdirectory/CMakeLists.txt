@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 project(consumer_add_subdirectory LANGUAGES CXX)
 
 # The repository root, found by walking up rather than through the environment, so this configures outside CI too.
