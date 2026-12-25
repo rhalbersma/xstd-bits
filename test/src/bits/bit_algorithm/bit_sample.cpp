@@ -187,7 +187,7 @@ BOOST_AUTO_TEST_CASE(WideBoundsDrawAWordEach)
 {
         constexpr auto widest = xstd::bits::detail::widest_pair;
         auto g                = std::mt19937_64(test::spec::random::seed());
-        for (auto const [a, b] : {std::pair(widest, widest), std::pair(widest, widest + 1U), std::pair(widest + 2U, widest + 1U)}) {
+        for (auto const& [a, b] : {std::pair(widest, widest), std::pair(widest, widest + 1U), std::pair(widest + 2U, widest + 1U)}) {
                 auto const [one, other] = xstd::bits::detail::draw_pair_below(g, a, b);
                 BOOST_CHECK(one < a and other < b);
         }
