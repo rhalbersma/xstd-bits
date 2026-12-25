@@ -15,7 +15,7 @@ by what a user of the library meets. The numbers are this repository's pull requ
 - `bit_disjoint`, `bit_intersects`, `bit_includes`, `bit_all_of`, `bit_any_of`, `bit_none_of`, `bit_contains` and the
   searches test sixteen blocks at a time, which GCC and Clang vectorize.
 - A fold by `std::plus` or `std::bit_xor` is a count.
-- `bit_sample` and `bit_shuffle` draw one random number for every two decisions and divide by none of them, and
+- `bit_sample` and `bit_shuffle` draw one random number for every two decisions and all but never divide, and
   `bit_sample` over a range takes no branch per `bool`: a sample from 100,000 bits takes about 0.4 ms under GCC, where
   libstdc++'s takes 0.65 ms, and 0.6 ms under Clang, where libc++'s takes 3.1 ms.
 - One- and two-block arrays run every algorithm a block at a time in straight-line code.

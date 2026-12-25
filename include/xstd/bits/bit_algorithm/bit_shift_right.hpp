@@ -7,14 +7,16 @@
 #define XSTD_BITS_BIT_ALGORITHM_BIT_SHIFT_RIGHT_HPP
 
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
-#include <xstd/bits/detail/blit.hpp>                          // copy_bools
+#include <xstd/bits/detail/blit.hpp>                          // copy_bools, update_short
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>              // first_position, whole_sequence, writable_bools
+#include <xstd/bits/detail/shift.hpp>                         // shl
 #include <cassert>                                            // assert
 #include <cstddef>                                            // size_t
 #include <iterator>                                           // iter_difference_t
 #include <ranges>                                             // begin, borrowed_subrange_t, end, range_difference_t, subrange
+#include <type_traits>                                        // remove_cvref_t
 
 namespace xstd::ranges {
 
@@ -34,24 +36,26 @@ constexpr auto bit_shift_right(R&& r, std::ranges::range_difference_t<R> n) noex
         if (last - first <= n) {
                 return {last, last};
         }
-        auto const m = static_cast<std::size_t>(n);
-        if constexpr (bits::detail::whole_sequence<R> and requires { storage_access::bits(r) <<= m; }) {
-                storage_access::bits(r) <<= m;
-        } else {
-                // Highest first, so each block is read before the one written above it can reach it.
-                auto&& c     = storage_access::bits(r);
-                auto const s = bits::detail::first_position(r);
-                auto const z = static_cast<std::size_t>(last - first);
-                // A window over all of its storage takes the storage's own shift, as a whole sequence does.
-                if constexpr (requires { c <<= m; }) {
-                        if (s == 0UZ and z == c.size()) {
-                                c <<= m;
-                                return {first + n, last};
-                        }
+        auto&& c         = storage_access::bits(r);
+        using bits_type  = std::remove_cvref_t<decltype(c)>;
+        using block_type = bits_type::block_type;
+        auto const s     = bits::detail::first_position(r);
+        auto const z     = static_cast<std::size_t>(last - first);
+        auto const m     = static_cast<std::size_t>(n);
+        // A window over all of its storage takes the storage's own shift, as a whole sequence does.
+        if constexpr (requires { c <<= m; }) {
+                if (bits::detail::whole_sequence<R> or (s == 0UZ and z == c.size())) {
+                        c <<= m;
+                        return {first + n, last};
                 }
-                bits::detail::copy_bools<true>(c, s + m, c, s, z - m);
-                c.set(s, m, false);
         }
+        if (z <= bits_type::bits_per_block) {
+                bits::detail::update_short(c, s, z, [=](block_type block) -> block_type { return bits::detail::shl(block, m); });
+                return {first + n, last};
+        }
+        // Highest first, so each block is read before the one written above it can reach it.
+        bits::detail::copy_bools<true>(c, s + m, c, s, z - m);
+        c.set(s, m, false);
         return {first + n, last};
 }
 

@@ -71,6 +71,15 @@ constexpr auto write_short(Dst&& dst, std::size_t d, std::size_t len, F block) n
         }
 }
 
+// At most a block of c from s, read once and written back as update of its len bools.
+template<class Bits, class F>
+constexpr auto update_short(Bits&& c, std::size_t s, std::size_t len, F update) noexcept
+        -> void
+{
+        using block_type = std::remove_cvref_t<Bits>::block_type;
+        write_short(c, s, len, [&](std::size_t, std::size_t count) -> block_type { return update(static_cast<block_type>(read_block<block_type>(c, s, count) & partial_block_mask<block_type>(count))); });
+}
+
 // More than a block of dst from d: a head and a tail from block(k, count), and between them middle(head, whole blocks).
 template<class Dst, class F, class Middle>
 constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, F const& block, Middle const& middle) noexcept
