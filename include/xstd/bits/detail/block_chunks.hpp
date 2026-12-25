@@ -36,25 +36,6 @@ constexpr auto find_chunk(std::size_t n, std::size_t len, Pred pred)
         return rest != 0UZ and pred(tail, rest);
 }
 
-// The mirror, highest first: what lies above the last multiple of Digits, whole blocks, then the head below the first.
-template<std::size_t Digits, class Pred>
-constexpr auto find_chunk_down(std::size_t n, std::size_t len, Pred pred)
-        -> bool
-{
-        auto const head = min_count(len, (Digits - (n % Digits)) % Digits);
-        auto const rest = (len - head) % Digits;
-        auto const tail = len - rest;
-        if (rest != 0UZ and pred(tail, rest)) {
-                return true;
-        }
-        for (auto k = tail - Digits, m = (tail - head) / Digits; m != 0UZ; k -= Digits, --m) {
-                if (pred(k, Digits)) {
-                        return true;
-                }
-        }
-        return head != 0UZ and pred(0UZ, head);
-}
-
 // f(k, count) for every chunk find_chunk walks, lowest first.
 template<std::size_t Digits, class F>
 constexpr auto for_each_chunk(std::size_t n, std::size_t len, F f)
@@ -66,15 +47,23 @@ constexpr auto for_each_chunk(std::size_t n, std::size_t len, F f)
         });
 }
 
-// f(k, count) for every chunk find_chunk_down walks, highest first.
+// The mirror, highest first: what lies above the last multiple of Digits, whole blocks, then the head below the first.
 template<std::size_t Digits, class F>
 constexpr auto for_each_chunk_down(std::size_t n, std::size_t len, F f)
         -> void
 {
-        find_chunk_down<Digits>(n, len, [&](std::size_t k, std::size_t count) -> bool {
-                f(k, count);
-                return false;
-        });
+        auto const head = min_count(len, (Digits - (n % Digits)) % Digits);
+        auto const rest = (len - head) % Digits;
+        auto const tail = len - rest;
+        if (rest != 0UZ) {
+                f(tail, rest);
+        }
+        for (auto k = tail - Digits, m = (tail - head) / Digits; m != 0UZ; k -= Digits, --m) {
+                f(k, Digits);
+        }
+        if (head != 0UZ) {
+                f(0UZ, head);
+        }
 }
 
 } // namespace xstd::bits::detail

@@ -5,42 +5,41 @@
 
 // The bit_ algorithms of [alg.nonmodifying], each against its standard form and dynamic_bitset's member where it has one.
 
-#include <xstd/bits/bit_algorithm/bit_adjacent_find.hpp>             // bit_adjacent_find
+#include <xstd/bits/bit_algorithm/bit_adjacent_find.hpp>             // bit_adjacent_find, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_all_of.hpp>                    // bit_all_of
 #include <xstd/bits/bit_algorithm/bit_any_of.hpp>                    // bit_any_of
-#include <xstd/bits/bit_algorithm/bit_contains.hpp>                  // bit_contains
-#include <xstd/bits/bit_algorithm/bit_count.hpp>                     // bit_count
-#include <xstd/bits/bit_algorithm/bit_count_if.hpp>                  // bit_count_if
+#include <xstd/bits/bit_algorithm/bit_contains.hpp>                  // bit_contains, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_count.hpp>                     // bit_count, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_count_if.hpp>                  // bit_count_if, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_ends_with.hpp>                 // bit_ends_with
-#include <xstd/bits/bit_algorithm/bit_equal.hpp>                     // bit_equal
-#include <xstd/bits/bit_algorithm/bit_find.hpp>                      // bit_find
-#include <xstd/bits/bit_algorithm/bit_find_end.hpp>                  // bit_find_end
-#include <xstd/bits/bit_algorithm/bit_find_first_of.hpp>             // bit_find_first_of
-#include <xstd/bits/bit_algorithm/bit_find_if.hpp>                   // bit_find_if
-#include <xstd/bits/bit_algorithm/bit_find_if_not.hpp>               // bit_find_if_not
-#include <xstd/bits/bit_algorithm/bit_find_last.hpp>                 // bit_find_last
-#include <xstd/bits/bit_algorithm/bit_find_last_if.hpp>              // bit_find_last_if
-#include <xstd/bits/bit_algorithm/bit_find_last_if_not.hpp>          // bit_find_last_if_not
-#include <xstd/bits/bit_algorithm/bit_fold_left.hpp>                 // bit_fold_left
-#include <xstd/bits/bit_algorithm/bit_fold_left_first.hpp>           // bit_fold_left_first
-#include <xstd/bits/bit_algorithm/bit_fold_left_first_with_iter.hpp> // bit_fold_left_first_with_iter
-#include <xstd/bits/bit_algorithm/bit_fold_left_with_iter.hpp>       // bit_fold_left_with_iter
-#include <xstd/bits/bit_algorithm/bit_fold_right.hpp>                // bit_fold_right
-#include <xstd/bits/bit_algorithm/bit_fold_right_last.hpp>           // bit_fold_right_last
-#include <xstd/bits/bit_algorithm/bit_for_each.hpp>                  // bit_for_each
-#include <xstd/bits/bit_algorithm/bit_for_each_n.hpp>                // bit_for_each_n
-#include <xstd/bits/bit_algorithm/bit_is_permutation.hpp>            // bit_is_permutation
-#include <xstd/bits/bit_algorithm/bit_lexicographical_compare.hpp>   // bit_lexicographical_compare
-#include <xstd/bits/bit_algorithm/bit_mismatch.hpp>                  // bit_mismatch
+#include <xstd/bits/bit_algorithm/bit_equal.hpp>                     // bit_equal, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find.hpp>                      // bit_find, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_end.hpp>                  // bit_find_end, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_first_of.hpp>             // bit_find_first_of, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_if.hpp>                   // bit_find_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_if_not.hpp>               // bit_find_if_not, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_last.hpp>                 // bit_find_last, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_last_if.hpp>              // bit_find_last_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_find_last_if_not.hpp>          // bit_find_last_if_not, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_left.hpp>                 // bit_fold_left, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_left_first.hpp>           // bit_fold_left_first, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_left_first_with_iter.hpp> // bit_fold_left_first_with_iter, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_left_with_iter.hpp>       // bit_fold_left_with_iter, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_right.hpp>                // bit_fold_right, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fold_right_last.hpp>           // bit_fold_right_last, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_for_each.hpp>                  // bit_for_each, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_for_each_n.hpp>                // bit_for_each_n, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_is_permutation.hpp>            // bit_is_permutation, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_lexicographical_compare.hpp>   // bit_lexicographical_compare, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_mismatch.hpp>                  // bit_mismatch, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_none_of.hpp>                   // bit_none_of
-#include <xstd/bits/bit_algorithm/bit_search.hpp>                    // bit_search
-#include <xstd/bits/bit_algorithm/bit_search_n.hpp>                  // bit_search_n
+#include <xstd/bits/bit_algorithm/bit_search.hpp>                    // bit_search, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_search_n.hpp>                  // bit_search_n, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_starts_with.hpp>               // bit_starts_with
 #include "sweep.hpp"                                                 // compare, dynamic, input, XSTD_SWEEP_FORMS
 #include <benchmark/benchmark.h>                                     // Initialize, RunSpecifiedBenchmarks, Shutdown
 #include <algorithm>                                                 // the standard forms
-#include <cstddef>                                                   // size_t
-#include <functional>                                                // bit_and, bit_xor, identity, logical_not, plus
+#include <functional>                                                // bit_xor, identity, plus
 #include <utility>                                                   // forward
 
 namespace {

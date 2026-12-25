@@ -33,7 +33,7 @@ template<class Gen>
         return distribution()(gen, distribution::param_type(0UZ, bound - 1UZ));
 }
 
-// Every bound of a pair drawn at once is at most this, so that the product of two of them fits in 64 bits.
+// The widest bounds of a pair drawn from one word, so that the product of two of them fits in 64 bits.
 inline constexpr auto widest_pair = std::uint64_t{1} << 31U;
 
 // The two halves of the 96-bit product of a word and a bound: its integral part above 64 bits, and the rest.
@@ -49,6 +49,10 @@ template<class Gen>
 [[nodiscard]] auto draw_pair_below(Gen& gen, std::uint64_t a, std::uint64_t b)
         -> std::pair<std::size_t, std::size_t>
 {
+        if (widest_pair < a or widest_pair < b) {
+                auto const first = draw_below(gen, static_cast<std::size_t>(a));
+                return {first, draw_below(gen, static_cast<std::size_t>(b))};
+        }
         auto const product = a * b;
         while (true) {
                 auto const [first, rest]     = scaled(std::uniform_int_distribution<std::uint64_t>()(gen), a);
@@ -66,7 +70,7 @@ auto draw_positions(std::size_t len, std::size_t count, Gen& gen, F place)
         -> void
 {
         auto const first = len - count;
-        auto const pairs = len <= widest_pair ? count / 2UZ : 0UZ;
+        auto const pairs = count / 2UZ;
         for (auto const i : std::views::iota(0UZ, pairs)) {
                 auto const newest       = first + (2UZ * i);
                 auto const [one, other] = draw_pair_below(gen, newest + 1UZ, newest + 2UZ);
@@ -179,7 +183,7 @@ auto sample_bools(Dst&& dst, std::size_t d, Src const& src, std::size_t s, std::
                         auto drawn = spare;
                         if (has_spare) {
                                 has_spare = false;
-                        } else if (left == 1UZ or left > widest_pair) {
+                        } else if (left == 1UZ) {
                                 drawn = draw_below(gen, left);
                         } else {
                                 std::tie(drawn, spare) = draw_pair_below(gen, left, left - 1UZ);

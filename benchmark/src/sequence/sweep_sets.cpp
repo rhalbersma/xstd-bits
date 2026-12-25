@@ -9,10 +9,10 @@
 #include <xstd/bits/bit_algorithm/bit_includes.hpp>                          // bit_includes
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp>                        // bit_intersects
 #include <xstd/bits/bit_algorithm/bit_lexicographical_compare_three_way.hpp> // bit_lexicographical_compare_three_way
-#include <xstd/bits/bit_algorithm/bit_set_difference.hpp>                    // bit_set_difference
-#include <xstd/bits/bit_algorithm/bit_set_intersection.hpp>                  // bit_set_intersection
-#include <xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp>          // bit_set_symmetric_difference
-#include <xstd/bits/bit_algorithm/bit_set_union.hpp>                         // bit_set_union
+#include <xstd/bits/bit_algorithm/bit_set_difference.hpp>                    // bit_set_difference, spelled by XSTD_SWEEP_SET_OPERATION
+#include <xstd/bits/bit_algorithm/bit_set_intersection.hpp>                  // bit_set_intersection, spelled by XSTD_SWEEP_SET_OPERATION
+#include <xstd/bits/bit_algorithm/bit_set_symmetric_difference.hpp>          // bit_set_symmetric_difference, spelled by XSTD_SWEEP_SET_OPERATION
+#include <xstd/bits/bit_algorithm/bit_set_union.hpp>                         // bit_set_union, spelled by XSTD_SWEEP_SET_OPERATION
 #include <xstd/bits/bit_set.hpp>                                             // bit_set
 #include "sweep.hpp"                                                         // add, input, scrambled, shapes, whole_shapes
 #include <boost/dynamic_bitset.hpp>                                          // dynamic_bitset

@@ -261,32 +261,30 @@ constexpr auto reverse_bools(Bits&& c, std::size_t s, std::size_t len) noexcept
         using block_type       = bits_type::block_type;
         constexpr auto digits  = bits_type::bits_per_block;
         auto const reversed_at = [&](std::size_t n, std::size_t count) -> block_type { return shr(bits_type::reversed(read_block<block_type>(c, n, count)), digits - count); };
-        if constexpr (requires { c.blocks(); }) {
-                if (len > 2UZ * digits) {
-                        // Every block the window touches reversed whole, then the shifted window copied into place.
-                        auto const blocks    = c.blocks();
-                        auto const first     = s / digits;
-                        auto const last      = ((s + len - 1UZ) / digits) + 1UZ;
-                        auto const low_kept  = blocks[first];
-                        auto const high_kept = blocks[last - 1UZ];
-                        auto const span      = last - first;
-                        auto const touched   = blocks.subspan(first, span);
-                        xstd::ranges::bit_reverse(touched, touched);
-                        auto const from = ((first + last) * digits) - s - len;
-                        if (from < s) {
-                                copy_bools<true>(c, s, c, from, len);
-                        } else if (s < from) {
-                                copy_bools(c, s, c, from, len);
-                        }
-                        // The positions either side of the window, which the whole-block pass moved, put back.
-                        auto const below = partial_block_mask<block_type>(s % digits);
-                        blocks[first]    = static_cast<block_type>(static_cast<block_type>(blocks[first] & static_cast<block_type>(~below)) | static_cast<block_type>(low_kept & below));
-                        if (auto const top = (s + len) % digits; top != 0UZ) {
-                                auto const kept    = partial_block_mask<block_type>(top);
-                                blocks[last - 1UZ] = static_cast<block_type>(static_cast<block_type>(blocks[last - 1UZ] & kept) | static_cast<block_type>(high_kept & static_cast<block_type>(~kept)));
-                        }
-                        return;
+        if (len > 2UZ * digits) {
+                // Every block the window touches reversed whole, then the shifted window copied into place.
+                auto const blocks    = c.blocks();
+                auto const first     = s / digits;
+                auto const last      = ((s + len - 1UZ) / digits) + 1UZ;
+                auto const low_kept  = blocks[first];
+                auto const high_kept = blocks[last - 1UZ];
+                auto const span      = last - first;
+                auto const touched   = blocks.subspan(first, span);
+                xstd::ranges::bit_reverse(touched, touched);
+                auto const from = ((first + last) * digits) - s - len;
+                if (from < s) {
+                        copy_bools<true>(c, s, c, from, len);
+                } else if (s < from) {
+                        copy_bools(c, s, c, from, len);
                 }
+                // The positions either side of the window, which the whole-block pass moved, put back.
+                auto const below = partial_block_mask<block_type>(s % digits);
+                blocks[first]    = static_cast<block_type>(static_cast<block_type>(blocks[first] & static_cast<block_type>(~below)) | static_cast<block_type>(low_kept & below));
+                if (auto const top = (s + len) % digits; top != 0UZ) {
+                        auto const kept    = partial_block_mask<block_type>(top);
+                        blocks[last - 1UZ] = static_cast<block_type>(static_cast<block_type>(blocks[last - 1UZ] & kept) | static_cast<block_type>(high_kept & static_cast<block_type>(~kept)));
+                }
+                return;
         }
         auto lo = s;
         auto hi = s + len;
@@ -435,6 +433,36 @@ constexpr auto rotate_bools(Bits&& c, std::size_t s, std::size_t n, std::size_t 
                                 first += right;
                         }
                 }
+        }
+}
+
+// The len bools of c from position s moved n < len positions down, lowest first, and false into the n vacated.
+template<class Bits>
+constexpr auto shift_down(Bits&& c, std::size_t s, std::size_t len, std::size_t n) noexcept
+        -> void
+{
+        using bits_type  = std::remove_cvref_t<Bits>;
+        using block_type = bits_type::block_type;
+        if (len <= bits_type::bits_per_block) {
+                update_short(c, s, len, [=](block_type block) -> block_type { return shr(block, n); });
+        } else {
+                copy_bools(c, s, c, s + n, len - n);
+                c.set(s + len - n, n, false);
+        }
+}
+
+// The len bools of c from position s moved n < len positions up, highest first, and false into the n vacated.
+template<class Bits>
+constexpr auto shift_up(Bits&& c, std::size_t s, std::size_t len, std::size_t n) noexcept
+        -> void
+{
+        using bits_type  = std::remove_cvref_t<Bits>;
+        using block_type = bits_type::block_type;
+        if (len <= bits_type::bits_per_block) {
+                update_short(c, s, len, [=](block_type block) -> block_type { return shl(block, n); });
+        } else {
+                copy_bools<true>(c, s + n, c, s, len - n);
+                c.set(s, n, false);
         }
 }
 

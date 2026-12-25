@@ -5,43 +5,42 @@
 
 // The bit_ algorithms of [alg.sorting], each against its standard form and dynamic_bitset's member where it has one.
 
-#include <xstd/bits/bit_algorithm/bit_binary_search.hpp>     // bit_binary_search
-#include <xstd/bits/bit_algorithm/bit_equal_range.hpp>       // bit_equal_range
-#include <xstd/bits/bit_algorithm/bit_inplace_merge.hpp>     // bit_inplace_merge
-#include <xstd/bits/bit_algorithm/bit_is_heap.hpp>           // bit_is_heap
-#include <xstd/bits/bit_algorithm/bit_is_heap_until.hpp>     // bit_is_heap_until
+#include <xstd/bits/bit_algorithm/bit_binary_search.hpp>     // bit_binary_search, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_equal_range.hpp>       // bit_equal_range, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_inplace_merge.hpp>     // bit_inplace_merge, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_is_heap.hpp>           // bit_is_heap, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_is_heap_until.hpp>     // bit_is_heap_until, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_is_partitioned.hpp>    // bit_is_partitioned
-#include <xstd/bits/bit_algorithm/bit_is_sorted.hpp>         // bit_is_sorted
-#include <xstd/bits/bit_algorithm/bit_is_sorted_until.hpp>   // bit_is_sorted_until
-#include <xstd/bits/bit_algorithm/bit_lower_bound.hpp>       // bit_lower_bound
-#include <xstd/bits/bit_algorithm/bit_make_heap.hpp>         // bit_make_heap
+#include <xstd/bits/bit_algorithm/bit_is_sorted.hpp>         // bit_is_sorted, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_is_sorted_until.hpp>   // bit_is_sorted_until, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_lower_bound.hpp>       // bit_lower_bound, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_make_heap.hpp>         // bit_make_heap, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_max.hpp>               // bit_max
-#include <xstd/bits/bit_algorithm/bit_max_element.hpp>       // bit_max_element
+#include <xstd/bits/bit_algorithm/bit_max_element.hpp>       // bit_max_element, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_merge.hpp>             // bit_merge
 #include <xstd/bits/bit_algorithm/bit_min.hpp>               // bit_min
-#include <xstd/bits/bit_algorithm/bit_min_element.hpp>       // bit_min_element
+#include <xstd/bits/bit_algorithm/bit_min_element.hpp>       // bit_min_element, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_minmax.hpp>            // bit_minmax
-#include <xstd/bits/bit_algorithm/bit_minmax_element.hpp>    // bit_minmax_element
-#include <xstd/bits/bit_algorithm/bit_next_permutation.hpp>  // bit_next_permutation
-#include <xstd/bits/bit_algorithm/bit_nth_element.hpp>       // bit_nth_element
-#include <xstd/bits/bit_algorithm/bit_partial_sort.hpp>      // bit_partial_sort
-#include <xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp> // bit_partial_sort_copy
+#include <xstd/bits/bit_algorithm/bit_minmax_element.hpp>    // bit_minmax_element, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_next_permutation.hpp>  // bit_next_permutation, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_nth_element.hpp>       // bit_nth_element, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_partial_sort.hpp>      // bit_partial_sort, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_partial_sort_copy.hpp> // bit_partial_sort_copy, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_partition.hpp>         // bit_partition
 #include <xstd/bits/bit_algorithm/bit_partition_copy.hpp>    // bit_partition_copy
 #include <xstd/bits/bit_algorithm/bit_partition_point.hpp>   // bit_partition_point
-#include <xstd/bits/bit_algorithm/bit_pop_heap.hpp>          // bit_pop_heap
-#include <xstd/bits/bit_algorithm/bit_prev_permutation.hpp>  // bit_prev_permutation
-#include <xstd/bits/bit_algorithm/bit_push_heap.hpp>         // bit_push_heap
-#include <xstd/bits/bit_algorithm/bit_sort.hpp>              // bit_sort
-#include <xstd/bits/bit_algorithm/bit_sort_heap.hpp>         // bit_sort_heap
+#include <xstd/bits/bit_algorithm/bit_pop_heap.hpp>          // bit_pop_heap, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_prev_permutation.hpp>  // bit_prev_permutation, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_push_heap.hpp>         // bit_push_heap, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_sort.hpp>              // bit_sort, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_sort_heap.hpp>         // bit_sort_heap, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_stable_partition.hpp>  // bit_stable_partition
-#include <xstd/bits/bit_algorithm/bit_stable_sort.hpp>       // bit_stable_sort
-#include <xstd/bits/bit_algorithm/bit_upper_bound.hpp>       // bit_upper_bound
+#include <xstd/bits/bit_algorithm/bit_stable_sort.hpp>       // bit_stable_sort, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_upper_bound.hpp>       // bit_upper_bound, spelled by XSTD_SWEEP_FORMS
 #include "sweep.hpp"                                         // compare, dynamic, input, XSTD_SWEEP_FORMS
 #include <benchmark/benchmark.h>                             // Initialize, RunSpecifiedBenchmarks, Shutdown
 #include <algorithm>                                         // the standard forms
-#include <cstddef>                                           // size_t
-#include <functional>                                        // bit_and, bit_xor, identity, logical_not, plus
+#include <functional>                                        // identity
 #include <utility>                                           // as_const, forward
 
 namespace {

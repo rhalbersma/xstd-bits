@@ -5,42 +5,42 @@
 
 // The bit_ algorithms of [alg.modifying.operations], each against its standard form and dynamic_bitset's member where it has one.
 
-#include <xstd/bits/bit_algorithm/bit_copy.hpp>            // bit_copy
-#include <xstd/bits/bit_algorithm/bit_copy_backward.hpp>   // bit_copy_backward
-#include <xstd/bits/bit_algorithm/bit_copy_if.hpp>         // bit_copy_if
-#include <xstd/bits/bit_algorithm/bit_copy_n.hpp>          // bit_copy_n
-#include <xstd/bits/bit_algorithm/bit_fill.hpp>            // bit_fill
-#include <xstd/bits/bit_algorithm/bit_fill_n.hpp>          // bit_fill_n
-#include <xstd/bits/bit_algorithm/bit_generate.hpp>        // bit_generate
-#include <xstd/bits/bit_algorithm/bit_generate_n.hpp>      // bit_generate_n
-#include <xstd/bits/bit_algorithm/bit_move.hpp>            // bit_move
-#include <xstd/bits/bit_algorithm/bit_move_backward.hpp>   // bit_move_backward
-#include <xstd/bits/bit_algorithm/bit_remove.hpp>          // bit_remove
-#include <xstd/bits/bit_algorithm/bit_remove_copy.hpp>     // bit_remove_copy
-#include <xstd/bits/bit_algorithm/bit_remove_copy_if.hpp>  // bit_remove_copy_if
-#include <xstd/bits/bit_algorithm/bit_remove_if.hpp>       // bit_remove_if
-#include <xstd/bits/bit_algorithm/bit_replace.hpp>         // bit_replace
-#include <xstd/bits/bit_algorithm/bit_replace_copy.hpp>    // bit_replace_copy
-#include <xstd/bits/bit_algorithm/bit_replace_copy_if.hpp> // bit_replace_copy_if
-#include <xstd/bits/bit_algorithm/bit_replace_if.hpp>      // bit_replace_if
-#include <xstd/bits/bit_algorithm/bit_reverse.hpp>         // bit_reverse
-#include <xstd/bits/bit_algorithm/bit_reverse_copy.hpp>    // bit_reverse_copy
-#include <xstd/bits/bit_algorithm/bit_rotate.hpp>          // bit_rotate
-#include <xstd/bits/bit_algorithm/bit_rotate_copy.hpp>     // bit_rotate_copy
-#include <xstd/bits/bit_algorithm/bit_sample.hpp>          // bit_sample
+#include <xstd/bits/bit_algorithm/bit_copy.hpp>            // bit_copy, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_copy_backward.hpp>   // bit_copy_backward, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_copy_if.hpp>         // bit_copy_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_copy_n.hpp>          // bit_copy_n, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fill.hpp>            // bit_fill, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_fill_n.hpp>          // bit_fill_n, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_generate.hpp>        // bit_generate, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_generate_n.hpp>      // bit_generate_n, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_move.hpp>            // bit_move, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_move_backward.hpp>   // bit_move_backward, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_remove.hpp>          // bit_remove, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_remove_copy.hpp>     // bit_remove_copy, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_remove_copy_if.hpp>  // bit_remove_copy_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_remove_if.hpp>       // bit_remove_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_replace.hpp>         // bit_replace, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_replace_copy.hpp>    // bit_replace_copy, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_replace_copy_if.hpp> // bit_replace_copy_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_replace_if.hpp>      // bit_replace_if, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_reverse.hpp>         // bit_reverse, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_reverse_copy.hpp>    // bit_reverse_copy, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_rotate.hpp>          // bit_rotate, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_rotate_copy.hpp>     // bit_rotate_copy, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_sample.hpp>          // bit_sample, spelled by XSTD_SWEEP_FORMS
 #include <xstd/bits/bit_algorithm/bit_shift_left.hpp>      // bit_shift_left
 #include <xstd/bits/bit_algorithm/bit_shift_right.hpp>     // bit_shift_right
-#include <xstd/bits/bit_algorithm/bit_shuffle.hpp>         // bit_shuffle
-#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp>     // bit_swap_ranges
-#include <xstd/bits/bit_algorithm/bit_transform.hpp>       // bit_transform
-#include <xstd/bits/bit_algorithm/bit_unique.hpp>          // bit_unique
-#include <xstd/bits/bit_algorithm/bit_unique_copy.hpp>     // bit_unique_copy
+#include <xstd/bits/bit_algorithm/bit_shuffle.hpp>         // bit_shuffle, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp>     // bit_swap_ranges, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_transform.hpp>       // bit_transform, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_unique.hpp>          // bit_unique, spelled by XSTD_SWEEP_FORMS
+#include <xstd/bits/bit_algorithm/bit_unique_copy.hpp>     // bit_unique_copy, spelled by XSTD_SWEEP_FORMS
 #include "sweep.hpp"                                       // compare, dynamic, input, XSTD_SWEEP_FORMS
 #include <benchmark/benchmark.h>                           // Initialize, RunSpecifiedBenchmarks, Shutdown
 #include <algorithm>                                       // the standard forms
 #include <cstddef>                                         // size_t
 #include <cstdint>                                         // uint64_t
-#include <functional>                                      // bit_and, bit_xor, identity, logical_not, plus
+#include <functional>                                      // bit_and, identity, logical_not
 #include <random>                                          // mt19937_64
 #include <utility>                                         // forward
 

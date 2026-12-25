@@ -3,25 +3,26 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <test/algorithm/sequences.hpp>           // bools_of, for_each_sequence, offsets, patterned, sequences, striped_vector
-#include <test/for_each_type.hpp>                 // for_each_type
-#include <test/spec/random.hpp>                   // seed
-#include <xstd/bits/bit_algorithm/bit_sample.hpp> // bit_sample
-#include <xstd/bits/bit_array.hpp>                // basic_bit_array, bit_array
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>    // bit_fixed_set
-#include <xstd/bits/bit_span/bit_span.hpp>        // bit_span
-#include <xstd/bits/bit_vector.hpp>               // bit_vector
-#include <boost/test/unit_test.hpp>               // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                              // count, min
-#include <array>                                  // array
-#include <concepts>                               // same_as
-#include <cstddef>                                // ptrdiff_t, size_t
-#include <cstdint>                                // uint64_t, uint8_t
-#include <cstdlib>                                // abs
-#include <random>                                 // minstd_rand, mt19937_64
-#include <ranges>                                 // iota, iterator_t, size
-#include <utility>                                // declval, exchange
-#include <vector>                                 // vector
+#include <test/algorithm/sequences.hpp>              // bools_of, for_each_sequence, offsets, patterned, sequences, striped_vector
+#include <test/for_each_type.hpp>                    // for_each_type
+#include <test/spec/random.hpp>                      // seed
+#include <xstd/bits/bit_algorithm/bit_sample.hpp>    // bit_sample
+#include <xstd/bits/bit_algorithm/detail/random.hpp> // draw_pair_below, widest_pair
+#include <xstd/bits/bit_array.hpp>                   // basic_bit_array, bit_array
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>       // bit_fixed_set
+#include <xstd/bits/bit_span/bit_span.hpp>           // bit_span
+#include <xstd/bits/bit_vector.hpp>                  // bit_vector
+#include <boost/test/unit_test.hpp>                  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                                 // count, min
+#include <array>                                     // array
+#include <concepts>                                  // same_as
+#include <cstddef>                                   // ptrdiff_t, size_t
+#include <cstdint>                                   // uint64_t, uint8_t
+#include <cstdlib>                                   // abs
+#include <random>                                    // minstd_rand, mt19937_64
+#include <ranges>                                    // iota, iterator_t, size
+#include <utility>                                   // declval, exchange, pair
+#include <vector>                                    // vector
 
 BOOST_AUTO_TEST_SUITE(BitSample)
 
@@ -167,6 +168,29 @@ BOOST_AUTO_TEST_CASE(AWordTooManyIsDrawnAgain)
         static_cast<void>(xstd::ranges::bit_sample(a, actual.begin(), 6, led));
         BOOST_CHECK(actual == expected);
         BOOST_CHECK_EQUAL(led.engine(), plain());
+}
+
+// No word is one too many where the bounds' product is a power of two: a zero word is taken as it comes.
+BOOST_AUTO_TEST_CASE(AZeroWordCountsWhereItIsNotOneTooMany)
+{
+        auto const a = test::algorithm::patterned(xstd::bit_vector(2UZ));
+        auto plain   = std::mt19937_64(test::spec::random::seed());
+        auto led     = after_a_zero{.engine = std::mt19937_64(test::spec::random::seed())};
+        auto out     = xstd::bit_array<2>();
+        static_cast<void>(xstd::ranges::bit_sample(a, out.begin(), 2, led));
+        BOOST_CHECK(out[0] == a[0] and out[1] == a[1]);
+        BOOST_CHECK_EQUAL(led.engine(), plain());
+}
+
+// Bounds too wide for one word to hold both draws take a word each.
+BOOST_AUTO_TEST_CASE(WideBoundsDrawAWordEach)
+{
+        constexpr auto widest = xstd::bits::detail::widest_pair;
+        auto g                = std::mt19937_64(test::spec::random::seed());
+        for (auto const [a, b] : {std::pair(widest, widest), std::pair(widest, widest + 1U), std::pair(widest + 2U, widest + 1U)}) {
+                auto const [one, other] = xstd::bits::detail::draw_pair_below(g, a, b);
+                BOOST_CHECK(one < a and other < b);
+        }
 }
 
 // From any bools of ours into a mutable iterator of ours, with a generator taken by reference or as a temporary.

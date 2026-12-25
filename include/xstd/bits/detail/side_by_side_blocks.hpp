@@ -16,7 +16,7 @@ concept one_or_two_blocks = Bits::has_static_size and Bits::static_num_blocks <=
 
 // Storages whose stored blocks one loop can walk side by side, and long enough for a loop to pay.
 template<class X, class... Ys>
-concept side_by_side_blocks = requires (X const& x) { x.blocks(); } and (not one_or_two_blocks<X>) and (... and (std::same_as<typename X::block_type, typename Ys::block_type> and requires (Ys const& y) { y.blocks(); } and not one_or_two_blocks<Ys>));
+concept side_by_side_blocks = (not one_or_two_blocks<X>) and (... and (std::same_as<typename X::block_type, typename Ys::block_type> and not one_or_two_blocks<Ys>));
 
 } // namespace xstd::bits::detail
 

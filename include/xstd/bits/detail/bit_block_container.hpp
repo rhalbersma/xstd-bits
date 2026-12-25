@@ -39,9 +39,8 @@
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, max, min, transform
+#include <algorithm>                                         // any_of, copy, fill, fill_n, find_if, max, min, transform
 #include <array>                                             // array
-#include <bit>                                               // has_single_bit
 #include <cassert>                                           // assert
 #include <concepts>                                          // default_initializable, same_as
 #include <cstddef>                                           // ptrdiff_t, size_t
@@ -49,7 +48,7 @@
 #include <limits>                                            // numeric_limits
 #include <memory>                                            // allocator_traits
 #include <new>                                               // bad_alloc
-#include <ranges>                                            // begin, data, iota, size, subrange, swap
+#include <ranges>                                            // begin, data, iota, size, swap
 #include <source_location>                                   // source_location
 #include <span>                                              // dynamic_extent, span
 #include <stdexcept>                                         // length_error

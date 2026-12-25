@@ -7,6 +7,7 @@
 #include <test/algorithm/sequences.hpp>          // agrees_through_iterators, for_each_sequence, for_each_window, patterned, sequences
 #include <test/algorithm/sets.hpp>               // for_each_input_pair, for_each_set, for_each_window_pair, sets
 #include <test/for_each_type.hpp>                // for_each_type
+#include <xstd/bits/bit_algorithm/bit_copy.hpp>  // bit_copy
 #include <xstd/bits/bit_algorithm/bit_equal.hpp> // bit_equal
 #include <xstd/bits/bit_array.hpp>               // basic_bit_array, bit_array
 #include <xstd/bits/bit_inplace_vector.hpp>      // basic_bit_inplace_vector
@@ -21,7 +22,7 @@
 #include <cstddef>                               // size_t
 #include <cstdint>                               // uint64_t, uint8_t
 #include <functional>                            // greater
-#include <ranges>                                // iterator_t, range_value_t
+#include <ranges>                                // iota, iterator_t, range_value_t
 #include <vector>                                // vector
 
 BOOST_AUTO_TEST_SUITE(BitEqual)
@@ -178,6 +179,30 @@ BOOST_AUTO_TEST_CASE(AgreesWithRangesEqualOverWindowsOfSets)
                 });
                 BOOST_CHECK_EQUAL(wrong, 0);
         });
+}
+
+// Windows of many blocks, aligned with each other or not, one position flipped in the head, the middle and the tail.
+BOOST_AUTO_TEST_CASE(LongWindowsCompareAtEveryAlignment)
+{
+        auto const a = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<std::uint8_t>>(300UZ));
+        auto wrong   = 0;
+        for (auto const i : std::views::iota(0UZ, 9UZ)) {
+                for (auto const j : std::views::iota(0UZ, 9UZ)) {
+                        for (auto const len : {9UZ, 24UZ, 100UZ, 291UZ}) {
+                                auto const x = xstd::bit_span(a).subspan(i, len);
+                                auto b       = a;
+                                auto const y = xstd::bit_span(b).subspan(j, len);
+                                xstd::ranges::bit_copy(x, y.begin());
+                                wrong += static_cast<int>(not xstd::ranges::bit_equal(x, y));
+                                for (auto const at : {0UZ, len / 2UZ, len - 1UZ}) {
+                                        y[at] = not y[at];
+                                        wrong += static_cast<int>(xstd::ranges::bit_equal(x, y));
+                                        y[at] = not y[at];
+                                }
+                        }
+                }
+        }
+        BOOST_CHECK_EQUAL(wrong, 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

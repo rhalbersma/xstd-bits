@@ -44,10 +44,17 @@ template<bit_block_container_type Bits>
                 auto const shared = static_cast<std::ptrdiff_t>(std::ranges::min(x.num_blocks(), y.num_blocks()));
                 auto const xf     = std::ranges::begin(x.blocks());
                 auto const yf     = std::ranges::begin(y.blocks());
-                return std::ranges::equal(xf, xf + shared, yf, yf + shared) and
-                       (x.num_blocks() < y.num_blocks()
-                                ? not y.any_block_set(x.num_blocks(), y.num_blocks())
-                                : not x.any_block_set(y.num_blocks(), x.num_blocks()));
+                if (not std::ranges::equal(xf, xf + shared, yf, yf + shared)) {
+                        return false;
+                }
+                if constexpr (Bits::has_stored_count) {
+                        // As many keys in all, and the same ones below: none is left for the wider's other blocks.
+                        return true;
+                } else if (x.num_blocks() < y.num_blocks()) {
+                        return not y.any_block_set(x.num_blocks(), y.num_blocks());
+                } else {
+                        return not x.any_block_set(y.num_blocks(), x.num_blocks());
+                }
         }
 }
 
