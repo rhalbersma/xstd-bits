@@ -6,12 +6,12 @@
 
 """Render the sweep benchmarks' JSON as the Markdown tables doc/sweep.md shows.
 
-usage: sweep-table.py LABEL=PATH... [--behind]
+usage: sweep-table.py LABEL=PATH... [--behind | --operators]
 
 Each LABEL=PATH is a toolchain's label and a JSON file that a benchmark.sequence.sweep_* wrote with
 --benchmark_format=json; a label may take several files. A cell is the fastest rival's time over the bit_ form's, the
 worse of the two offsets timed, so above 1 the bit_ form is ahead. --behind lists each timing where it trails the
-fastest rival by more than a tenth and more than 0.7 ns.
+fastest rival by more than a tenth and more than 0.7 ns. --operators renders sweep_operators' output instead, in ns.
 """
 
 import json
@@ -89,13 +89,49 @@ def behind(times: Times) -> None:
     print(f"{won} timings first or tied, {lost} behind")
 
 
+def operators(args: list[str]) -> None:
+    """Each type's nanoseconds by width: the slowest of |=, &= and ^=, each the fastest of its repetitions."""
+    fastest: dict[tuple[str, str, str, str], float] = {}
+    for arg in args:
+        label, path = arg.split("=", 1)
+        with open(path, encoding="utf-8") as f:
+            runs = json.load(f)["benchmarks"]
+        for r in runs:
+            if r.get("run_type", "iteration") != "iteration":
+                continue
+            name, column, widths = r["name"].split("/")
+            key = (label, name, column, widths)
+            fastest[key] = min(fastest.get(key, float("inf")), r["real_time"] * UNITS[r["time_unit"]])
+    cells: dict[tuple[str, bool, str, str], float] = {}
+    for (label, name, column, widths), t in fastest.items():
+        if "," not in widths:
+            cell = (label, name.endswith("+count"), widths, column)
+            cells[cell] = max(cells.get(cell, 0.0), t)
+    labels = list(dict.fromkeys(c[0] for c in cells))
+    rows = sorted({(c[1], int(c[2])) for c in cells})
+    for title, columns in (("Any width", ("bit_set", "bit_valarray", "dynamic_bitset")), ("Fixed width", ("bit_fixed_set", "bitset"))):
+        print(f"#### {title}\n")
+        print("| Bits | " + " | ".join(f"{label}, `{c}`" for label in labels for c in columns) + " |")
+        print("| :-- |" + " --: |" * (len(labels) * len(columns)))
+        for counted, width in rows:
+            found = [cells.get((label, counted, str(width), c)) for label in labels for c in columns]
+            if any(t is not None for t in found):
+                line = " | ".join("" if t is None else f"{t:,.1f}" for t in found)
+                print(f"| {width:,}{' and the count' if counted else ''} | {line} |")
+        print()
+
+
 def main() -> int:
     args = sys.argv[1:]
     listing = "--behind" in args
-    args = [a for a in args if a != "--behind"]
+    assignments = "--operators" in args
+    args = [a for a in args if a not in ("--behind", "--operators")]
     if not args or any("=" not in a for a in args):
         print(__doc__, file=sys.stderr)
         return 2
+    if assignments:
+        operators(args)
+        return 0
     times = read(args)
     if listing:
         behind(times)
