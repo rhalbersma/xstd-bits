@@ -19,6 +19,7 @@ by what a user of the library meets. The numbers are this repository's pull requ
   `bit_sample` over a range takes no branch per `bool`: a sample from 100,000 bits takes about 0.4 ms under GCC, where
   libstdc++'s takes 0.65 ms, and 0.6 ms under Clang, where libc++'s takes 3.1 ms.
 - One- and two-block arrays run every algorithm a block at a time in straight-line code.
+- A window of at most one block, of any container, takes a short path in the algorithms, with no loop over blocks.
 - [Every algorithm, timed](doc/sweep.md) times each of the 101 against the fastest standard form.
 - `bit_rotate` turns bits as libc++ turns `vector<bool>`: the shorter side swaps into place, or waits in a 64-block
   buffer while the longer side moves over it, and a range within one block turns by two shifts. Hinnant's rotate of

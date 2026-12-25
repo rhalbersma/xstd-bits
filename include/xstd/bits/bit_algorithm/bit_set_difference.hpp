@@ -29,7 +29,7 @@ template<bits::detail::reads_keys S>
         return s1 - s2;
 }
 
-// std::ranges::set_difference(first1, last1, first2, last2, out), a word at a time: each key written once, in the order the ranges share.
+// std::ranges::set_difference(first1, last1, first2, last2, out), a word at a time, in the shared order.
 template<bits::detail::key_iterator I1, bits::detail::key_sentinel_for<I1> S1, bits::detail::key_iterator I2, bits::detail::key_sentinel_for<I2> S2, std::output_iterator<std::iter_value_t<I1>> O>
         requires bits::detail::same_key_iterators<I1, I2>
 constexpr auto bit_set_difference(I1 first1, S1 last1, I2 first2, S2 last2, O out)
@@ -42,7 +42,7 @@ constexpr auto bit_set_difference(I1 first1, S1 last1, I2 first2, S2 last2, O ou
         return {std::move(last1), std::move(out)};
 }
 
-// std::ranges::set_difference(r1, r2, out) over two sets, of any storages whose keys mean the same positions in the same order.
+// std::ranges::set_difference(r1, r2, out) over two sets whose keys mean the same positions in the same order.
 template<bits::detail::reads_keys R1, bits::detail::reads_keys R2, std::output_iterator<typename std::remove_cvref_t<R1>::key_type> O>
         requires bits::detail::same_keys<R1, R2>
 constexpr auto bit_set_difference(R1&& r1, R2&& r2, O out)

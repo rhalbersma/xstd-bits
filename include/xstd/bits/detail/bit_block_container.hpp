@@ -999,7 +999,7 @@ public:
         {
                 assert(size() == other.size());
                 std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), f);
-                // Padding clear in both stays clear under &, | and ^, and a needless store delays a read of the same block.
+                // Padding clear in both stays clear under &, | and ^, and a needless store delays the next read.
                 if (f(zero, zero) != zero) {
                         erase_unused();
                 }
@@ -1487,7 +1487,7 @@ public:
         }
 
 private:
-        // The four compound operators' one kernel: unrolled at one and two blocks, else the iterator form GCC vectorizes.
+        // The compound operators' one kernel: unrolled at one and two blocks, else the iterator form GCC vectorizes.
         template<class Op>
         constexpr auto combine(bit_block_container const& other [[maybe_unused]], Op op [[maybe_unused]]) noexcept
                 -> bit_block_container&
@@ -1668,7 +1668,7 @@ private:
                 for_each_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void { f(n + k, partial_block_mask<block_type>(count)); });
         }
 
-        // Whether any position of [n, n + len) holds value: the masked first and last blocks, then the whole ones between.
+        // Whether any position of [n, n + len) holds value: the masked end blocks, then the whole ones between.
         [[nodiscard]] constexpr auto holds(std::size_t n, std::size_t len, bool value) const noexcept
                 -> bool
         {

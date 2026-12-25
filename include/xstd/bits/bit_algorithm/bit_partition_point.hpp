@@ -16,7 +16,7 @@
 
 namespace xstd::ranges {
 
-// std::ranges::partition_point(r, std::identity()) of a partitioned r, a binary search over its blocks: its first false.
+// std::ranges::partition_point(r, std::identity()) of a partitioned r: its first false, by binary search over blocks.
 template<bits::detail::reads_bools R>
 [[nodiscard]] constexpr auto bit_partition_point(R&& r) noexcept
         -> std::ranges::borrowed_iterator_t<R>

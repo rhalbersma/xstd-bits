@@ -15,7 +15,7 @@
 
 namespace xstd::bits::detail {
 
-// The first of the len positions of c from s whose true sits under a false parent, or len: a block of parents at a time.
+// The first of the len positions of c from s whose true sits under a false parent, or len, by blocks of parents.
 template<class Bits>
 [[nodiscard]] constexpr auto find_heap_violation(Bits const& c, std::size_t s, std::size_t len) noexcept
         -> std::size_t

@@ -16,7 +16,7 @@
 
 namespace xstd::ranges {
 
-// std::ranges::lower_bound(r, value) of sorted bools, where value begins: the first position for false, the first true for true.
+// std::ranges::lower_bound(r, value) of sorted bools: the first position for false, the first true for true.
 template<bits::detail::reads_bools R>
 [[nodiscard]] constexpr auto bit_lower_bound(R&& r, bool value) noexcept
         -> std::ranges::borrowed_iterator_t<R>

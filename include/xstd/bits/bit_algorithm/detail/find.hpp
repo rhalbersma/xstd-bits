@@ -176,7 +176,7 @@ template<class Bits>
                 }
                 return block;
         };
-        // The first start stands for its block: a run of more than a block that ends too soon ends past every later start.
+        // The first start stands for its block: a run over a block long that ends too soon ends past every later start.
         auto const confirm = [&](std::size_t i, block_type starts) -> std::size_t {
                 if (starts == block_type{}) {
                         return len;
