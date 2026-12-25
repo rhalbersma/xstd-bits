@@ -63,20 +63,26 @@ template<bool Aligned, class Block>
         return {whole, Block{}};
 }
 
-// The first of len positions where x from i and y from j differ, counted from i, or len where none does.
+// Where x from i and y from j differ among count positions, at most a block, each such position a set bit.
+template<class X, class Y>
+[[nodiscard]] constexpr auto differing_bits(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t count) noexcept
+        -> X::block_type
+{
+        using block_type = X::block_type;
+        return static_cast<block_type>(static_cast<block_type>(x.block_at(i) ^ y.block_at(j)) & partial_block_mask<block_type>(count));
+}
+
+// The first of more than a block of positions where x from i and y from j differ, counted from i, or len.
 template<class X, class Y>
         requires side_by_side_blocks<X, Y>
-[[nodiscard]] constexpr auto mismatch_in_blocks(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
+[[nodiscard]] constexpr auto mismatch_longer(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
         -> std::size_t
 {
         using block_type      = X::block_type;
         constexpr auto digits = X::bits_per_block;
-        auto const edge       = [&](std::size_t k, std::size_t count) -> block_type {
-                return static_cast<block_type>(static_cast<block_type>(x.block_at(i + k) ^ y.block_at(j + k)) & partial_block_mask<block_type>(count));
-        };
-        auto const head = std::min(len, (digits - (i % digits)) % digits);
+        auto const head       = (digits - (i % digits)) % digits;
         if (head != 0UZ) {
-                if (auto const diff = edge(0UZ, head); diff != block_type{}) {
+                if (auto const diff = differing_bits(x, i, y, j, head); diff != block_type{}) {
                         return xstd::ranges::countr_zero(diff);
                 }
         }
@@ -91,11 +97,49 @@ template<class X, class Y>
         }
         auto const done = head + (whole * digits);
         if (done != len) {
-                if (auto const diff = edge(done, len - done); diff != block_type{}) {
+                if (auto const diff = differing_bits(x, i + done, y, j + done, len - done); diff != block_type{}) {
                         return done + xstd::ranges::countr_zero(diff);
                 }
         }
         return len;
+}
+
+// The first of len positions where x from i and y from j differ, counted from i, or len where none does.
+template<class X, class Y>
+        requires side_by_side_blocks<X, Y>
+[[nodiscard]] constexpr auto mismatch_in_blocks(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
+        -> std::size_t
+{
+        using block_type      = X::block_type;
+        constexpr auto digits = X::bits_per_block;
+        if (digits < len) {
+                return mismatch_longer(x, i, y, j, len);
+        }
+        auto const diff = len != 0UZ ? differing_bits(x, i, y, j, len) : block_type{};
+        return diff != block_type{} ? xstd::ranges::countr_zero(diff) : len;
+}
+
+// Whether two windows of more than a block hold the same bits: aligned, the whole blocks between in one comparison.
+template<class X, class Y>
+        requires side_by_side_blocks<X, Y>
+[[nodiscard]] constexpr auto equal_longer(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
+        -> bool
+{
+        using block_type      = X::block_type;
+        constexpr auto digits = X::bits_per_block;
+        auto const head       = (digits - (i % digits)) % digits;
+        if ((j + head) % digits != 0UZ) {
+                return mismatch_longer(x, i, y, j, len) == len;
+        }
+        // Ending where both storages do, the last block's clear unused bits let it compare as stored.
+        auto const to_ends = (len - head) % digits != 0UZ and i + len == x.size() and j + len == y.size();
+        auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
+        auto const done    = to_ends ? len : head + (whole * digits);
+        auto const xs      = x.blocks().subspan((i + head) / digits, whole);
+        auto const ys      = y.blocks().subspan((j + head) / digits, whole);
+        return (head == 0UZ or differing_bits(x, i, y, j, head) == block_type{}) and
+               std::ranges::equal(xs, ys) and
+               (done == len or differing_bits(x, i + done, y, j + done, len - done) == block_type{});
 }
 
 // Whether two windows hold the same bits: aligned, the whole blocks between the masked ends in a single comparison.
@@ -104,22 +148,10 @@ template<class X, class Y>
 [[nodiscard]] constexpr auto equal_in_blocks(X const& x, std::size_t i, Y const& y, std::size_t j, std::size_t len) noexcept
         -> bool
 {
-        using block_type      = X::block_type;
-        constexpr auto digits = X::bits_per_block;
-        auto const head       = std::min(len, (digits - (i % digits)) % digits);
-        if ((j + head) % digits != 0UZ) {
-                return mismatch_in_blocks(x, i, y, j, len) == len;
+        if (X::bits_per_block < len) {
+                return equal_longer(x, i, y, j, len);
         }
-        auto const same = [&](std::size_t k, std::size_t count) -> bool {
-                return count == 0UZ or static_cast<block_type>(static_cast<block_type>(x.block_at(i + k) ^ y.block_at(j + k)) & partial_block_mask<block_type>(count)) == block_type{};
-        };
-        // Ending where both storages do, the last block's clear unused bits let it compare as stored.
-        auto const to_ends = (len - head) % digits != 0UZ and i + len == x.size() and j + len == y.size();
-        auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
-        auto const done    = to_ends ? len : head + (whole * digits);
-        auto const xs      = x.blocks().subspan((i + head) / digits, whole);
-        auto const ys      = y.blocks().subspan((j + head) / digits, whole);
-        return same(0UZ, head) and std::ranges::equal(xs, ys) and same(done, len - done);
+        return len == 0UZ or differing_bits(x, i, y, j, len) == typename X::block_type{};
 }
 
 } // namespace xstd::bits::detail
