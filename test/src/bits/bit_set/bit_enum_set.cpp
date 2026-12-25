@@ -5,6 +5,8 @@
 
 #include <test/set/enums.hpp>                       // chessman, listed_enums, nine, perm, piece, undeclared, wind
 #include <test/set/lookup.hpp>                      // lookup_mismatches
+#include <xstd/bits/bit/shl.hpp>                    // shl
+#include <xstd/bits/bit/shr.hpp>                    // shr
 #include <xstd/bits/bit_algorithm/bit_disjoint.hpp> // bit_disjoint
 #include <xstd/bits/bit_algorithm/bit_includes.hpp> // bit_includes
 #include <xstd/bits/bit_array.hpp>                  // bit_array
@@ -260,8 +262,8 @@ auto holds_the_listed_values_and_no_padding()
         BOOST_CHECK_EQUAL(all.size(), std::ranges::size(values));
         BOOST_CHECK(all == listed);
         BOOST_CHECK(~all == X());
-        BOOST_CHECK_EQUAL((all << 1UZ).size(), std::ranges::size(values) - 1UZ);
-        BOOST_CHECK_EQUAL((all >> 1UZ).size(), std::ranges::size(values) - 1UZ);
+        BOOST_CHECK_EQUAL(xstd::shl(all, 1UZ).size(), std::ranges::size(values) - 1UZ);
+        BOOST_CHECK_EQUAL(xstd::shr(all, 1UZ).size(), std::ranges::size(values) - 1UZ);
         if constexpr (std::same_as<typename X::key_compare, std::greater<>>) {
                 BOOST_CHECK(std::ranges::equal(all, values | std::views::reverse));
         } else {

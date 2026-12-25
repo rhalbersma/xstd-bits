@@ -4,11 +4,12 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <test/set/enums.hpp>                    // day
+#include <test/set/strong_index.hpp>             // strong_index
 #include <xstd/bits/bit/shl.hpp>                 // shl
 #include <xstd/bits/bit_set/bit_enum_set.hpp>    // bit_enum_set
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>   // bit_fixed_set
 #include <xstd/bits/bit_set/bit_inplace_set.hpp> // bit_inplace_set
-#include <xstd/bits/bit_set/bit_set.hpp>         // bit_set
+#include <xstd/bits/bit_set/bit_set.hpp>         // basic_bit_set, bit_set
 #include <xstd/bits/bit_set/bit_set_view.hpp>    // bit_set_view
 #include <xstd/ints/cstdint/int128.hpp>          // int128, uint128
 #include <boost/test/unit_test.hpp>              // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_TEST_CONTEXT
@@ -40,6 +41,13 @@ template<class X>
 // Whether shl takes X by value.
 template<class X>
 concept shifts = requires (X x) { xstd::shl(x, 1); };
+
+// The four shift operators, which a set has all of or none of.
+template<class X>
+concept has_every_shift_operator = requires (X x) { x <<= 1UZ; x >>= 1UZ; x << 1UZ; x >> 1UZ; };
+
+template<class X>
+concept has_a_shift_operator = requires (X x) { x <<= 1UZ; } or requires (X x) { x >>= 1UZ; } or requires (X x) { x << 1UZ; } or requires (X x) { x >> 1UZ; };
 
 } // namespace
 
@@ -90,6 +98,16 @@ BOOST_AUTO_TEST_CASE(EveryOwnerShiftsAsItsOwnOperatorDoes)
         auto const days = xstd::bit_enum_set<day>{day::mon, day::thu};
         BOOST_CHECK(std::ranges::equal(xstd::shl(days, 1), xstd::bit_enum_set<day>{day::tue, day::fri}));
         BOOST_CHECK(xstd::shl(days, 5).empty());
+}
+
+// A set of integers shifts by operator; one whose keys take no count, an enumeration or a strong index, by name only.
+BOOST_AUTO_TEST_CASE(OnlyAKeyThatTakesACountHasTheOperators)
+{
+        using days    = xstd::bit_enum_set<test::set::day>;
+        using indices = xstd::basic_bit_set<test::set::strong_index>;
+        static_assert(has_every_shift_operator<xstd::bit_fixed_set<64>> and has_every_shift_operator<xstd::bit_set> and has_every_shift_operator<xstd::bit_inplace_set<8>>);
+        static_assert(not has_a_shift_operator<days> and shifts<days>);
+        static_assert(not has_a_shift_operator<indices> and shifts<indices>);
 }
 
 // The total forms throw nothing where the set's own operators throw nothing.

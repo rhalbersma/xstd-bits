@@ -17,8 +17,9 @@ template<class X, integer S>
 ```
 
 Shift a set's keys by any count of any integer type, as [P3793R2](https://wg21.link/p3793r2)'s `shl` and `shr` shift
-an integer's bits. They are the total forms beside the set's own `<<` and `>>`, which at a static width take a count
-below the width as their precondition, as an integer's built-in shifts do.
+an integer's bits. They are the total forms beside the set's own `<<` and `>>`, which take a count below `max_size()` as
+their precondition, as an integer's built-in shifts do, and which only a set whose key takes a count has. These take
+every key type, an enumeration and a strong index included.
 
 1. `shl` moves every key `s` positions up.
 2. `shr` moves every key `s` positions down.
@@ -57,4 +58,4 @@ the storage throws.
 
 | Entity | Relation |
 | :----- | :------- |
-| [`basic_bit_set`](../bit_set/bit_set.md) | its `<<=` and `>>=`, which these call for a count inside the width |
+| [`basic_bit_set`](../bit_set/bit_set.md) | its `<<=` and `>>=`, which move the keys as these do for a count below `max_size()` |

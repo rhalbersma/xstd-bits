@@ -6,6 +6,12 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## 0.4.0 (unreleased)
 
+### The sets
+
+- A set has `<<`, `>>`, `<<=` and `>>=` only where its key takes a count, `key + n` giving a key again. Sets of
+  integers keep them. A set of enumerators or of strong indices without that sum loses them, and shifts by name with
+  `xstd::shl` and `xstd::shr`, which take every key type as before.
+
 ### Dependencies
 
 - xstd-bits requires xstd-misc 0.5.1, in place of 0.3.0.
