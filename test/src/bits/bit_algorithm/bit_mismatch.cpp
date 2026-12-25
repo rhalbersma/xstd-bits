@@ -4,6 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <test/algorithm/sequences.hpp>             // agrees_through_iterators, for_each_window, patterned
+#include <test/block_types.hpp>                     // digits_v, long_window_block_types
+#include <test/for_each_type.hpp>                   // for_each_type
 #include <xstd/bits/bit_algorithm/bit_copy.hpp>     // bit_copy
 #include <xstd/bits/bit_algorithm/bit_mismatch.hpp> // bit_mismatch
 #include <xstd/bits/bit_array.hpp>                  // basic_bit_array, bit_array
@@ -117,26 +119,30 @@ BOOST_AUTO_TEST_CASE(MismatchesBetweenTwoPairsOfIterators)
 // Windows of many blocks, aligned with each other or not, mismatch at each position flipped and otherwise at the end.
 BOOST_AUTO_TEST_CASE(LongWindowsMismatchAtEveryAlignment)
 {
-        auto const a = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<std::uint8_t>>(200UZ));
-        auto wrong   = 0;
-        for (auto const i : {0UZ, 3UZ, 8UZ}) {
-                for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
-                        for (auto const len : {9UZ, 64UZ, 176UZ, 190UZ}) {
-                                auto const x = xstd::bit_span(a).subspan(i, len);
-                                auto b       = a;
-                                auto const y = xstd::bit_span(b).subspan(j, len);
-                                xstd::ranges::bit_copy(x, y.begin());
-                                wrong += static_cast<int>(xstd::ranges::bit_mismatch(x, y).in1 != x.end());
-                                for (auto const at : std::views::iota(0UZ, len)) {
-                                        y[at]                 = not y[at];
-                                        auto const [in1, in2] = xstd::ranges::bit_mismatch(x, y);
-                                        wrong += static_cast<int>(in1 - x.begin() != static_cast<std::ptrdiff_t>(at) or in2 - y.begin() != static_cast<std::ptrdiff_t>(at));
-                                        y[at] = not y[at];
+        test::for_each_type<test::long_window_block_types>([]<class Block> -> void {
+                constexpr auto eighth = test::digits_v<Block> / 8UZ;
+                auto const a          = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<Block>>(200UZ * eighth));
+                auto wrong            = 0;
+                for (auto const i : {0UZ, 3UZ, 8UZ}) {
+                        for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
+                                for (auto const len : {9UZ, 64UZ, 176UZ, 190UZ}) {
+                                        auto const x = xstd::bit_span(a).subspan(i * eighth, len * eighth);
+                                        auto b       = a;
+                                        auto const y = xstd::bit_span(b).subspan(j * eighth, len * eighth);
+                                        xstd::ranges::bit_copy(x, y.begin());
+                                        wrong += static_cast<int>(xstd::ranges::bit_mismatch(x, y).in1 != x.end());
+                                        for (auto const k : std::views::iota(0UZ, len)) {
+                                                auto const at         = (k * eighth) + (k % eighth);
+                                                y[at]                 = not y[at];
+                                                auto const [in1, in2] = xstd::ranges::bit_mismatch(x, y);
+                                                wrong += static_cast<int>(in1 - x.begin() != static_cast<std::ptrdiff_t>(at) or in2 - y.begin() != static_cast<std::ptrdiff_t>(at));
+                                                y[at] = not y[at];
+                                        }
                                 }
                         }
                 }
-        }
-        BOOST_CHECK_EQUAL(wrong, 0);
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

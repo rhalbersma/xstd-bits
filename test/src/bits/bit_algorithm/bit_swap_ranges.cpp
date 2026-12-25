@@ -4,6 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <test/algorithm/sequences.hpp>                // bools_of, for_each_sequence, offsets, patterned, sequences, striped_vector, writes_through_iterators_as_window
+#include <test/block_types.hpp>                        // digits_v, long_window_block_types
 #include <test/for_each_type.hpp>                      // for_each_type
 #include <xstd/bits/bit_algorithm/bit_swap_ranges.hpp> // bit_swap_ranges
 #include <xstd/bits/bit_array.hpp>                     // basic_bit_array, bit_array
@@ -103,25 +104,28 @@ BOOST_AUTO_TEST_CASE(SwapsBetweenTwoPairsOfIterators)
 // Windows of many blocks of one type, aligned with each other or not, past the blocks set aside at a time.
 BOOST_AUTO_TEST_CASE(LongWindowsSwapAtEveryAlignment)
 {
-        auto const a = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<std::uint8_t>>(1'300UZ));
-        auto wrong   = 0;
-        for (auto const i : {0UZ, 3UZ, 8UZ}) {
-                for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
-                        for (auto const len : {9UZ, 12UZ, 24UZ, 600UZ, 1'290UZ}) {
-                                auto x        = a;
-                                auto y        = test::algorithm::striped_vector<std::uint8_t>(a.size());
-                                auto xm       = test::algorithm::bools_of(x);
-                                auto ym       = test::algorithm::bools_of(y);
-                                auto const di = static_cast<std::ptrdiff_t>(i);
-                                auto const dj = static_cast<std::ptrdiff_t>(j);
-                                auto const n  = static_cast<std::ptrdiff_t>(len);
-                                std::ranges::swap_ranges(std::ranges::subrange(xm.begin() + di, xm.begin() + di + n), std::ranges::subrange(ym.begin() + dj, ym.begin() + dj + n));
-                                xstd::ranges::bit_swap_ranges(xstd::bit_span(x).subspan(i, len), xstd::bit_span(y).subspan(j, len));
-                                wrong += static_cast<int>(test::algorithm::bools_of(x) != xm or test::algorithm::bools_of(y) != ym);
+        test::for_each_type<test::long_window_block_types>([]<class Block> -> void {
+                constexpr auto eighth = test::digits_v<Block> / 8UZ;
+                auto const a          = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<Block>>(1'300UZ * eighth));
+                auto wrong            = 0;
+                for (auto const i : {0UZ, 3UZ, 8UZ}) {
+                        for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
+                                for (auto const len : {9UZ, 12UZ, 24UZ, 600UZ, 1'290UZ}) {
+                                        auto x        = a;
+                                        auto y        = test::algorithm::striped_vector<Block>(a.size());
+                                        auto xm       = test::algorithm::bools_of(x);
+                                        auto ym       = test::algorithm::bools_of(y);
+                                        auto const di = static_cast<std::ptrdiff_t>(i * eighth);
+                                        auto const dj = static_cast<std::ptrdiff_t>(j * eighth);
+                                        auto const n  = static_cast<std::ptrdiff_t>(len * eighth);
+                                        std::ranges::swap_ranges(std::ranges::subrange(xm.begin() + di, xm.begin() + di + n), std::ranges::subrange(ym.begin() + dj, ym.begin() + dj + n));
+                                        xstd::ranges::bit_swap_ranges(xstd::bit_span(x).subspan(i * eighth, len * eighth), xstd::bit_span(y).subspan(j * eighth, len * eighth));
+                                        wrong += static_cast<int>(test::algorithm::bools_of(x) != xm or test::algorithm::bools_of(y) != ym);
+                                }
                         }
                 }
-        }
-        BOOST_CHECK_EQUAL(wrong, 0);
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()
