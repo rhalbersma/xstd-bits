@@ -42,7 +42,7 @@ constexpr auto bit_set_symmetric_difference(I1 first1, S1 last1, I2 first2, S2 l
         return {std::move(last1), std::move(last2), std::move(out)};
 }
 
-// std::ranges::set_symmetric_difference(r1, r2, out) over two sets whose keys mean the same positions in the same order.
+// std::ranges::set_symmetric_difference(r1, r2, out) over two sets whose keys share positions and order.
 template<bits::detail::reads_keys R1, bits::detail::reads_keys R2, std::output_iterator<typename std::remove_cvref_t<R1>::key_type> O>
         requires bits::detail::same_keys<R1, R2>
 constexpr auto bit_set_symmetric_difference(R1&& r1, R2&& r2, O out)

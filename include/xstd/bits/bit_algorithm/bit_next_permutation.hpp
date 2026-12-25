@@ -16,7 +16,7 @@
 
 namespace xstd::ranges {
 
-// std::ranges::next_permutation(r), in three fills at most: the last false before a true turns true, those after it sorted.
+// std::ranges::next_permutation(r) in at most three fills: one false flips, and what follows is sorted.
 template<bits::detail::writable_bools R>
 constexpr auto bit_next_permutation(R&& r) noexcept
         -> std::ranges::next_permutation_result<std::ranges::borrowed_iterator_t<R>>
