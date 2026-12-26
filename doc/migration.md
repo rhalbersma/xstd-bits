@@ -338,7 +338,8 @@ borrowing has one home here:
 The positions become keys, and `std::bitset`'s verbs become `std::set`'s. The shifts are an integer's rather than
 `std::bitset`'s: `b << n` empties a bitset once `n >= N`, while `s << n` takes `n < N` as its precondition, as a shift
 of a `std::uint64_t` does, and a hardened build checks it. Where the count can reach the width, `xstd::shl(s, n)` and
-`xstd::shr(s, n)` are the total forms, which empty the set there and shift the other way for a negative count.
+`xstd::shr(s, n)` are the total forms, which empty the set there and shift the other way for a negative count. They are
+also how a set of enumerators shifts, as `key + n` is no enumerator and such a set has no `<<` or `>>`.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>

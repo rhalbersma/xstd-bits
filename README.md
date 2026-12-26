@@ -109,7 +109,7 @@ A set formats in braces, as `std::set` does, and a sequence in brackets, as `std
 ## Requirements
 
 - A conforming [C++23](https://wg21.link/N4950) compiler
-- CMake 3.28 or later when using the supplied CMake project
+- CMake 4.2 or later when using the supplied CMake project
 - [xstd-ints](https://github.com/rhalbersma/xstd-ints) and [xstd-misc](https://github.com/rhalbersma/xstd-misc), fetched automatically via CMake `FetchContent` when not already installed
 - [Boost.Hash2](https://github.com/boostorg/hash2), only where a hash header is included: each family's `hash.hpp`, `bit_hash` or `bit_digest`, the `hash2` feature in `vcpkg.json`, and a `Boost::hash2` the consumer links itself
 - [Boost.Container](https://github.com/boostorg/container), only where an inplace header is included on a standard library without `std::inplace_vector`, or an `ext/` column header: the `container` feature in `vcpkg.json`, and a `Boost::container` the consumer links itself
@@ -162,7 +162,7 @@ include(FetchContent)
 FetchContent_Declare(
     xstd-bits
     GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-    GIT_TAG        v0.3.0        # the newest release; main carries what has merged since
+    GIT_TAG        v0.4.0        # the newest release; main carries what has merged since
 )
 FetchContent_MakeAvailable(xstd-bits)
 target_link_libraries(my_target PRIVATE xstd::bits)

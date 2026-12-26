@@ -60,6 +60,25 @@ by what a user of the library meets. The numbers are this repository's pull requ
   stand beside today's, and `bit_vector` is retested through the standard algorithms and through the `bit_` ones.
 - Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
 
+## 0.4.0 (2026-12-25)
+
+### The sets
+
+- A set has `<<`, `>>`, `<<=` and `>>=` only where its key takes a count, `key + n` giving a key again. Sets of
+  integers keep them. A set of enumerators or of strong indices without that sum loses them, and shifts by name with
+  `xstd::shl` and `xstd::shr`, which take every key type as before.
+
+### Dependencies
+
+- xstd-bits requires xstd-ints 0.6.0, in place of 0.5.1, and xstd-misc 0.5.1, in place of 0.3.0.
+- CMake 4.2 is the oldest version that builds it, in place of 3.28.
+
+### How it is checked
+
+- The standard libraries' own suites run at their trunk (#577).
+- The tests take Boost.Int128 as Boost 1.93.0 ships it.
+- CI runs on rhalbersma/cpp-ci v0.26.0, whose GCC legs run in a Debian testing container.
+
 ## 0.3.0 (2026-12-19)
 
 ### The algorithms: `<xstd/bits/bit_algorithm.hpp>`

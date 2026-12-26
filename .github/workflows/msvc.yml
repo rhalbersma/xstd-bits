@@ -30,7 +30,7 @@ jobs:
   msvc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
     with:
       # All three rungs: the views are class templates with their own deduction guides, which MSVC 17 builds.
       tiers: stable,qualification,development
@@ -41,7 +41,7 @@ jobs:
   msvc_x86:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
     with:
       arch: x86
       tiers: qualification
@@ -53,7 +53,7 @@ jobs:
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
     with:
       tiers: development
       build_types: Debug

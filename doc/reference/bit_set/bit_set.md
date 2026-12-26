@@ -49,8 +49,8 @@ public:
   constexpr auto operator|=(const basic_bit_set& other) -> basic_bit_set&;
   constexpr auto operator^=(const basic_bit_set& other) -> basic_bit_set&;
   constexpr auto operator-=(const basic_bit_set& other) noexcept -> basic_bit_set&;
-  constexpr auto operator<<=(size_t n) -> basic_bit_set&;
-  constexpr auto operator>>=(size_t n) noexcept -> basic_bit_set&;
+  constexpr auto operator<<=(size_t n) -> basic_bit_set& requires see below;
+  constexpr auto operator>>=(size_t n) noexcept -> basic_bit_set& requires see below;
 
   friend constexpr auto operator==(const basic_bit_set& x, const basic_bit_set& y) noexcept -> bool;
   friend constexpr auto operator<=>(const basic_bit_set& x, const basic_bit_set& y) noexcept -> strong_ordering;
@@ -61,8 +61,8 @@ constexpr auto operator&(const basic_bit_set& x, const basic_bit_set& y) -> basi
 constexpr auto operator|(const basic_bit_set& x, const basic_bit_set& y) -> basic_bit_set;
 constexpr auto operator^(const basic_bit_set& x, const basic_bit_set& y) -> basic_bit_set;
 constexpr auto operator-(const basic_bit_set& x, const basic_bit_set& y) -> basic_bit_set;
-constexpr auto operator<<(const basic_bit_set& x, size_t n) -> basic_bit_set;
-constexpr auto operator>>(const basic_bit_set& x, size_t n) -> basic_bit_set;
+constexpr auto operator<<(const basic_bit_set& x, size_t n) -> basic_bit_set requires see below;
+constexpr auto operator>>(const basic_bit_set& x, size_t n) -> basic_bit_set requires see below;
 ```
 
 As [[set]](https://eel.is/c++draft/set) for `set<Key, Compare>`, over the blocks of `Blocks` as
@@ -119,7 +119,9 @@ As [[set]](https://eel.is/c++draft/set) for `set<Key, Compare>`, over the blocks
 - *Set algebra:* The compound operators combine with a set of the same type at any two widths, a block at a time:
   `&=` keeps the common keys, `|=` adds the other's, `^=` keeps those in one alone, `-=` removes the other's. `|=`
   and `^=` grow the width to the other's highest key. `<<= n` adds `n` to every key, growing the width towards
-  `max_size()` and dropping the keys that land at or past it; `>>= n` subtracts `n` and drops the keys below `n`. The
+  `max_size()` and dropping the keys that land at or past it; `>>= n` subtracts `n` and drops the keys below `n`.
+  The four shifts exist only where `key + n` gives a `Key` again, as for an integer and not for an enumeration;
+  [`xstd::shl` and `xstd::shr`](../bit/shl.md) move the keys of every type. The
   non-members return the copy the compound form makes of `x`, and are the owner's alone. They are the shorthand of
   `xstd::ranges::bit_set_intersection`, `bit_set_union`, `bit_set_difference` and `bit_set_symmetric_difference`.
 - `==` holds where the two sets hold the same keys, whatever their widths. `<=>` is

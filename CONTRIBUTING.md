@@ -97,7 +97,7 @@ to *use* xstd-bits:
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
+| [CMake](https://cmake.org/) 4.2+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Ubuntu 24.04 ships an older one; `setup-toolchain.sh` installs one from Kitware's apt archive there |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) | the unit tests under `test/src/` | Declared under the `test` feature of the checked-in [`vcpkg.json`](vcpkg.json) manifest, a default feature, which the `*-vcpkg` presets resolve from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | Boost.Container, Boost.DynamicBitset, Boost.Hash2, Boost.Iterator and Boost.Unordered | the tests of the opt-in headers and the columns they compare against | Under the same `test` feature; `test/CMakeLists.txt` requires Boost.Hash2 and Boost.Container, which the tests link as a consumer of those headers would |
 | [range-v3](https://github.com/ericniebler/range-v3) | the unit tests | Required by `test/CMakeLists.txt`, and under the same `test` feature |

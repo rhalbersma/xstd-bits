@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_BIT_DETAIL_SHIFT_BY_HPP
 #define XSTD_BITS_BIT_DETAIL_SHIFT_BY_HPP
 
-#include <xstd/bits/detail/ownership.hpp>        // owner, reads_keys
+#include <xstd/bits/detail/ownership.hpp>        // owner, reads_keys, storage_access
 #include <xstd/ints/concepts/signed_integer.hpp> // signed_integer
 #include <xstd/ints/cstdlib/uabs.hpp>            // uabs
 #include <xstd/ints/limits/numeric_limits.hpp>   // numeric_limits
@@ -19,8 +19,8 @@ namespace xstd::bits::detail {
 
 template<class X>
 concept shiftable_set = owner<X> and reads_keys<X> and requires (X& x, std::size_t n) {
-        x <<= n;
-        x >>= n;
+        storage_access::move_up(x, n);
+        storage_access::move_down(x, n);
         x.clear();
         { x.max_size() } -> std::same_as<std::size_t>;
 };
@@ -40,15 +40,15 @@ template<class U>
 
 // The keys moved n positions one way: a direction fixed at compile time costs a caller only the one shift it makes.
 template<bool Upward, class X>
-[[nodiscard]] constexpr auto shift_one_way(X x, std::size_t n) noexcept(noexcept(x <<= n) and noexcept(x >>= n))
+[[nodiscard]] constexpr auto shift_one_way(X x, std::size_t n) noexcept(noexcept(storage_access::move_up(x, n)) and noexcept(storage_access::move_down(x, n)))
         -> X
 {
         if (n >= x.max_size()) {
                 x.clear();
         } else if constexpr (Upward) {
-                x <<= n;
+                storage_access::move_up(x, n);
         } else {
-                x >>= n;
+                storage_access::move_down(x, n);
         }
         return x;
 }
