@@ -1297,7 +1297,7 @@ total one none.
 The total form is the set reading's, one clause lighter. `padded_sequence_three_way` pads the shorter operand's
 missing blocks with zero exactly as `padded_set_three_way` does -- the invariant keeps everything above
 `size()` clear, so a block that is not there reads the same as a block that is
-([width-is-capacity](#width-is-capacity)) -- and where the set version asks `padded_any_above` at the deciding
+([one-form-per-set](#one-form-per-set)) -- and where the set version asks `padded_any_above` at the deciding
 position, the sequence version asks nothing: position 0 is the sequence's *first* element, so holding the
 lowest differing position settles it outright. What the sequence reading needs instead is the case the set
 reading cannot have: agreeing at every position the two share leaves only length, and the shorter is then a
@@ -1479,8 +1479,8 @@ costs, and appends each as `Key`, so its message follows the platform's `std::si
 the canonical byte string of the bits: ceil(N / 8) bytes, bit `i` at bit `i % 8` of byte `i / 8`, unused high
 bits zero. A static width appends nothing after it, as `std::array` appends no size: the suffix would carry
 nothing, and equality never crosses types. A run-time width appends `hash_append_size` of the width in bits
-for a sequence. A set of run-time width cannot: equal sets need not share a width
-([width-is-capacity](#width-is-capacity)), so its string stops after the byte holding its last key, and its
+for a sequence. A set of run-time width has none to append, and equal sets over two block types have blocks reaching
+two different heights ([one-form-per-set](#one-form-per-set)), so its string stops after the byte holding its last key, and its
 suffix is that byte count. An empty static width appends the one `'\x00'`, by Hash2's rule. Wherever
 `block_copies_as_bytes` holds -- a little-endian target, a built-in block, and value bits that fill its
 object -- the first ceil(N / 8) bytes of the storage **are** that string, whatever the block type,
@@ -2011,34 +2011,20 @@ first one did. The hidden friend only ever accepts more. A namespace-scope templ
 forward-declaration and `friend operator==<>` dance for private access: three declarations in dependency order
 for one operator.
 
-#### the set reading writes its equality out
+#### equality is defaulted
 
-`set_adaptor` carries two `operator==` and neither is defaulted. The general one answers through `set_equal`,
-because width is capacity for this reading and two sets holding the same positions are equal at any two widths
-([width-is-capacity](#width-is-capacity)). The other, the static-width owner's, could be `= default` and is
-`return x.storage() == y.storage();` instead.
+Every owner's `operator==` is `= default`. A sequence's compares its width and its blocks; a set's compares its blocks,
+after its count where it keeps one, because equal sets have equal blocks: at a static width there is one width, and at
+a run-time width the last block is never empty ([one-form-per-set](#one-form-per-set)). A view's `==` is written out,
+through `set_equal`: its members say where the bits are, and the question is what they hold.
 
-The two spellings mean the same thing and do not cost the same. A defaulted comparison compares base classes
-before members, and an owner here derives from `bits::detail::allocator_base_type` -- an empty class carrying
-the storage's `allocator_type` where there is one and nothing at all where there is not. Its own defaulted
-`operator==` can only answer true, so the defaulted form emits a call and a branch that no input can send the
-other way. Probed with equal operands, with operands differing in the first block, with operands differing in
-the second, and with an object against itself: that edge stayed at zero every time.
+The comparison costs what the compiler makes of it, and a hand-written one that beats today's compiler in some case is
+a second definition of equality to keep right. Three kinds of `==` have no default to take: between two types, as a
+flag set's with a mask, elementwise, as `bit_valarray`'s, and over borrowed blocks. One is written against a compiler:
+the zero-width set iterator's `return true`, for the crash in [per-instantiation-slots](#per-instantiation-slots).
 
-Which is a curiosity until a gate counts it. `gcovr` is told to drop branches on a line matching
-`= default;`, which is there to excuse exactly this synthesized branch -- and the pattern matches a LINE, not
-a declaration. `sequence_adaptor`'s comparison and `bit_block_container`'s each fit
-on the one line that carries `= default;`, so the exclusion finds them. `set_adaptor`'s static-width overload,
-defaulted, wraps over three, its trailing *requires-clause* being longer than everything else about it, and gcov
-anchors a function's branches at the first line of its declaration -- where there is no `= default;` to match.
-One construct, three sites, and the only one the gate sees is the one whose constraint is too long to fit on a
-line.
-
-So the two siblings carry the same unreachable branch, excused by their formatting rather than by being built
-differently. Writing the member comparison out removes it instead of excusing it and needs no exclusion to pass,
-and it is what the comment above it claims: a static owner's equality IS its one member's. Reformatting it onto
-the pattern would work as well and teach nothing; writing all three out would spend two defaulted comparisons to
-buy symmetry.
+`gcovr` drops the branches of a defaulted comparison, which no input can take, on a line matching `= default;`. The
+pattern matches a line and not a declaration, so a constrained one stays on one line, under `clang-format off`.
 
 ### the-views-are-the-adaptors
 
@@ -2287,7 +2273,7 @@ less, eight bytes beside a vector's twenty-four, and no tail for any member to m
 
 What it would cost is a growth path of its own. `growing_insert` resizes a stored width by the position asked
 for; with its blocks' width it would resize the blocks and have no width to move, and every storage member gated on
-`has_stored_size` -- the moves, `replace`, `extract`, the allocator constructors -- would need a third arm for an
+`is_resizable` -- the moves, `replace`, `extract`, the allocator constructors -- would need a third arm for an
 owner whose width is not a member. The sequence reading over the same storage does need the width, so
 the saving would be the set reading's alone, over a storage the two readings otherwise share. It is not done;
 the note is here so that the question does not have to be asked again from the start.
@@ -2376,7 +2362,7 @@ The four ways a reading answers an operation are all visible in the current surf
 
 `std::vector<bool>` has no shifts, and neither has any sequence here. The storage keeps `<<=` and `>>=`
 because the set reading asks for them, and means by them what `[bitset.members]`'s truncating shift means:
-`<<=` translates, keeping the keys that land below `max_size()`, and `>>=` empties past the width. The sequence reading is the one with nothing to add. Worse,
+`<<=` translates, keeping the keys that land below `max_size()`, and `>>=` drops the keys below the count. The sequence reading is the one with nothing to add. Worse,
 it already spells moving elements, and spells it the other way round: `operator<<=` is implemented with
 `std::shift_right` and `operator>>=` with `std::shift_left`, because a sequence's low index is its front
 where a bit string's low bit is its right. Exposing the operators would have `v <<= 1` mean the opposite of
@@ -2590,7 +2576,7 @@ of `k` is `bit_distance(s.begin(), s.lower_bound(k))`. The select within one blo
 **The second set converts.** `bit_includes`, `bit_intersects` and `bit_disjoint` take `S const& s1, std::type_identity_t<S> const& s2`:
 `S` deduces from the first argument alone, and the second converts to it. That puts a flag set's mask on the second
 side, `xstd::ranges::bit_includes(perms, fs::perms::owner_read)`, and never first ([flag-types](#flag-types)). All three answer
-at any two run-time widths ([width-is-capacity](#width-is-capacity)), and every other relation between two sets is
+at any two run-time widths ([one-form-per-set](#one-form-per-set)), and every other relation between two sets is
 spelled from them ([the-set-queries](#the-set-queries)).
 
 **The set operations return a set, and an operator spells each.** `std::ranges::set_intersection` and its three
@@ -2869,10 +2855,10 @@ storage's capacity otherwise:
 - A span of static extent `K` is a static width of `K * digits`, and runs the same arms as a `std::array`,
   the one- and two-block paths included. One block is `std::span<Block, 1>`.
 - A span of dynamic extent is `std::dynamic_extent`, as a growing owner is, but its run-time width is not a member:
-  `size()` is the span's length times `digits`. A span is no resizable storage, so `has_stored_size` tells the two
+  `size()` is the span's length times `digits`. A span is no resizable storage, so `is_resizable` tells the two
   apart, and no third value of `N` is needed.
 
-So `has_static_size` asks whether the width is a template argument and `has_stored_size` whether it is a member,
+So `has_static_size` asks whether the width is a template argument and `is_resizable` whether it is a member,
 and the members that grow, the written-out moves and the allocator constructors are the second question's: a
 borrowed run-time width neither grows nor moves anything but a span. `extent` still answers
 `std::dynamic_extent` there, which is what every reading already asks to mean "not static".
@@ -3632,13 +3618,12 @@ are run-time values only. Code that constant-evaluates an inplace owner tests `#
 never `__cpp_lib_inplace_vector`, which says what the standard library has rather than what the owners are built
 on. Growth past the capacity throws `std::bad_alloc` over either storage, given by the container before the
 storage is asked; on the set reading that is where `insert` stops being total. A left shift is not refused: it
-translates every key by `n` and keeps those below `N`, the width growing to `min(width + n, N)` first, which the
-blocks always have room for, so `operator<<=` is `noexcept` over this column. The width is no part of a set's
-value, so a set whose width outran its keys -- an `insert(20)` undone by `erase(20)` -- shifts exactly as one at a
-narrow width does, and a shift that keeps no key empties the set at the width it has. `insert` past `N` still
+translates every key by `n` and keeps those below `N`, the blocks growing to hold the highest key's new position
+first, up to `N`, which the storage always has room for, so `operator<<=` is `noexcept` over this column. A shift that
+keeps no key empties the set. `insert` past `N` still
 throws: it names one key the set cannot hold, where a shift is a set-wide operation with a rule for what it drops,
 as `std::bitset`'s is. The unbounded column follows the same rule with `max_size()` for `N`
-([width-is-capacity](#width-is-capacity)).
+([one-form-per-set](#one-form-per-set)).
 
 **The two storages promise different things**, and the owners pass the copies' promise on rather than paper over it.
 `std::inplace_vector` of trivially copyable blocks copies and swaps without throwing; `boost::container::static_vector`
@@ -3671,7 +3656,7 @@ control flow no other capacity shares, so gcov counts that branch on its own; it
 unreachable. The inplace set, bound by no such paragraph, holds `inplace_blocks<Block, 0>` at `N == 0`
 rather than `no_blocks`, and reaches the same capacity of nought: no width is stored, and every growth past nought
 throws `std::bad_alloc`. Over `no_blocks` the set would carry paths of its own that a width of nought never takes,
-its padded equality and its bulk operators across two widths, each a branch no test can reach. The set's left shift takes an arm there, for the same reason the vector's ordering does: with no element
+its bulk operators across two widths, each a branch no test can reach. The set's left shift takes an arm there, for the same reason the vector's ordering does: with no element
 to hold, the rest of the body is a branch no test can take.
 
 [P0843](https://wg21.link/P0843) declined to repeat `vector<bool>`, so `std::inplace_vector<bool, N>` holds real `bool`s and is a model
@@ -3690,7 +3675,7 @@ storage. It raises the standard for the tests and benchmarks only, deliberately:
 consumer inherits is the library's real requirement and must not move because one storage wants more. Verified at
 GCC 16 with `-std=gnu++26`, and over `boost::container::static_vector` at C++23, where the column behaves as the table says -- regular, swappable by
 member and free function, no allocator, and the two readings differing exactly where they should, the sequence
-starting at width zero and resizing while the set's width is its capacity ([width-is-capacity](#width-is-capacity)).
+starting at width zero and resizing while the set has no width of its own ([one-form-per-set](#one-form-per-set)).
 
 CI builds the tests at C++26 on a leg of its own under GCC and under MinGW, which is where the
 `std::inplace_vector` storage runs. A compiler CMake cannot ask for C++26 fails *legibly*: the configure step asks
@@ -3963,22 +3948,22 @@ four writes that can dirty them.
 A set's `size()` is its storage's `count()`. At a static width, `bit_fixed_set<N>` and `bit_inplace_set<N>`, that is
 a popcount bounded by `N`: one or two instructions at a board's width, constant in the number of elements as
 `[container.reqmts]` measures it, and a kept count would charge every write a read and an add to save them. Where
-the width grows without bound, `bit_set` and `bit_small_set`, the popcount runs over every block the set has ever
-grown to, so a megabit set holding one key pays thousands of popcounts per `size()`, and per `empty()` with it.
-Those two keep the count as a member: `set_bits_t<Blocks>` is `bit_block_container<Blocks, N, true>` exactly where
-`unbounded_width<Blocks, N>` holds. `bit_vector` holds the same blocks without it, its `size()` being its width.
+the blocks grow without bound, `bit_set` and `bit_small_set`, the popcount runs over every block up to the highest key,
+so a set holding one key past a million pays thousands of popcounts per `size()`. Those two keep the count as a
+member: `has_stored_count` is `is_trimmed` ([one-form-per-set](#one-form-per-set)) and `unbounded_width<Blocks, N>`.
+`empty()` needs no count: it is a set with no blocks. `bit_vector` holds the same blocks without it, its `size()` being its width.
 
 Only the count is kept, not where the keys are. `begin()` and every step of an iterator scan a block at a time for
 the next key, so a step costs one plus the empty blocks it skips, and those skips add up over a whole traversal to the
 blocks once: a loop from `begin()` to `end()` costs O(width / w + `size()`), the scan `boost::dynamic_bitset`'s
 `find_next` and Java's `BitSet.nextSetBit` make too. At a static width that is bounded by `N`, and so constant as the
 standard counts. At a growing width it is the departure: `[iterator.requirements.general]` asks for amortized
-constant steps, which a dense set meets and a sparse one does not, and the width scanned is the largest the set has
-grown to, since neither `erase` nor `clear()` shrinks it ([width-is-capacity](#width-is-capacity)). No cheap
+constant steps, which a dense set meets and a sparse one does not, and the width scanned is that of the highest key
+the set holds. No cheap
 bookkeeping closes the gap. A kept first block would make `begin()` constant for a word and a branch in every
 writer, and leave every `++` scanning as before; only tracking every key, which is the representation this library
-exists to avoid, would make the steps constant. `size()` and `empty()` are different: a loop condition calls them
-once per iteration, and keeping them costs an add per write.
+exists to avoid, would make the steps constant. `size()` is different: a loop condition calls it once per iteration,
+and keeping it costs an add per write.
 
 The count is the storage's for the reason the padding invariant is
 ([the-invariant-stays-in-the-storage](#the-invariant-stays-in-the-storage)): a `bit_set_view` over a `bit_set`
@@ -3993,63 +3978,50 @@ owner holds. Every write keeps the count:
 - `&=`, `|=`, `^=` and `-=` by a popcount summed in the loop that writes the blocks, so a set operation stays one
   pass. Where the left operand is wider, `|=`, `^=` and `-=` leave its further blocks unwritten and count the
   shorter of the two parts, so a narrow right operand costs its own width, and an empty one nothing;
-- `transform` in its loop likewise, and `transform` the same way, less what `erase_unused` is about to clear, which only the last block holds;
-- `set()`, `reset()` and `flip()` by arithmetic on the width, and a rotation or a reversal not at all, a
-  permutation of the bits leaving their number as it was.
+- `transform` in its loop likewise, less what `erase_unused` is about to clear, which only the last block holds;
+- `reset()` is no blocks and no count.
 
-A writer of raw blocks, through `blocks()` or the subscript, owes `recount()` exactly as it owes `erase_unused()`;
-`bit_convert` into a run-time owner is the one such writer in the tree. The count is eager. A flag set by the bulk
+A writer of raw blocks, through `blocks()` or the subscript, owes `settle()`, which trims the blocks and counts
+them, exactly as it owes `erase_unused()`: `bit_convert`, `bit_compress` and `bit_expand` into a run-time owner are
+such writers. The count is eager. A flag set by the bulk
 writes and cleared by a recount in `size()` would make a `const` member write, which `[res.on.data.races]` forbids
 without synchronization, as reference-counted copy-on-write strings found. In a debug build `count()` asserts the
 kept count against the popcount, so every test that asks a size also checks the invariant.
 
-### width-is-capacity
+### one-form-per-set
 
-`std::set` has no width, so `bit_set` treats its run-time width as capacity, never as value: two sets holding
-the same positions are equal whatever their storages' widths, and the width neither orders, nor hashes, nor is a
-precondition of the set operations.
+`std::set` has no width, and neither has `bit_set`: its storage keeps no width, only blocks, of which the last is never
+empty, and none at all in an empty set. A set then has one form, so equal sets have equal blocks and `==` is the
+default one, the number of blocks bounds the highest key to one block, and a `bit_set` is a count and a
+`std::vector`: 32 bytes on a 64-bit target. The storage of every set whose number of blocks can move is such a
+*trimmed* one, `set_bits_t<Blocks, N>`, the inline one of `bit_inplace_set` included; a `bit_vector` over the same
+blocks keeps its width, which is its size.
 
-**`operator~` is the one operation that cannot honour this, so it is not offered at a run-time width.**
-Complementing needs a universe, and capacity is not one. Two `bit_set`s holding `{1, 3}` are equal whatever
-their storages grew to, but complementing reads the width, so the results are not:
+**Every write that can empty the last block trims.** `erase`, `reset`, `flip`, a range cleared, `&=`, `^=`, `-=` and the
+shifts end in `trim()`, which looks at the last block alone and, only where that is empty, back to the last block that
+is not. The scan back is paid for by the blocks the set grew by. The blocks' capacity stays, as a `vector`'s does when
+it shrinks, so erasing the highest key and inserting it again allocates nothing. `from_blocks` and `replace` trim what they are
+given, and `extract` gives back the trimmed blocks.
 
-```
-a == b       : true          a, b both { 1 3 }
-~a size      : 2             a's storage never grew
-~b size      : 199           b's had admitted 200 once
-~a == ~b     : false
-```
+**Growth is room, not a value.** `resize(n)` on trimmed storage makes the blocks for the positions below `n`, and leaves
+the last of them empty until the write it makes room for. It is the storage's own door, called by `growing_insert`, the
+union and the left shift, each of which writes before it returns.
 
-`~` is then not a function of the set's value, which is a stronger objection than an inconvenience: equal
-inputs, unequal outputs. At a **static** width there is no such gap, because `N` is part of the type and
-equal sets share it, so `operator~` is constrained on `has_static_width` and `bit_fixed_set<N>` keeps it.
-`bit_set` keeps toggling one key, which needs no universe -- an enumerator's `^=`, or `contains` and then `erase` or
-`insert` -- along with the four set operators. The alternative -- letting `~` read the width --
-would make the width value for exactly one operation, which is the thing this section says the set reading
-does not do.
+**`end()` is one position, not the width.** The width moves with every write that adds or drops a block, and an iterator
+that stood at it would stop being the end, where `std::set`'s `end()` outlives every insertion and erasure. So the end
+is the largest `size_t`, no key being there, and a scan that finds nothing is mapped onto it (`position_or_end`). An
+iterator at a key keeps its key, as `std::set`'s does.
 
-`bit_block_container`'s `operator==` cannot say that: it is width first, which is what the sequence reading
-means, as `std::vector<bool>` and `boost::dynamic_bitset` do. The width is part of the value there -- a
-`vector<bool>` of two elements is not one of three -- and it is not part of the value for a set. So the set
-reading gets an entry of its own, `set_equal`, beside the `operator==` the sequence reading keeps, for the same
-reason `set_three_way` sits beside `sequence_three_way`.
+**A complement needs a universe, and the blocks are not one.** So `operator~` is not offered at a run-time width.
+Read up to the last block, it would make `~{1, 3}` hold 62 keys over 64-bit blocks and 6 over bytes. At a **static**
+width `N` is the universe and part of the type, so `operator~` is constrained on `has_static_width` and
+`bit_fixed_set<N>` keeps it. `bit_set` keeps toggling one key, which needs no universe -- an enumerator's `^=`, or
+`contains` and then `erase` or `insert` -- along with the four set operators.
 
-**Two spellings for two meanings, and it does not come out as evenly as the orderings.** Ordering has two
-meanings and no structural answer at all -- a defaulted `<=>` would order by `m_size` first, which no reading
-means -- so the storage declares none and names both, and nothing is left over. Equality has two meanings
-and one of them *is* the structural answer: memberwise, width then blocks, exactly what `= default` produces
-and exactly what `std::regular` asks of a storage. the common vocabulary requires that
-([the-common-vocabulary](#the-common-vocabulary)), and it is not an accident of the concept: `std::bitset` and
-`boost::dynamic_bitset` both have `==` and both mean width first by it. So the count is one operator and one
-name rather than two names, and giving the structural meaning a second name would be three spellings for two
-meanings.
-
-Both are non-members: the defaulted `operator==` is the storage's hidden friend, and `set_equal` a free
-function beside the orderings, equality asking about two values with neither as its subject exactly as an
-ordering does. What remains asymmetric is only that one of the two meanings gets to keep the operator.
-
-At a static width the distinction is unobservable, every instance carrying the one width, which is why the set
-adaptor can default `==` there and nowhere else.
+**A view over lent blocks has no form of its own.** `bit_set_view` over a `span` reads blocks it may not trim, so two
+views holding the same keys may lend different numbers of blocks. Its `==` is `set_equal`, which wants the shared
+blocks equal and the rest of the longer empty, and its `<=>` pads the shorter with zeros. A view over a `bit_set`
+points at the owner's trimmed storage, and compares it as the owner does.
 
 The **storage** answers at any two widths, and the adaptor calls it or the comparisons built on it. `set_equal`,
 `set_three_way`, `xstd::ranges::bit_includes` and `xstd::ranges::bit_intersects` each carry their own width-crossing arm, so the read operations
@@ -4057,9 +4029,7 @@ in `set_adaptor`, and `xstd::ranges::bit_includes`, `xstd::ranges::bit_intersect
 between them -- only the four compound
 operators still ask, because they mutate. The logic belongs where the blocks and the invariant are, and putting
 it there is also what keeps the adaptors alike, where `sequence_adaptor` had nothing at all. At two run-time widths that differ, `==`,
-`bit_includes` and `bit_intersects` all ask whole **blocks** rather than walking positions. Only the blocks both
-storages have can disagree; above them the answer is the invariant, capacity holding no element. So `==` wants
-the shared blocks equal and the longer one's remainder clear, `bit_includes(a, b)` wants each of `b`'s shared blocks
+`bit_includes` and `bit_intersects` all ask whole **blocks** rather than walking positions. `bit_includes(a, b)` wants each of `b`'s shared blocks
 inside `a`'s and nothing of `b`'s above `a`'s last block, and `bit_intersects` is the negation of every
 shared pair being disjoint -- their blocks above ours never need a look. Positions were the obvious spelling and
 the wrong one, a walk over the elements being a `find_next` per position where this is one load per sixty-four.
@@ -4079,7 +4049,7 @@ shorter range, which is exactly the blocks both storages have, and the blocks pa
 asked of one storage alone. Only the ordering needs a block one storage may not have, and `padded_block` reads
 those as zero -- not a convention but the same invariant one block further out.
 
-The same gate is why each of the three arms sits under `if constexpr (not has_static_width)` rather than the
+The same gate is why each of those arms sits under `if constexpr (not has_static_width)` rather than the
 plain `if` that `same_width` would fold anyway. Folding is not enough: a static width still *instantiates* the
 arm, and `blocks_agree` carries a lambda no other call site shares, so those instantiations are reachable from
 no test and their branches are uncovered by construction -- the same hazard the coverage job's own
@@ -4094,26 +4064,28 @@ are a proper *prefix* of the other's, and it is less because it runs out rather 
 smaller. So the comparison is a search for the lowest differing block and a single look above it:
 `padded_first_difference`, then `padded_any_above` on whichever side lacks the position. Those are the
 storage's own `first_difference` and `any_above` with the index bound dropped, and `set_three_way` dispatches to
-them through `padded_set_three_way` when the widths differ, so the generalisation lives beside the algorithm it
+them through `padded_set_three_way` over lent blocks of two widths, so the generalisation lives beside the algorithm it
 generalises rather than in the adaptor calling it. Measured as above, at two
 different run-time widths: 10.62us to 0.09us over equal sets, and 11.03us to 0.06us where one set is a proper
-prefix of the other.
+prefix of the other. Over trimmed storage nothing is padded: the search covers the blocks both have, the longer set
+goes on past an equal prefix because its last block holds a key, and "holds something above" is the rest of the
+deciding block or any block after it. Over descending keys the longer set has the higher first key, so the number of
+blocks settles two sets of different lengths at once.
 
 `|=` `&=` `^=` `-=` are blockwise too, and
 [the-set-operations-across-widths](#the-set-operations-across-widths) is what it took to mutate rather than
 merely read. The shifts translate the set, adding a count to every key, so a set has them only where `key + n` is a
 key again: a board square plus three is no square by itself, and `b << 3` on a set of them says nothing about the
-board. `xstd::shl` and `xstd::shr` move positions, and take every key type. `<<=` grows the width towards `max_size()` and keeps the keys that
-land below it, and `>>=` empties past the width. Hashing appends the positions and the count at a run-time width and the bits at a static one, where equal
+board. `xstd::shl` and `xstd::shr` move positions, and take every key type. `<<=` grows the blocks towards `max_size()` and keeps the keys that
+land below it, and `>>=` drops the keys below the count. Hashing appends the positions and the count at a run-time width and the bits at a static one, where equal
 sets share a width ([the-hashing-invariant](#the-hashing-invariant)).
 
-**A run-time width is storage to a set.** `boost::dynamic_bitset`'s width is part of the value, so `==`
+**A run-time width is no part of a set.** `boost::dynamic_bitset`'s width is part of the value, so `==`
 includes it, and the width changes only when the caller asks; `xstd::bit_set`
-and `xstd::bit_inplace_set` are the set reading, and their width is storage: operations grow it as they need --
-`insert`, `|`, and `<<=` up to `max_size()` -- invisibly, since growth changes nothing observable. Hence the
+and `xstd::bit_inplace_set` are the set reading, and have none: operations add and drop blocks as they need --
+`insert`, `|`, and `<<=` up to `max_size()` -- invisibly, since the blocks follow from the keys. Hence the
 shift's rule, grow and then truncate at `max_size()`: that is the one bound fixed by the type rather than by how
-the set happened to be stored, and truncating at the current width would give two equal sets two different
-results. `insert` past `max_size()` still throws, since it names one key the set cannot hold, where a shift is a
+the set is stored, and truncating at the last block would give one set different results over different blocks. `insert` past `max_size()` still throws, since it names one key the set cannot hold, where a shift is a
 set-wide operation with a rule for what it drops, as `std::bitset`'s is. At a static width the width and
 `max_size()` are both `N`, so `bit_fixed_set<N>` shifts as `std::bitset<N>` does. A mapping that closes the
 universe caps a growing set's `max_size()` at its `size`, so the shift keeps no position that names no key.
@@ -4121,7 +4093,7 @@ universe caps a growing set's `max_size()` at its `size`, so the shift keeps no 
 | | who sets the width | operations change it | part of the value | a left shift truncates at |
 | --- | --- | --- | --- | --- |
 | `boost::dynamic_bitset` | the caller alone | no | yes | `size()` |
-| `bit_set`, `bit_inplace_set` | the operations, as they need | yes, growing | no | `max_size()` |
+| `bit_set`, `bit_inplace_set` | no one: it has none | -- | no | `max_size()` |
 | `std::bitset<N>`, `bit_fixed_set<N>` | the type | no | the type's | `N`, which is both |
 
 ### the-set-operations-across-widths
@@ -4147,37 +4119,26 @@ meaning: an operator that answers where it could assert takes nothing away from 
 since what they pass is always equal-width. So the operators themselves are total, under no new names, and no
 `same_width` test chooses between the storage's operator and an element walk.
 
-What the storage's operator deliberately does *not* do is grow. Growth is the set reading's rule about
-capacity, so it lives with the reading that has it: `set_adaptor`'s `|=` and `^=` call `grow_to_admit` and then
+What the storage's operator deliberately does *not* do is grow. Growth is the set reading's rule, so it lives with the reading that has it: `set_adaptor`'s `|=` and `^=` call `grow_to_admit` and then
 the operator, and its `&=` and `-=` are the operator alone. That is the adaptor adding a guard, which is all an
 adaptor should be doing; the operator stays reading-neutral, padding with the zero the invariant already keeps
 and never widening what it was handed.
 
-**Intersection and difference never widen.** A position the other lacks is a position it does not hold, so the
-missing blocks read as the zero they already are and the result fits where it already sat. Both only ever
-*clear* bits, so the invariant that padding above `size()` is clear survives with no `erase_unused` to restore
-it.
+**Intersection and difference never widen.** A position the other lacks is a position it does not hold. `&=` drops the
+blocks past the other's last one unread, and both trim what they cleared.
 
-**Union and symmetric difference do widen, and the target is not the obvious one.** This is the part that is
-the set reading's alone, and the reason `grow_to_admit` sits at the call rather than inside the operator.
-Growing to the other operand's `size()` would be wrong. `growing_insert(n)` resizes to `n + 1`, so inserting the other's elements one
-at a time arrives at one past its **largest element** -- and a storage far wider than anything it holds must not
-drag this one up with it. A 301-wide operand holding nothing above 7 widens a 61-wide set not at all; the same
-operand holding 280 widens it to 281, never to 301. `grow_to_admit` is that rule and nothing else, and it
-returns early on an empty operand, where there is no largest element to ask for and `exclusive_find_prev` would
-assert.
+**Union and symmetric difference grow to the other's number of blocks**, which its highest key needs, its last block
+holding that key. `^=` then trims, since two sets sharing their highest blocks cancel them; a union has nothing to
+trim. Over a storage with a width of its own, `grow_to_admit` asks for one past the other's **largest element** rather
+than its `size()`, so an operand far wider than anything it holds does not drag this one up with it.
 
 Each operator keeps an equal-width fast path: at a static width that is the whole function, the unrolled one-
-and two-block arms included, and at a run-time width it skips a per-block bound check. `grow_to_admit` returns
-at once on an empty operand and does nothing at all at a static width, where there is neither anything to widen
-nor another width to meet. Measured at 4096 against 4096, the equal-width case is unchanged.
+and two-block arms included.
 
-**The width is the part that needs a way to see it.** An owning set reports `max_size()` as everything it could
-grow to rather than what it currently spans ([max-size-is-the-bits](#max-size-is-the-bits)), so the growth rule
-above is invisible from the owner. A *view* over the same storage reports the storage's own `size()`, which is
-the width, and that is what the test asserts through, over 577,600 width pairs; comparing `max_size()` against
-`max_size()` would prove only the elements, and every width claim would be vacuous on both sides.
-
+**The blocks are the part that needs a way to see them.** An owning set reports `max_size()` as everything it could
+grow to rather than what it currently spans ([max-size-is-the-bits](#max-size-is-the-bits)), so the number of its
+blocks is invisible from the owner. A *view* over the same storage reports the positions of its blocks, and that is what
+the tests assert through; comparing `max_size()` against `max_size()` would prove only the elements.
 
 ### an-opinionated-reimagining
 
@@ -4313,7 +4274,7 @@ there is nothing to adopt even where its container is exactly ours.
 
 ### asking-is-total
 
-Asking is total whatever the extent: a position past the width is a key the set does not hold, which is an
+Asking is total whatever the extent: a position past the last block is a key the set does not hold, which is an
 answer and not a precondition violation. That is what `[set]` gives `contains` and `find` — `s.find(k)`
 returns `end()` for any `k` it does not hold, never refuses the question — and it is the difference between
 the set reading and the sequence reading, where `sequence_adaptor::operator[]` indexes and out of range is
@@ -4391,7 +4352,7 @@ this one, which is `find_first() < m_idx`.
 The forward step's assert is the storage's own `is_valid` said one level up, and the difference is which
 function a failure names. That is the rule the sequence reading keeps too
 ([indexing-is-a-precondition](#indexing-is-a-precondition)) — and the set reading's iterator needs nothing
-beyond it: dereferencing `end()` here is the width rather than a read, so `*end()` is harmless where the
+beyond it: dereferencing `end()` here is a position rather than a read, so `*end()` is harmless where the
 sequence reading's is a load.
 
 ### indexing-is-a-precondition
@@ -5267,7 +5228,7 @@ Less memory and less time is not the usual direction for that trade to run, whic
 Both are held to the bounded sieve by the test rather than described as equivalent -- every bound including
 the degenerate ones, and two window widths, so a window shorter than its tail is exercised beside one that
 swallows it. The bounds stop at `N` because one container under test is `N` bits wide, and a fixed width is a
-capacity ([width-is-capacity](#width-is-capacity)).
+capacity ([one-form-per-set](#one-form-per-set)).
 
 `generate_candidates` is total in `n`. `iota(2, n)` is a precondition violation below 2, which asking the sieve for
 the primes under nothing would reach -- a question with an answer, none, rather than a contract to break. The two

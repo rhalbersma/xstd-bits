@@ -238,7 +238,7 @@ template<class To, class From>
         bits.resize(target_width<To>(width));
         source::copy(from, bits.blocks());
         bits.erase_unused();
-        bits.recount();
+        bits.settle();
         if constexpr (reads<To, set_reading_tag> and owned_bits_t<To>::has_static_capacity) {
                 refuse_lost_keys(bits.size(), bits.count(), width, source::count(from));
         }
@@ -316,7 +316,7 @@ template<class From, class To>
 concept bit_convertible =
         (fixed_target<To> and fixed_width<From> and bit_width_v<From> <= bit_width_v<To>) or
         (fixed_target<To> and bit_convert_source<From> and (not fixed_width<From>)) or
-        (owner<To> and std::default_initializable<To> and owned_bits_t<To>::has_stored_size and bit_convert_source<From>) or
+        (owner<To> and std::default_initializable<To> and owned_bits_t<To>::is_resizable and bit_convert_source<From>) or
         foreign_convertible<To, From>;
 
 // A volatile source is read once, which only a scalar is: a status register in one load, never an array block by block.

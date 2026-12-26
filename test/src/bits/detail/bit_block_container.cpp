@@ -24,7 +24,7 @@
 #include <concepts>                                   // same_as
 #include <cstddef>                                    // ptrdiff_t, size_t
 #include <cstdint>                                    // uint32_t, uint64_t, uint8_t
-#include <functional>                                 // identity
+#include <functional>                                 // greater, identity, logical_and, logical_or, not_equal_to
 #include <initializer_list>                           // initializer_list
 #include <limits>                                     // numeric_limits
 #include <memory>                                     // addressof, allocator
@@ -34,7 +34,7 @@
 #include <stdexcept>                                  // length_error
 #include <tuple>                                      // get, tuple
 #include <type_traits>                                // is_nothrow_move_assignable_v, is_nothrow_move_constructible_v, is_trivially_*
-#include <utility>                                    // declval, move
+#include <utility>                                    // declval, move, pair
 #include <vector>                                     // vector
 #include <version>                                    // IWYU pragma: keep; __cpp_lib_ranges_as_const
 
@@ -414,7 +414,7 @@ public:
                                 a[i] = m_x[i];
                         }
                         a.erase_unused();
-                        a.recount();
+                        a.settle();
                         disagree(a == m_x, true);
                 }
                 {
@@ -424,7 +424,7 @@ public:
                         }
                         // The writer restores both invariants, which the reference hands it rather than doing itself.
                         a.erase_unused();
-                        a.recount();
+                        a.settle();
                         disagree(a.all(), true);
                         unequal(a.count(), m_n);
                 }
@@ -792,20 +792,6 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARunTimeWidthAgreesWithTheModel, Block, test::bloc
 {
         using T          = xstd::bits::detail::bit_block_container<std::vector<Block>>;
         constexpr auto D = test::digits_v<Block>;
-
-        auto disagreements = 0;
-        for (auto const n : {0UZ, 1UZ, D - 1, D, D + 1, (2 * D) - 1, 2 * D, (2 * D) + 1, 3 * D, (3 * D) + 1}) {
-                disagreements += sweep(T(n));
-        }
-        BOOST_CHECK_EQUAL(disagreements, 0);
-}
-
-// The set reading's unbounded storage keeps a count of its bits, and the same sweep checks it after every write.
-BOOST_AUTO_TEST_CASE_TEMPLATE(ACountedRunTimeWidthAgreesWithTheModel, Block, test::block_types)
-{
-        using T          = xstd::bits::detail::set_bits_t<std::vector<Block>>;
-        constexpr auto D = test::digits_v<Block>;
-        static_assert(T::has_stored_count and not xstd::bits::detail::bit_block_container<std::vector<Block>>::has_stored_count);
 
         auto disagreements = 0;
         for (auto const n : {0UZ, 1UZ, D - 1, D, D + 1, (2 * D) - 1, 2 * D, (2 * D) + 1, 3 * D, (3 * D) + 1}) {
@@ -1784,76 +1770,179 @@ template<class T>
 
 namespace {
 
-using counted = xstd::bits::detail::set_bits_t<std::vector<std::uint8_t>>;
+using trimmed = xstd::bits::detail::set_bits_t<std::vector<std::uint8_t>>;
 
-// The kept count against the blocks' own popcount, and against the count the test expects.
-[[nodiscard]] auto keeps(counted const& b, std::size_t n)
+// A set's storage holding the positions a model holds, each inserted as a key is.
+[[nodiscard]] auto trimmed_from(std::vector<bool> const& model)
+        -> trimmed
+{
+        auto nrv = trimmed();
+        for (auto const n : std::views::iota(0UZ, model.size())) {
+                if (model[n]) {
+                        nrv.growing_insert(n);
+                }
+        }
+        return nrv;
+}
+
+// The kept count against the blocks' own popcount and the count the test expects, and the last block never empty.
+[[nodiscard]] auto keeps(trimmed const& b, std::size_t n)
         -> bool
 {
-        return b.count() == popcount_of(b) and b.count() == n;
+        return b.count() == popcount_of(b) and b.count() == n and (n == 0UZ ? b.num_blocks() == 0UZ : b[b.num_blocks() - 1UZ] != 0U);
 }
 
 } // namespace
 
-// A width that moves: the positions that leave take their bits with them, and those that arrive bring the value.
-BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountAsTheWidthMoves)
+namespace {
+
+// The storage holding exactly the positions the model holds, whatever writes led there: the one form of that set.
+template<class T>
+[[nodiscard]] auto is_the_form_of(T const& b, model const& m)
+        -> bool
 {
-        auto b = from_model<counted>(patterned(19));
+        auto expected = T();
+        for (auto const n : std::views::iota(0UZ, m.size())) {
+                if (m[n]) {
+                        expected.growing_insert(n);
+                }
+        }
+        auto const last_is_used = b.num_blocks() == 0UZ or b[b.num_blocks() - 1UZ] != typename T::block_type{0};
+        return b == expected and last_is_used and b.count() == static_cast<std::size_t>(std::ranges::count(m, true));
+}
+
+// Every third position, the top one alone, or none, below n: a full last block, one that a write empties, and none.
+template<class T>
+[[nodiscard]] auto pattern(std::size_t kind, std::size_t n)
+        -> std::pair<T, model>
+{
+        auto m = kind == 0UZ ? patterned(n) : model(n);
+        if (kind == 1UZ and n != 0UZ) {
+                m[n - 1UZ] = true;
+        }
+        auto b = T();
+        for (auto const i : std::views::iota(0UZ, n)) {
+                if (m[i]) {
+                        b.growing_insert(i);
+                }
+        }
+        return {b, m};
+}
+
+} // namespace
+
+// Every write at every pair of graded widths leaves the one form of the set the model holds.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ATrimmedRunTimeWidthAgreesWithTheModel, Block, test::block_types)
+{
+        using T          = xstd::bits::detail::set_bits_t<std::vector<Block>>;
+        constexpr auto D = test::digits_v<Block>;
+        static_assert(T::is_trimmed and T::has_stored_count);
+        static_assert(not xstd::bits::detail::bit_block_container<std::vector<Block>>::is_trimmed);
+
+        constexpr auto widths = std::array{0UZ, 1UZ, D - 1, D, D + 1, 2 * D, (2 * D) + 1, (3 * D) + 1};
+        constexpr auto top    = 4UZ * D;
+        auto disagreements    = 0;
+        auto const agree      = [&](bool b) -> void { disagreements += static_cast<int>(not b); };
+        auto const combined   = [&](model const& x, model const& y, auto op) -> model {
+                auto m = model(top);
+                for (auto const i : std::views::iota(0UZ, top)) {
+                        m[i] = op(i < x.size() and x[i], i < y.size() and y[i]);
+                }
+                return m;
+        };
+        for (auto const n : widths) {
+                for (auto const kind : std::views::iota(0UZ, 3UZ)) {
+                        auto const [x, mx] = pattern<T>(kind, n);
+                        agree(is_the_form_of(x, mx));
+                        for (auto const i : std::views::iota(0UZ, x.size())) {
+                                auto m = combined(mx, {}, std::logical_or());
+                                m[i]   = false;
+                                auto a = x;
+                                agree(a.erase(i) == x.test(i) and is_the_form_of(a, m));
+                                a = x;
+                                a.reset(i);
+                                agree(is_the_form_of(a, m));
+                                m[i] = not x.test(i);
+                                a    = x;
+                                a.flip(i);
+                                agree(is_the_form_of(a, m));
+                                a = x;
+                                a.set(i, x.size() - i, false);
+                                agree(is_the_form_of(a, combined(model(mx.begin(), mx.begin() + static_cast<std::ptrdiff_t>(std::ranges::min(i, mx.size()))), {}, std::logical_or())));
+                                a = x;
+                                a >>= i;
+                                agree(is_the_form_of(a, i < mx.size() ? model(mx.begin() + static_cast<std::ptrdiff_t>(i), mx.end()) : model()));
+                        }
+                        for (auto const o : widths) {
+                                for (auto const other : std::views::iota(0UZ, 3UZ)) {
+                                        auto const [y, my] = pattern<T>(other, o);
+                                        agree((x == y) == (combined(mx, {}, std::logical_or()) == combined(my, {}, std::logical_or())));
+                                        auto a = x;
+                                        a &= y;
+                                        agree(is_the_form_of(a, combined(mx, my, std::logical_and())));
+                                        a = x;
+                                        a -= y;
+                                        agree(is_the_form_of(a, combined(mx, my, std::greater())));
+                                        a = x;
+                                        a.grow_to_admit(y);
+                                        a |= y;
+                                        agree(is_the_form_of(a, combined(mx, my, std::logical_or())));
+                                        a = x;
+                                        a.grow_to_admit(y);
+                                        a ^= y;
+                                        agree(is_the_form_of(a, combined(mx, my, std::not_equal_to())));
+                                }
+                        }
+                }
+        }
+        BOOST_CHECK_EQUAL(disagreements, 0);
+}
+
+// Room made is not a value: the write that fills it, or the writer who settles, restores the one form.
+BOOST_AUTO_TEST_CASE(TrimmedStorageKeepsItsCountAndItsLastBlockAsItGrowsAndShrinks)
+{
+        auto b = trimmed_from(patterned(19));
         BOOST_CHECK(keeps(b, 13UZ));
-        b.resize(30, true);
-        BOOST_CHECK(keeps(b, 24UZ));
-        b.resize(40, false);
-        BOOST_CHECK(keeps(b, 24UZ));
-        b.resize(10);
-        BOOST_CHECK(keeps(b, 7UZ));
-        b.push_back(true);
-        b.push_back(false);
-        BOOST_CHECK(keeps(b, 8UZ));
-        b.pop_back();
-        b.pop_back();
-        BOOST_CHECK(keeps(b, 7UZ));
-        b.append(std::uint8_t{0x0F});
-        BOOST_CHECK(keeps(b, 11UZ));
+        b.resize(60);
+        BOOST_CHECK_EQUAL(b.num_blocks(), 8UZ);
+        b.settle();
+        BOOST_CHECK(keeps(b, 13UZ));
+        b.resize(3);
+        BOOST_CHECK(keeps(b, 13UZ));
+        BOOST_CHECK(b.growing_insert(40));
+        BOOST_CHECK(keeps(b, 14UZ) and b.num_blocks() == 6UZ);
+        BOOST_CHECK(not b.growing_insert(40));
+        BOOST_CHECK(b.erase(40));
+        BOOST_CHECK(keeps(b, 13UZ) and b.num_blocks() == 3UZ);
         b.clear();
         BOOST_CHECK(keeps(b, 0UZ));
 }
 
 // A range, one position, and the whole width, each written to either value.
-BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughRangesAndFills)
+BOOST_AUTO_TEST_CASE(TrimmedStorageKeepsItsCountAndItsLastBlockThroughRangesAndFills)
 {
-        auto b = from_model<counted>(patterned(18));
+        auto b = trimmed_from(patterned(18));
         b.set(2, 15, true);
         BOOST_CHECK(keeps(b, 17UZ));
         b.set(0, 9, false);
         BOOST_CHECK(keeps(b, 9UZ));
         b.assign(0, true);
         BOOST_CHECK(keeps(b, 10UZ));
+        b.set(1, b.size() - 1UZ, false);
+        BOOST_CHECK(keeps(b, 1UZ) and b.num_blocks() == 1UZ);
+        b.flip(7);
+        BOOST_CHECK(keeps(b, 2UZ));
+        b.fill(true);
+        BOOST_CHECK(keeps(b, 8UZ));
         b.fill(false);
         BOOST_CHECK(keeps(b, 0UZ));
-        b.fill(true);
-        BOOST_CHECK(keeps(b, 18UZ));
-        BOOST_CHECK(b.growing_insert(40));
-        BOOST_CHECK(keeps(b, 19UZ));
-        BOOST_CHECK(not b.growing_insert(40));
-        BOOST_CHECK(keeps(b, 19UZ));
 }
 
-// A permutation moves the bits within the width, so the count it keeps is the count it found.
-BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughPermutations)
+// The set operations and the shifts, at two widths: the result has the blocks its highest key needs.
+BOOST_AUTO_TEST_CASE(TrimmedStorageKeepsItsCountAndItsLastBlockThroughTheSetOperations)
 {
-        auto part = from_model<counted>(patterned(13));
-        part.fill(true);
-        part.reset(6);
-        turn_by(part, 5UZ);
-        part.reverse();
-        BOOST_CHECK(keeps(part, 12UZ));
-}
-
-// The set operations at two widths, the narrower one's missing blocks read as zero.
-BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughTheSetOperationsAcrossWidths)
-{
-        auto const wide   = from_model<counted>(patterned(30));
-        auto const narrow = from_model<counted>(patterned(9));
+        auto const wide   = trimmed_from(patterned(30));
+        auto const narrow = trimmed_from(patterned(9));
         auto c            = wide;
         c &= narrow;
         BOOST_CHECK(keeps(c, 6UZ));
@@ -1863,14 +1952,18 @@ BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughTheSetOperationsAcrossWidt
         c = wide;
         c ^= narrow;
         BOOST_CHECK(keeps(c, 14UZ));
-        auto grown = counted(70);
+        c ^= c;
+        BOOST_CHECK(keeps(c, 0UZ));
+        auto grown = trimmed();
         grown.grow_to_admit(wide);
         grown |= wide;
-        BOOST_CHECK(keeps(grown, 20UZ));
+        BOOST_CHECK(keeps(grown, 20UZ) and grown == wide);
+        grown >>= 25UZ;
+        BOOST_CHECK(grown.count() == popcount_of(grown) and grown.num_blocks() == 1UZ);
 }
 
 // Whole blocks in or out, and every copy and move, the moved-from source left with nothing to count.
-BOOST_AUTO_TEST_CASE(ACountedWidthKeepsItsCountThroughItsBlocksAndItsMoves)
+BOOST_AUTO_TEST_CASE(TrimmedStorageKeepsItsCountThroughItsBlocksAndItsMoves)
 {
         using T = xstd::bits::detail::set_bits_t<std::vector<std::uint8_t>>;
         using A = std::allocator<std::uint8_t>;

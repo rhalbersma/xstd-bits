@@ -288,27 +288,39 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
         {
                 assert(n < ptr->size());
                 if constexpr (is_descending) {
-                        return ptr->total_find_prev(n);
+                        return ptr->position_or_end(ptr->total_find_prev(n));
                 } else {
-                        return ptr->exclusive_find_next(n);
+                        return ptr->position_or_end(ptr->exclusive_find_next(n));
                 }
         }
 
-        // Descending, the end is size() as well, so stepping back from it is a step up to the lowest position.
+        // From the end, a step back is the last key in the comparator's order.
         [[nodiscard]] static constexpr auto prev_position(storage_ptr_t<bits_type const> const& ptr, std::size_t n) noexcept
                 -> std::size_t
                 requires (not is_zero_width)
         {
                 if constexpr (not is_descending) {
+                        if constexpr (bits_type::is_trimmed) {
+                                if (n == ptr->end_position()) {
+                                        return ptr->find_back();
+                                }
+                        }
                         assert(ptr->find_first() < n);
                         return ptr->exclusive_find_prev(n);
-                } else if (n == ptr->size()) {
+                } else if (n == ptr->end_position()) {
                         assert(ptr->find_first() < ptr->size());
                         return ptr->find_first();
                 } else {
                         assert(ptr->exclusive_find_next(n) < ptr->size());
                         return ptr->exclusive_find_next(n);
                 }
+        }
+
+        // An iterator at a scan's answer, the end where the scan found nothing.
+        [[nodiscard]] constexpr auto iterator_at(std::size_t n) const noexcept
+                -> basic_iterator<>
+        {
+                return {&bits(), bits().position_or_end(n)};
         }
 
         [[nodiscard]] static constexpr auto key_at(std::size_t n) noexcept
@@ -377,13 +389,20 @@ private:
                         // A capacity of nought holds no element, so there is nothing to translate.
                 } else {
                         XSTD_BITS_ASSERT(n < self.max_size());
-                        if (auto const lowest = self.bits().find_first(), width = self.bits().size(), top = self.max_size(); lowest == width or n >= top - lowest) {
-                                // No key lands below max_size(): the set empties at its width and asks for no growth.
+                        if (self.empty()) {
+                                return;
+                        }
+                        if (auto const top = self.max_size(); n >= top - self.bits().find_front()) {
+                                // No key lands below max_size(): the set empties and asks for no growth.
                                 self.bits().fill(false);
                         } else {
-                                // width + n stops at max_size(); the storage's shift drops what passes the width.
-                                self.bits().resize(std::ranges::min(bits_type::width_sum(width, n), top));
+                                // Room for the highest key's new position, up to max_size(); what passes it goes.
+                                self.bits().resize(std::ranges::min(bits_type::width_sum(self.bits().find_back() + 1UZ, n), top));
                                 self.bits() <<= n;
+                                if (auto const width = self.bits().size(); top < width) {
+                                        // A closed universe can end inside the last block, whose rest names no key.
+                                        self.bits().set(top, width - top, false);
+                                }
                         }
                 }
         }
@@ -518,12 +537,12 @@ public:
 
         // flat_set's adopting constructor at a run-time width: the blocks move in, every bit of them a position.
         [[nodiscard]] constexpr set_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks) noexcept(std::is_nothrow_move_constructible_v<typename bits_type::block_container_type>)
-                requires is_owner and bits_type::has_stored_size
+                requires is_owner and bits_type::is_resizable
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks))
         {}
 
         [[nodiscard]] constexpr set_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks, allocator_param const& alloc)
-                requires is_owner and bits_type::has_stored_size and is_allocator_aware
+                requires is_owner and bits_type::is_resizable and is_allocator_aware
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks), alloc)
         {}
 
@@ -571,15 +590,15 @@ public:
                 return self(); // NOLINT(misc-unconventional-assign-operator)
         }
 
-        // A static owner's equality is its one member's: every instance carries the same width.
+        // An owner's equality is its storage's: one width, or blocks trimmed to one form.
         // clang-format off: one line, so "= default;" stays where gcovr's branch exclusion looks for it.
-        [[nodiscard]] friend auto operator==(set_adaptor const&, set_adaptor const&) -> bool requires is_owner and has_static_width = default;
+        [[nodiscard]] friend auto operator==(set_adaptor const&, set_adaptor const&) -> bool requires is_owner = default;
         // clang-format on
 
-        // Everything else: the storage's set equality, which answers at any two widths and over lent blocks.
+        // A view's is the keys it reads, at any two widths and over lent blocks: its own members are where they are.
         [[nodiscard]] friend constexpr auto operator==(set_adaptor const& x, set_adaptor const& y) noexcept
                 -> bool
-                requires (not(is_owner and has_static_width))
+                requires (not is_owner)
         {
                 return set_equal(x.bits(), y.bits());
         }
@@ -595,21 +614,21 @@ public:
                 }
         }
 
-        // iterators; one type for both, this reading being read-only through its proxy, and size() the end either way.
+        // iterators; one type for both, this reading being read-only through its proxy.
         [[nodiscard]] constexpr auto begin() const noexcept
                 -> const_iterator
         {
                 if constexpr (is_descending) {
-                        return {&bits(), bits().total_find_prev(bits().size())};
+                        return iterator_at(bits().total_find_prev(bits().size()));
                 } else {
-                        return {&bits(), bits().find_first()};
+                        return iterator_at(bits().find_first());
                 }
         }
 
         [[nodiscard]] constexpr auto end() const noexcept
                 -> const_iterator
         {
-                return {&bits(), bits().size()};
+                return {&bits(), bits().end_position()};
         }
 
         [[nodiscard]] constexpr auto rbegin() const noexcept
@@ -795,7 +814,7 @@ public:
                 if (first != last) {
                         // Its keys are the set positions between its ends, so the span clears a block at a time.
                         auto const lo = is_descending ? (last == self.end() ? 0UZ : last.m_idx + 1UZ) : first.m_idx;
-                        auto const hi = is_descending ? first.m_idx + 1UZ : last.m_idx;
+                        auto const hi = is_descending ? first.m_idx + 1UZ : std::ranges::min(last.m_idx, self.bits().size());
                         self.bits().set(lo, hi - lo, false);
                 }
                 return last;
@@ -1134,14 +1153,14 @@ public:
                 if constexpr (is_descending) {
                         // The highest position not above x's, which is the scan below the one past it.
                         auto const pos = KeyMapping::to_index(x);
-                        return {&bits(), bits().total_find_prev(pos < bits().size() ? pos + 1UZ : bits().size())};
+                        return iterator_at(bits().total_find_prev(pos < bits().size() ? pos + 1UZ : bits().size()));
                 } else {
                         // One scan from x's position, which answers x itself when it is present.
                         auto const pos = KeyMapping::to_index(x);
                         if (pos >= bits().size()) {
                                 return end();
                         }
-                        return {&bits(), bits().inclusive_find_next(pos)};
+                        return iterator_at(bits().inclusive_find_next(pos));
                 }
         }
 
@@ -1155,12 +1174,12 @@ public:
                 }
                 auto const pos = KeyMapping::to_index(x);
                 if constexpr (is_descending) {
-                        return {&bits(), bits().total_find_prev(std::ranges::min(pos, bits().size()))};
+                        return iterator_at(bits().total_find_prev(std::ranges::min(pos, bits().size())));
                 } else {
                         if (pos >= bits().size()) {
                                 return end();
                         }
-                        return {&bits(), bits().exclusive_find_next(pos)};
+                        return iterator_at(bits().exclusive_find_next(pos));
                 }
         }
 
@@ -1210,9 +1229,9 @@ public:
         {
                 auto const [lo, hi] = equivalent_positions(x);
                 if constexpr (is_descending) {
-                        return {&bits(), bits().total_find_prev(hi)};
+                        return iterator_at(bits().total_find_prev(hi));
                 } else {
-                        return {&bits(), bits().inclusive_find_next(lo)};
+                        return iterator_at(bits().inclusive_find_next(lo));
                 }
         }
 
@@ -1223,9 +1242,9 @@ public:
         {
                 auto const [lo, hi] = equivalent_positions(x);
                 if constexpr (is_descending) {
-                        return {&bits(), bits().total_find_prev(lo)};
+                        return iterator_at(bits().total_find_prev(lo));
                 } else {
-                        return {&bits(), bits().inclusive_find_next(hi)};
+                        return iterator_at(bits().inclusive_find_next(hi));
                 }
         }
 
@@ -1284,9 +1303,20 @@ private:
         {
                 auto const lo = equivalent_positions(x).first;
                 if constexpr (is_descending) {
-                        return {&bits(), bits().total_find_prev(lo)};
+                        return iterator_at(bits().total_find_prev(lo));
                 } else {
-                        return {&bits(), bits().inclusive_find_next(lo)};
+                        return iterator_at(bits().inclusive_find_next(lo));
+                }
+        }
+
+        // The positions to bisect: up to the highest key where the blocks are the width, as their rest may be no key.
+        [[nodiscard]] constexpr auto bisected_width() const noexcept
+                -> std::size_t
+        {
+                if constexpr (bits_type::is_trimmed) {
+                        return empty() ? 0UZ : bits().find_back() + 1UZ;
+                } else {
+                        return bits().size();
                 }
         }
 
@@ -1296,7 +1326,7 @@ private:
                 -> std::pair<std::size_t, std::size_t>
         {
                 auto const comp      = key_compare();
-                auto const positions = std::views::iota(0UZ, bits().size());
+                auto const positions = std::views::iota(0UZ, bisected_width());
                 // Descending, a key orders before x exactly where comp(x, key) holds.
                 auto const below = [&](std::size_t pos) -> bool {
                         if constexpr (is_descending) {
@@ -1347,7 +1377,8 @@ private:
                         auto const kept = pos < self.bits().size() and self.bits().test(pos);
                         self.clear();
                         if (kept) {
-                                self.bits().assign(pos, true);
+                                // Into the capacity just cleared, so this allocates nothing.
+                                self.bits().growing_insert(pos);
                         }
                 }
         }

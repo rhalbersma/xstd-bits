@@ -722,36 +722,89 @@ namespace {
         return s;
 }
 
-// The width is capacity: an owner reports max_size() as everything it could grow to, a view the storage's own size.
+// The positions of an owner's blocks: a view reports them as its max_size(), an owner everything it could grow to.
 [[nodiscard]] auto width_of(xstd::bit_set& s)
         -> std::size_t
 {
         return xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<std::vector<std::size_t>>, xstd::bits::detail::storage::borrowed>(s).max_size();
 }
 
+// The positions of the blocks up to the one holding key, which is all a set with that highest key keeps.
+[[nodiscard]] auto up_to_block_of(std::size_t key)
+        -> std::size_t
+{
+        constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<std::size_t>::digits);
+        return (key / digits + 1UZ) * digits;
+}
+
 } // namespace
 
-// A left shift that keeps no key empties the set at the width it has, rather than grow for an empty result.
-BOOST_AUTO_TEST_CASE(ALeftShiftThatKeepsNoKeyKeepsTheWidth)
+// A set's last block holds its highest key, whatever it held before, so that equal sets have equal blocks.
+BOOST_AUTO_TEST_CASE(TheLastBlockHoldsTheHighestKey)
 {
-        auto s           = grown_to(300UZ, {1UZ, 5UZ, 59UZ});
-        auto const width = width_of(s);
+        auto s = xstd::bit_set{1UZ, 200UZ, 1'000UZ};
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(1'000UZ));
+        s.erase(1'000UZ);
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(200UZ));
+        s.insert(300UZ);
+        s.erase(s.find(200UZ), s.end());
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(1UZ));
+        s.insert(500UZ);
+        s ^= xstd::bit_set{500UZ};
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(1UZ));
+        s <<= 700UZ;
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(701UZ));
+        s >>= 700UZ;
+        BOOST_CHECK_EQUAL(width_of(s), up_to_block_of(1UZ));
+        s.clear();
+        BOOST_CHECK_EQUAL(width_of(s), 0UZ);
+        auto const blocks = xstd::bit_set(xstd::from_blocks, std::vector<std::size_t>{2UZ, 0UZ, 0UZ}).extract();
+        BOOST_CHECK_EQUAL(blocks.size(), 1UZ);
+}
+
+// A count and a vector: the blocks are the width.
+BOOST_AUTO_TEST_CASE(ASetStoresACountAndItsBlocks)
+{
+        static_assert(sizeof(xstd::bit_set) == sizeof(std::size_t) + sizeof(std::vector<std::size_t>));
+}
+
+// As std::set's: a saved end() stays the end while keys come and go, and erasing the last key returns it.
+BOOST_AUTO_TEST_CASE(EndOutlivesInsertionAndErasure)
+{
+        auto const survives = []<class Set>(Set s) -> void {
+                auto const last = s.end();
+                s.insert(100UZ);
+                BOOST_CHECK(s.end() == last);
+                BOOST_CHECK(s.erase(s.find(100UZ)) == last);
+                while (not s.empty()) {
+                        s.erase(s.begin());
+                }
+                BOOST_CHECK(s.begin() == last);
+        };
+        survives(xstd::bit_set{3UZ, 7UZ});
+        survives(xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>());
+        survives(xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 101>{3UZ});
+}
+
+// A left shift that keeps no key leaves the empty set, with no blocks, rather than grow for an empty result.
+BOOST_AUTO_TEST_CASE(ALeftShiftThatKeepsNoKeyLeavesNoBlocks)
+{
+        auto s = grown_to(300UZ, {1UZ, 5UZ, 59UZ});
         s <<= s.max_size() - 1UZ;
         BOOST_CHECK(s.empty());
-        BOOST_CHECK_EQUAL(width_of(s), width);
+        BOOST_CHECK_EQUAL(width_of(s), 0UZ);
 
-        // An empty set has no key to keep, so even a distance a width could hold leaves the width as it is.
-        auto e = grown_to(10UZ, {});
+        auto e = xstd::bit_set();
         e <<= 100UZ;
         BOOST_CHECK(e.empty());
-        BOOST_CHECK_EQUAL(width_of(e), 11UZ);
+        BOOST_CHECK_EQUAL(width_of(e), 0UZ);
 }
 
 BOOST_AUTO_TEST_CASE(EqualityAcrossWidthsComparesBlocks)
 {
-        auto const one_block   = grown_to(60UZ, {1UZ, 5UZ, 59UZ});  // width 61
-        auto const one_block_2 = grown_to(63UZ, {1UZ, 5UZ, 59UZ});  // width 64: same block count, other width
-        auto const five_blocks = grown_to(300UZ, {1UZ, 5UZ, 59UZ}); // width 301
+        auto const one_block   = grown_to(60UZ, {1UZ, 5UZ, 59UZ});
+        auto const one_block_2 = grown_to(63UZ, {1UZ, 5UZ, 59UZ});
+        auto const five_blocks = grown_to(300UZ, {1UZ, 5UZ, 59UZ});
 
         // Widths differ but the block counts agree, so there is no remainder to look at.
         BOOST_CHECK(one_block == one_block_2);
@@ -804,8 +857,8 @@ BOOST_AUTO_TEST_CASE(SubsetAndIntersectionAcrossWidthsCompareBlocks)
 // The ordering turns on one position, the lowest at which the two sets disagree, in both operand orders.
 BOOST_AUTO_TEST_CASE(OrderingAcrossWidthsComparesBlocks)
 {
-        auto const narrow = [](std::initializer_list<std::size_t> p) -> xstd::bit_set { return grown_to(60UZ, p); };  // width 61, one block
-        auto const wide   = [](std::initializer_list<std::size_t> p) -> xstd::bit_set { return grown_to(300UZ, p); }; // width 301, five blocks
+        auto const narrow = [](std::initializer_list<std::size_t> p) -> xstd::bit_set { return grown_to(60UZ, p); };
+        auto const wide   = [](std::initializer_list<std::size_t> p) -> xstd::bit_set { return grown_to(300UZ, p); };
 
         // Equal contents at different widths: no differing block at all.
         BOOST_CHECK((narrow({1UZ, 5UZ}) <=> wide({1UZ, 5UZ})) == std::strong_ordering::equal);
@@ -833,59 +886,59 @@ BOOST_AUTO_TEST_CASE(OrderingAcrossWidthsComparesBlocks)
         BOOST_CHECK(wide({1UZ}) < narrow({1UZ, 5UZ}));
 }
 
-// The four compound operators blockwise: intersection and difference never widen, union and symmetric difference do.
+// The four compound operators blockwise: intersection and difference never widen, union does, and all of them trim.
 BOOST_AUTO_TEST_CASE(TheCompoundOperatorsAcrossWidthsWorkOnBlocks)
 {
-        auto const narrow = grown_to(60UZ, {1UZ, 5UZ, 59UZ});    // width 61
-        auto const wide   = grown_to(300UZ, {5UZ, 59UZ, 280UZ}); // width 301
+        auto const narrow = grown_to(60UZ, {1UZ, 5UZ, 59UZ});
+        auto const wide   = grown_to(300UZ, {5UZ, 59UZ, 280UZ});
 
-        // Intersection keeps the shared positions at its own width, the wider operand's 280 having nowhere to land.
+        // Intersection keeps the shared positions, the wider operand's 280 having nowhere to land.
         auto a = narrow;
         a &= wide;
         BOOST_CHECK(a == grown_to(60UZ, {5UZ, 59UZ}));
-        BOOST_CHECK_EQUAL(width_of(a), 61UZ);
+        BOOST_CHECK_EQUAL(width_of(a), up_to_block_of(59UZ));
 
-        // The same the other way round: the narrow operand's blocks read as zero above its width, so 280 goes.
+        // The same the other way round: the narrow operand's blocks end below 280, so its block goes.
         auto b = wide;
         b &= narrow;
         BOOST_CHECK(b == grown_to(60UZ, {5UZ, 59UZ}));
-        BOOST_CHECK_EQUAL(width_of(b), 301UZ);
+        BOOST_CHECK_EQUAL(width_of(b), up_to_block_of(59UZ));
 
         // Difference never widens either, and a position above this width is one it cannot hold to begin with.
         auto c = narrow;
         c -= wide;
         BOOST_CHECK(c == grown_to(60UZ, {1UZ}));
-        BOOST_CHECK_EQUAL(width_of(c), 61UZ);
+        BOOST_CHECK_EQUAL(width_of(c), up_to_block_of(1UZ));
 
-        // Union widens to one past 280 -- not to 301, the wider operand's own width.
+        // Union widens to the block of 280.
         auto d = narrow;
         d |= wide;
         BOOST_CHECK(d == grown_to(280UZ, {1UZ, 5UZ, 59UZ, 280UZ}));
-        BOOST_CHECK_EQUAL(width_of(d), 281UZ);
+        BOOST_CHECK_EQUAL(width_of(d), up_to_block_of(280UZ));
 
         // Symmetric difference widens by the same rule, and cancels what the two share.
         auto e = narrow;
         e ^= wide;
         BOOST_CHECK(e == grown_to(280UZ, {1UZ, 280UZ}));
-        BOOST_CHECK_EQUAL(width_of(e), 281UZ);
+        BOOST_CHECK_EQUAL(width_of(e), up_to_block_of(280UZ));
 
-        // A wider operand holding nothing above this width widens nothing, however wide it is.
+        // A wider operand holding nothing above this one's blocks widens nothing.
         auto f = narrow;
         f |= grown_to(300UZ, {7UZ});
         BOOST_CHECK(f == grown_to(60UZ, {1UZ, 5UZ, 7UZ, 59UZ}));
-        BOOST_CHECK_EQUAL(width_of(f), 61UZ);
+        BOOST_CHECK_EQUAL(width_of(f), up_to_block_of(59UZ));
 
         // An empty operand is the same statement with nothing to look at, and must not widen either.
         auto g = narrow;
         g |= grown_to(300UZ, {});
         BOOST_CHECK(g == narrow);
-        BOOST_CHECK_EQUAL(width_of(g), 61UZ);
+        BOOST_CHECK_EQUAL(width_of(g), up_to_block_of(59UZ));
 
-        // Two widths sharing a block count still differ, so this is the width-crossing arm and not the storage's.
+        // Two sets of one block each.
         auto h = grown_to(60UZ, {1UZ, 5UZ});
         h |= grown_to(63UZ, {7UZ});
         BOOST_CHECK(h == grown_to(60UZ, {1UZ, 5UZ, 7UZ}));
-        BOOST_CHECK_EQUAL(width_of(h), 61UZ);
+        BOOST_CHECK_EQUAL(width_of(h), up_to_block_of(7UZ));
 }
 
 #ifdef TEST_BYTES_ARE_POSITIONS

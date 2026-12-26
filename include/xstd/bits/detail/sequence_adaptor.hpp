@@ -588,12 +588,12 @@ public:
 
         // flat_set's adopting constructor at a run-time width: the blocks move in, every bit of them a position.
         [[nodiscard]] constexpr sequence_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks) noexcept(std::is_nothrow_move_constructible_v<typename bits_type::block_container_type>)
-                requires is_owner and bits_type::has_stored_size
+                requires is_owner and bits_type::is_resizable
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks))
         {}
 
         [[nodiscard]] constexpr sequence_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks, allocator_param const& alloc)
-                requires can_grow and bits_type::has_stored_size and is_allocator_aware
+                requires can_grow and bits_type::is_resizable and is_allocator_aware
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks), alloc)
         {}
 

@@ -9,7 +9,7 @@
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp> // set_adaptor
 #include <xstd/bits/bit_type_traits/bit_align.hpp>  // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp>  // bit_least
-#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container
+#include <xstd/bits/detail/bit_block_container.hpp> // set_bits_t
 #include <xstd/bits/detail/inplace_blocks.hpp>      // XSTD_BITS_HAS_CONSTEXPR_INPLACE, inplace_blocks
 #include <xstd/bits/detail/ownership.hpp>           // owned_bits_t, storage
 #include <boost/test/unit_test.hpp>                 // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
@@ -47,7 +47,7 @@ constexpr bool has_capacity = requires (X const& x) { x.capacity(); };
 // The set reading over a run-time width under a compile-time capacity, built on the set adaptor.
 BOOST_AUTO_TEST_CASE(TheInplaceSetIsTheSetAdaptorOverInlineBlocks)
 {
-        static_assert(std::derived_from<T, xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<xstd::bits::detail::inplace_blocks<std::uint8_t, 3>, 24>, xstd::bits::detail::storage::owned, T>>);
+        static_assert(std::derived_from<T, xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<xstd::bits::detail::inplace_blocks<std::uint8_t, 3>, 24>, xstd::bits::detail::storage::owned, T>>);
         static_assert(std::same_as<xstd::bit_inplace_set<24>, xstd::basic_bit_inplace_set<std::size_t, std::size_t, 24>>);
 }
 
@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(TheCapacityIsTheRequestedOneExactly)
         static_assert(std::same_as<xstd::bit_align<U>, xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 16>>);
         static_assert(std::same_as<xstd::bit_align<xstd::bit_inplace_set<9>>, xstd::bit_inplace_set<std::numeric_limits<std::size_t>::digits>>);
         static_assert(std::same_as<xstd::bit_least<xstd::bit_inplace_set<9>>, xstd::basic_bit_inplace_set<std::size_t, std::uint16_t, 9>>);
-        static_assert(std::same_as<xstd::bits::detail::owned_bits_t<xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 16>>, xstd::bits::detail::bit_block_container<xstd::bits::detail::inplace_blocks<std::uint8_t, 2>>>);
+        static_assert(std::same_as<xstd::bits::detail::owned_bits_t<xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 16>>, xstd::bits::detail::set_bits_t<xstd::bits::detail::inplace_blocks<std::uint8_t, 2>, 16>>);
 
         auto s = U();
         s.insert(8);

@@ -165,7 +165,7 @@ template<bit_hashable T>
 {
         auto const& c = storage_access::bits(x);
         if constexpr (reads<T, set_reading_tag> and hashed_bits_t<T>::extent == std::dynamic_extent) {
-                // Equal sets need not share a width, so no byte past the last key is part of the value.
+                // Equal sets over two block types reach two widths, so no byte past the last key is part of the value.
                 auto const last = c.total_find_prev(c.size());
                 if (last == c.size()) {
                         return 0UZ;

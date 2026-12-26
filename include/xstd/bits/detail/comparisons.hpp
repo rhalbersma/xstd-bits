@@ -25,8 +25,8 @@ template<bit_block_container_type Bits>
 [[nodiscard]] constexpr auto set_equal(Bits const& x, Bits const& y) noexcept
         -> bool
 {
-        if constexpr (Bits::has_static_size and std::equality_comparable<Bits>) {
-                // One width, so holding the same positions and being equal are the same statement.
+        if constexpr ((Bits::has_static_size or Bits::is_trimmed) and std::equality_comparable<Bits>) {
+                // One width or one form, so holding the same positions and being equal are the same statement.
                 return x == y;
         } else if constexpr (Bits::has_static_size) {
                 // Blocks lent by span, which has no equality of its own: compared a block at a time instead.
@@ -35,11 +35,6 @@ template<bit_block_container_type Bits>
                 // A capacity of nought holds no position, so any two are equal.
                 return true;
         } else {
-                if constexpr (Bits::has_stored_count) {
-                        if (x.count() != y.count()) {
-                                return false;
-                        }
-                }
                 // ranges::equal over the shared prefix as an iterator pair, which lowers to a memcmp.
                 auto const shared = static_cast<std::ptrdiff_t>(std::ranges::min(x.num_blocks(), y.num_blocks()));
                 auto const xf     = std::ranges::begin(x.blocks());
@@ -47,10 +42,7 @@ template<bit_block_container_type Bits>
                 if (not std::ranges::equal(xf, xf + shared, yf, yf + shared)) {
                         return false;
                 }
-                if constexpr (Bits::has_stored_count) {
-                        // As many keys in all, and the same ones below: none is left for the wider's other blocks.
-                        return true;
-                } else if (x.num_blocks() < y.num_blocks()) {
+                if (x.num_blocks() < y.num_blocks()) {
                         return not y.any_block_set(x.num_blocks(), y.num_blocks());
                 } else {
                         return not x.any_block_set(y.num_blocks(), x.num_blocks());
@@ -63,6 +55,12 @@ template<bit_block_container_type Bits>
 [[nodiscard]] constexpr auto numeric_three_way(Bits const& x, Bits const& y) noexcept
         -> std::strong_ordering
 {
+        if constexpr (Bits::is_trimmed) {
+                // The last block holds a key, so the longer has the higher one.
+                if (x.num_blocks() != y.num_blocks()) {
+                        return x.num_blocks() <=> y.num_blocks();
+                }
+        }
         // A missing high block reads as zero, so two widths compare aligned at every position.
         auto const n = std::ranges::max(x.num_blocks(), y.num_blocks());
         for (auto index = n - 1UZ; index < n; --index) {
@@ -122,6 +120,15 @@ template<class Reading, bit_block_container_type Bits>
         } else if constexpr (Bits::has_static_size and Bits::extent == 1UZ) {
                 // One position, where both readings order false before true.
                 return x.test(0UZ) <=> y.test(0UZ);
+        } else if constexpr (Bits::is_trimmed) {
+                // Equal as far as the shorter reaches, the longer's further keys come after all of the shorter's.
+                auto const shared        = std::ranges::min(x.num_blocks(), y.num_blocks());
+                auto const [index, diff] = first_differing_block<true>(x.blocks().first(shared), y.blocks().first(shared), 0UZ);
+                if (index == shared) {
+                        return x.num_blocks() <=> y.num_blocks();
+                }
+                auto const offset = xstd::ranges::countr_zero(diff);
+                return at_first_difference<Reading>(bits::detail::block_intersects(x[index], shl(block_type{1}, offset)), x, y, [block = index, offset](Bits const& b) -> bool { return b.any_above(block, offset); });
         } else {
                 // A capacity of nought holds only width zero, so there both widths are that.
                 if constexpr (not Bits::has_static_size and not Bits::has_zero_capacity) {

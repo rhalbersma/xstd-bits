@@ -102,7 +102,7 @@ class valarray_adaptor : public adapted_bits<Bits, xstd::empty_base_type<>, Bits
 
         // Types rather than constraints, since MSVC drops an inherited constructor's requires-clause candidate.
         using count_type   = std::conditional_t<is_fixed, unreachable, std::size_t>;
-        using adopted_type = std::conditional_t<Bits::has_stored_size, typename Bits::block_container_type, unreachable>;
+        using adopted_type = std::conditional_t<Bits::is_resizable, typename Bits::block_container_type, unreachable>;
 
         // The elements as the sequence reading hands them out: a whole view, whose proxies and iterators are these.
         using elements_type       = sequence_adaptor<Bits, storage::borrowed, window::all>;
