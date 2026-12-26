@@ -8,7 +8,8 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 - `bit_set`, `bit_small_set` and `bit_inplace_set` store no width: their last block is never empty, so a `bit_set` is a
   count and a `vector`, 32 bytes where it was 40, `==` is defaulted, and `empty()` is no blocks. `end()` stays the end
-  through insertions and erasures, as `set`'s does. `extract` gives back no empty blocks past the highest key.
+  through insertions and erasures, as `set`'s does. `extract` gives back no empty blocks past the highest key,
+  and `bit_convert` to a sequence takes the set's blocks up to that key.
 - `complement(x, n)` returns the keys below `n` that a set does not hold, and `bit_inplace_set<N>` gains `~x`, which
   does the same up to `N`. `bit_set` names no universe, so it has no `~`.
 - `pop_front` and `pop_back` are gone from every set, as `std::set` has neither. `front()` and `back()` stay, and
