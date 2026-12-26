@@ -266,7 +266,8 @@ auto keep(subject<C>& s, Result const& result)
         if constexpr (requires { result - s.first(); }) {
                 benchmark::DoNotOptimize(static_cast<std::ptrdiff_t>(result - s.first()));
         } else if constexpr (requires { result.value; }) {
-                benchmark::DoNotOptimize(result.value);
+                auto value = result.value;
+                benchmark::DoNotOptimize(value);
         } else if constexpr (requires { result.in1; result.in2; }) {
                 keep(s, result.in1);
         } else if constexpr (requires { result.in; }) {
@@ -275,7 +276,8 @@ auto keep(subject<C>& s, Result const& result)
                 keep(s, result.begin());
                 keep(s, result.end());
         } else {
-                benchmark::DoNotOptimize(result);
+                auto value = result;
+                benchmark::DoNotOptimize(value);
         }
 }
 

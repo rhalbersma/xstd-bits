@@ -88,14 +88,14 @@ XSTD_SWEEP_FORMS(search_n);
 // Written as the comparison it is, for the standard libraries without std::ranges::starts_with.
 struct starts_with_forms
 {
-        static constexpr auto standard = [](auto first1, auto last1, auto first2, auto last2) { return std::ranges::equal(first1, first1 + (last2 - first2), first2, last2); };
+        static constexpr auto standard = [](auto first1, auto, auto first2, auto last2) { return std::ranges::equal(first1, first1 + (last2 - first2), first2, last2); };
         static constexpr auto bitwise  = [](auto&&... x) -> decltype(auto) { return xstd::ranges::bit_starts_with(std::forward<decltype(x)>(x)...); };
 };
 
 // Written as the comparison it is, for the standard libraries without std::ranges::ends_with.
 struct ends_with_forms
 {
-        static constexpr auto standard = [](auto first1, auto last1, auto first2, auto last2) { return std::ranges::equal(last1 - (last2 - first2), last1, first2, last2); };
+        static constexpr auto standard = [](auto, auto last1, auto first2, auto last2) { return std::ranges::equal(last1 - (last2 - first2), last1, first2, last2); };
         static constexpr auto bitwise  = [](auto&&... x) -> decltype(auto) { return xstd::ranges::bit_ends_with(std::forward<decltype(x)>(x)...); };
 };
 

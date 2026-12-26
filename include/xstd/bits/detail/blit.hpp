@@ -522,7 +522,7 @@ constexpr auto transform_longer(Dst&& dst, std::size_t d, Src const& src, std::s
         write_whole(dst, d, len, block, [&](std::size_t head, auto to) -> void {
                 with_whole_blocks(src, s + head, [&](auto x) -> void {
                         auto const k = std::views::iota(0UZ, to.size());
-                        std::transform(k.begin(), k.end(), to.begin(), [=](std::size_t i) -> block_type { return op(x(i)); });
+                        std::transform(k.begin(), k.end(), to.begin(), [&op, x](std::size_t i) -> block_type { return op(x(i)); });
                 });
         });
 }
@@ -561,7 +561,7 @@ constexpr auto transform_longer(Dst&& dst, std::size_t d, X const& x, std::size_
                 with_whole_blocks(x, i + head, [&](auto xs) -> void {
                         with_whole_blocks(y, j + head, [&](auto ys) -> void {
                                 auto const k = std::views::iota(0UZ, to.size());
-                                std::transform(k.begin(), k.end(), to.begin(), [=](std::size_t n) -> block_type { return op(xs(n), ys(n)); });
+                                std::transform(k.begin(), k.end(), to.begin(), [&op, xs, ys](std::size_t n) -> block_type { return op(xs(n), ys(n)); });
                         });
                 });
         });
