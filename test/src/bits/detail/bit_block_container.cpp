@@ -51,7 +51,7 @@ constexpr auto turn_by(BB& b, std::size_t s) noexcept
         -> void
 {
         if (auto const width = b.size(); width != 0UZ) {
-                xstd::bits::detail::rotate_bools(b, 0UZ, s % width, width);
+                xstd::bits::detail::rotate_bools(b, 0UZ, s % std::ranges::max(width, 1UZ), width); // the guard alone draws C4724 at width zero
         }
 }
 
