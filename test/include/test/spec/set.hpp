@@ -18,7 +18,7 @@
 #include <xstd/bits/bit_set/bit_inplace_set.hpp>           // basic_bit_inplace_set
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp>        // set_adaptor
 #include <xstd/bits/bit_type_traits/bit_blocks_extent.hpp> // bit_blocks_extent_v
-#include <xstd/bits/detail/bit_block_container.hpp>        // bit_block_container
+#include <xstd/bits/detail/bit_block_container.hpp>        // set_bits_t
 #include <xstd/bits/detail/ownership.hpp>                  // owned_storage, storage
 #include <xstd/bits/ext/boost/bit_small_set.hpp>           // basic_bit_small_set
 #include <boost/container/small_vector.hpp>                // small_vector
@@ -63,10 +63,10 @@ using inplace = std::tuple<xstd::basic_bit_inplace_set<std::size_t, std::uint8_t
 using small = std::tuple<xstd::basic_bit_small_set<std::size_t, std::uint8_t, 9>, xstd::basic_bit_small_set<std::size_t, std::uint64_t, 64>, xstd::basic_bit_small_set<std::size_t, std::uint64_t, 1024>>;
 
 // Storage written outside the library, adapted by the same set adaptor the owners derive from.
-using user_storage = std::tuple<xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<test::minimal_blocks<std::uint8_t>>>>;
+using user_storage = std::tuple<xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<test::minimal_blocks<std::uint8_t>>>>;
 
 // The columns once more under std::greater, std::set's model first: an empty width, across blocks, and growing.
-using descending = std::tuple<std::set<std::size_t, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint8_t, 0, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint8_t, 17, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint64_t, 64, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint64_t, 65, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 17, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_small_set<std::size_t, std::uint8_t, 9, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<test::minimal_blocks<std::uint8_t>>, xstd::bits::detail::storage::owned, void, std::size_t, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>>; // NOLINT(modernize-use-transparent-functors): std::set<std::size_t, std::greater<std::size_t>>'s comparator, as written
+using descending = std::tuple<std::set<std::size_t, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint8_t, 0, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint8_t, 17, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint64_t, 64, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_fixed_set<std::size_t, std::uint64_t, 65, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 17, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::basic_bit_small_set<std::size_t, std::uint8_t, 9, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>, xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<test::minimal_blocks<std::uint8_t>>, xstd::bits::detail::storage::owned, void, std::size_t, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>>; // NOLINT(modernize-use-transparent-functors): std::set<std::size_t, std::greater<std::size_t>>'s comparator, as written
 
 // Everything that owns the keys it holds, which is what [container.requirements] and a constructor ask for.
 using owners = decltype(std::tuple_cat(std::declval<models>(), std::declval<fixed>(), std::declval<dynamic>(), std::declval<inplace>(), std::declval<small>(), std::declval<user_storage>(), std::declval<descending>()));

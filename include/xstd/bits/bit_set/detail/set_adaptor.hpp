@@ -151,6 +151,9 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
         static constexpr bool is_owner      = owns(Store);
         static constexpr bool is_descending = std::same_as<Compare, std::greater<Key>> or std::same_as<Compare, std::greater<>>;
 
+        // An owner's == is memberwise, so its storage holds equal sets as equal blocks: no width beside them.
+        static_assert(not is_owner or not Bits::is_resizable or Bits::is_trimmed or Bits::has_zero_capacity);
+
         // A zero width answers zero to every question: the exclusive scans need a position it has none to give.
         static constexpr bool is_zero_width = (Bits::extent == 0UZ);
 

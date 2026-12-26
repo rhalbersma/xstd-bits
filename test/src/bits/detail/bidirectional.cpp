@@ -16,7 +16,7 @@
 #include <xstd/bits/bit_set/bit_set.hpp>            // basic_bit_set
 #include <xstd/bits/bit_set/bit_set_view.hpp>       // bit_set_view
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp> // set_adaptor, set_reference
-#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container
+#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container, set_bits_t
 #include <xstd/bits/detail/ownership.hpp>           // storage
 #include <xstd/bits/ext/boost/bit_small_set.hpp>    // basic_bit_small_set
 #include <boost/test/unit_test.hpp>                 // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -201,7 +201,7 @@ using hostile_set = xstd::basic_bit_fixed_set<std::size_t, std::uint64_t, 64, ac
         return low == same and not(low != same) and not(low < same) and low != high and low < high and first == again and first != second;
 }
 
-using hostile_slot_set = xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<acme::blocks<std::uint64_t>>, xstd::bits::detail::storage::owned, void, user::slot, acme::slot_mapping>;
+using hostile_slot_set = xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<acme::blocks<std::uint64_t>>, xstd::bits::detail::storage::owned, void, user::slot, acme::slot_mapping>;
 
 // A user's key under acme's storage and key mapping: the key's own comparisons decide, and acme's are not found.
 [[nodiscard]] constexpr auto hostile_slot_set_compares_as_its_keys()

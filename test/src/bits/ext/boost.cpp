@@ -8,7 +8,7 @@
 #include <xstd/bits/bit_concepts/bit_blocks.hpp>     // bit_blocks
 #include <xstd/bits/bit_set/bit_key_mapping.hpp>     // bit_key_mapping
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp>  // set_adaptor
-#include <xstd/bits/detail/bit_block_container.hpp>  // bit_block_container
+#include <xstd/bits/detail/bit_block_container.hpp>  // bit_block_container, set_bits_t
 #include <xstd/bits/detail/num_blocks.hpp>           // num_blocks_v
 #include <xstd/bits/detail/owned_bit_blocks.hpp>     // owned_bit_blocks
 #include <xstd/bits/detail/ownership.hpp>            // owned_bits_t
@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE(TheSwapsAreAsNothrowAsTheSmallVectors)
 BOOST_AUTO_TEST_CASE(AStaticVectorIsAStorageTheSetReadingTakes)
 {
         static_assert(xstd::bits::detail::owned_bit_blocks<small_blocks> and xstd::bits::detail::resizable_bit_blocks<small_blocks>);
-        static_assert(test::set::bit_set<xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<small_blocks>>>);
+        static_assert(test::set::bit_set<xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<small_blocks>>>);
         BOOST_CHECK(true);
 }
 

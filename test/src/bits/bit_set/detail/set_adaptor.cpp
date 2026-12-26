@@ -237,7 +237,7 @@ BOOST_AUTO_TEST_CASE(MaxSizeIsThePositionsThereAreToHold)
         BOOST_CHECK_EQUAL(View(storage).max_size(), 100UZ);
 
         // An owner grows to what its storage can address, which is whole blocks of it and never the address space.
-        using Heap = xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<std::vector<std::uint64_t>>, xstd::bits::detail::storage::owned>;
+        using Heap = xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<std::vector<std::uint64_t>>, xstd::bits::detail::storage::owned>;
         BOOST_CHECK_EQUAL(Heap().max_size(), xstd::bits::detail::bit_block_container<std::vector<std::uint64_t>>().max_size());
         BOOST_CHECK_LT(Heap().max_size(), std::numeric_limits<std::size_t>::max());
 
