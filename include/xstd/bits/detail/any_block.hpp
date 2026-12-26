@@ -28,11 +28,11 @@ template<class Block, std::size_t E1, std::size_t E2, class Op>
         -> bool
 {
         // Standard libraries vectorize no search for a predicate, but a transform of a fixed group and its reduction.
-        constexpr auto group = std::ptrdiff_t{16};
-        auto const n         = static_cast<std::ptrdiff_t>(std::ranges::min(xs.size(), ys.size()));
-        auto x               = xs.begin();
-        auto y               = ys.begin();
-        auto const last      = x + n;
+        constexpr std::ptrdiff_t group = 16;
+        auto const n                   = static_cast<std::ptrdiff_t>(std::ranges::min(xs.size(), ys.size()));
+        auto x                         = xs.begin();
+        auto y                         = ys.begin();
+        auto const last                = x + n;
         for (; last - x >= group; x += group, y += group) {
                 std::array<Block, group> met; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
                 std::transform(x, x + group, y, met.begin(), op);
