@@ -116,8 +116,8 @@ BOOST_AUTO_TEST_CASE(MismatchesBetweenTwoPairsOfIterators)
         static_assert(mismatch_between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not mismatch_between<std::vector<bool>::const_iterator>);
 }
 
-// Windows of many blocks, aligned with each other or not, mismatch at each position flipped and otherwise at the end.
-BOOST_AUTO_TEST_CASE(LongWindowsMismatchAtEveryAlignment)
+// Windows of nothing up to many blocks, aligned or not, mismatch at each position flipped and otherwise at the end.
+BOOST_AUTO_TEST_CASE(WindowsOfEveryLengthMismatchAtEveryAlignment)
 {
         test::for_each_type<test::long_window_block_types>([]<class Block> -> void {
                 constexpr auto eighth = test::digits_v<Block> / 8UZ;
@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(LongWindowsMismatchAtEveryAlignment)
                 auto wrong            = 0;
                 for (auto const i : {0UZ, 3UZ, 8UZ}) {
                         for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
-                                for (auto const len : {9UZ, 64UZ, 176UZ, 190UZ}) {
+                                for (auto const len : {0UZ, 1UZ, 5UZ, 8UZ, 9UZ, 64UZ, 176UZ, 190UZ}) {
                                         auto const x = xstd::bit_span(a).subspan(i * eighth, len * eighth);
                                         auto b       = a;
                                         auto const y = xstd::bit_span(b).subspan(j * eighth, len * eighth);

@@ -182,8 +182,8 @@ BOOST_AUTO_TEST_CASE(AgreesWithRangesEqualOverWindowsOfSets)
         });
 }
 
-// Windows of many blocks, aligned with each other or not, one position flipped in the head, the middle and the tail.
-BOOST_AUTO_TEST_CASE(LongWindowsCompareAtEveryAlignment)
+// Windows of nothing up to many blocks, aligned with each other or not, one bit flipped in the head, middle or tail.
+BOOST_AUTO_TEST_CASE(WindowsOfEveryLengthCompareAtEveryAlignment)
 {
         test::for_each_type<test::long_window_block_types>([]<class Block> -> void {
                 constexpr auto eighth = test::digits_v<Block> / 8UZ;
@@ -191,12 +191,13 @@ BOOST_AUTO_TEST_CASE(LongWindowsCompareAtEveryAlignment)
                 auto wrong            = 0;
                 for (auto const i : std::views::iota(0UZ, 9UZ)) {
                         for (auto const j : std::views::iota(0UZ, 9UZ)) {
-                                for (auto const len : {9UZ, 24UZ, 100UZ, 292UZ}) {
+                                for (auto const len : {1UZ, 5UZ, 8UZ, 9UZ, 24UZ, 100UZ, 292UZ}) {
                                         auto const x = xstd::bit_span(a).subspan(i * eighth, len * eighth);
                                         auto b       = a;
                                         auto const y = xstd::bit_span(b).subspan(j * eighth, len * eighth);
                                         xstd::ranges::bit_copy(x, y.begin());
                                         wrong += static_cast<int>(not xstd::ranges::bit_equal(x, y));
+                                        wrong += static_cast<int>(not xstd::ranges::bit_equal(x.subspan(0UZ, 0UZ), y.subspan(0UZ, 0UZ)));
                                         for (auto const at : {0UZ, x.size() / 2UZ, x.size() - 1UZ}) {
                                                 y[at] = not y[at];
                                                 wrong += static_cast<int>(xstd::ranges::bit_equal(x, y));
