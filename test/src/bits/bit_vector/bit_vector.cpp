@@ -171,7 +171,7 @@ BOOST_AUTO_TEST_CASE(TheCeilingIsStdVectorBoolsRowForRow)
         // A measured range past the bound is refused before any element is read, by either constructor.
         auto const wide = std::views::iota(0UZ, v.max_size() + 1UZ);
         BOOST_CHECK_THROW(static_cast<void>(xstd::bit_vector(wide.begin(), wide.end())), std::length_error);
-#if defined(__cpp_lib_containers_ranges)
+#ifdef __cpp_lib_containers_ranges
         BOOST_CHECK_THROW(static_cast<void>(xstd::bit_vector(std::from_range, wide)), std::length_error);
 #endif
 

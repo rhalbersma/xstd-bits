@@ -82,6 +82,26 @@ template<class S1, class S2>
         }
 }
 
+// The order of n bools of x from xf and of y from yf, a word at a time.
+template<class X, class Y>
+[[nodiscard]] constexpr auto three_way_words(X const& x, std::size_t xf, Y const& y, std::size_t yf, std::size_t n) noexcept
+        -> std::strong_ordering
+{
+        auto order = std::strong_ordering::equal;
+        find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool {
+                auto const xw = word_at(x, xf + k, xf + k + count);
+                auto const yw = word_at(y, yf + k, yf + k + count);
+                if (xw == yw) {
+                        return false;
+                }
+                // The first difference decides, and there one side holds true and the other false.
+                auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
+                order            = (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                return true;
+        });
+        return order;
+}
+
 // Lexicographic over the bools, false before true, a shorter sequence that is a prefix of the longer coming first.
 template<class R1, class R2>
 [[nodiscard]] constexpr auto three_way_bools(R1 const& r1, R2 const& r2) noexcept
@@ -107,18 +127,7 @@ template<class R1, class R2>
                                 return std::strong_ordering::equal;
                         }
                 }
-                auto order = std::strong_ordering::equal;
-                find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool {
-                        auto const xw = word_at(x, xf + k, xf + k + count);
-                        auto const yw = word_at(y, yf + k, yf + k + count);
-                        if (xw == yw) {
-                                return false;
-                        }
-                        // The first difference decides, and there one side holds true and the other false.
-                        auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
-                        order            = (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
-                        return true;
-                });
+                auto const order = three_way_words(x, xf, y, yf, n);
                 if (order != std::strong_ordering::equal) {
                         return order;
                 }

@@ -40,8 +40,9 @@ inline constexpr auto widest_pair = std::uint64_t{1} << 31U;
 [[nodiscard]] constexpr auto scaled(std::uint64_t word, std::uint64_t bound) noexcept
         -> std::pair<std::uint64_t, std::uint64_t>
 {
-        constexpr auto low = std::uint64_t{0xFFFF'FFFF};
-        return {(((word >> 32U) * bound) + (((word & low) * bound) >> 32U)) >> 32U, word * bound};
+        constexpr auto half = 32U;
+        constexpr auto low  = std::uint64_t{0xFFFF'FFFF};
+        return {(((word >> half) * bound) + (((word & low) * bound) >> half)) >> half, word * bound};
 }
 
 // Independent uniform draws below a and b from one word: Brackett-Rozinsky and Lemire, Batched Ranged Random Integers.

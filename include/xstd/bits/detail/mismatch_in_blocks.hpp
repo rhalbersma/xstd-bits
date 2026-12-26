@@ -25,10 +25,11 @@ template<bool Aligned, class Block>
 [[nodiscard]] constexpr auto first_differing_block(std::span<Block const> xs, std::span<Block const> ys, std::size_t shift) noexcept
         -> std::pair<std::size_t, Block>
 {
-        constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<Block>::digits);
-        constexpr auto group  = 8UZ;
-        auto const whole      = xs.size();
-        auto const diff       = [&](std::size_t k) -> Block {
+        constexpr auto digits        = static_cast<std::size_t>(std::numeric_limits<Block>::digits);
+        constexpr auto group         = 8UZ;
+        constexpr auto first_stretch = 64UZ;
+        auto const whole             = xs.size();
+        auto const diff              = [&](std::size_t k) -> Block {
                 if constexpr (Aligned) {
                         return static_cast<Block>(xs[k] ^ ys[k]);
                 } else {
@@ -38,7 +39,7 @@ template<bool Aligned, class Block>
         auto k = 0UZ;
         if constexpr (Aligned) {
                 // Standard libraries compare unsigned blocks with memcmp, and stretches that double keep its calls few.
-                for (auto stretch = 64UZ; k < whole; stretch *= 2UZ) {
+                for (auto stretch = first_stretch; k < whole; stretch *= 2UZ) {
                         auto const count = std::min(stretch, whole - k);
                         if (not std::ranges::equal(xs.subspan(k, count), ys.subspan(k, count))) {
                                 break;

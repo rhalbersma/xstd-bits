@@ -18,6 +18,7 @@
 #include <bit>                                      // bit_floor
 #include <cstddef>                                  // size_t
 #include <limits>                                   // numeric_limits
+#include <type_traits>                              // remove_cvref_t
 
 namespace xstd::bits::detail {
 
@@ -148,6 +149,26 @@ template<class Block>
         return block;
 }
 
+// Blocks are searched in groups: standard libraries vectorize a search for a value, not one for a predicate.
+inline constexpr auto blocks_per_group = 8UZ;
+
+// The first block from i of a group before last that holds a match, or of the group that would reach last.
+template<class Blocks, class Matches>
+[[nodiscard]] constexpr auto skip_groups(Blocks blocks, std::size_t i, std::size_t last, Matches matches) noexcept
+        -> std::size_t
+{
+        using block_type = std::remove_cvref_t<decltype(blocks[i])>;
+        for (; i + blocks_per_group < last; i += blocks_per_group) {
+                auto const group = blocks.subspan(i, blocks_per_group);
+                std::array<block_type, blocks_per_group> matched; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
+                std::transform(group.begin(), group.end(), matched.begin(), matches);
+                if (either_block(matched) != block_type{}) {
+                        break;
+                }
+        }
+        return i;
+}
+
 // The start of the first run of want positions holding value among the len from n, counted from n, over stored blocks.
 template<class Bits>
 [[nodiscard]] constexpr auto search_run_in_blocks(Bits const& c, std::size_t n, std::size_t len, std::size_t want, bool value) noexcept
@@ -155,7 +176,6 @@ template<class Bits>
 {
         using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        constexpr auto group  = 8UZ;
         if (len < want) {
                 return len;
         }
@@ -201,17 +221,9 @@ template<class Bits>
         };
         auto i = first + 1UZ;
         while (true) {
-                // Lanes or'd in groups of eight: standard libraries vectorize a search for a value, not a predicate.
-                for (; i + group < last; i += group) {
-                        auto const lanes = blocks.subspan(i, group);
-                        std::array<block_type, group> starts; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
-                        std::transform(lanes.begin(), lanes.end(), starts.begin(), [&](block_type block) -> block_type { return has_lane(static_cast<block_type>(block ^ flip)); });
-                        if (either_block(starts) != block_type{}) {
-                                break;
-                        }
-                }
+                i = skip_groups(blocks, i, last, [&](block_type block) -> block_type { return has_lane(static_cast<block_type>(block ^ flip)); });
                 // A run whose first whole lane is in block i may start in block i - 1.
-                auto const stop = std::ranges::min(i + group, last + 1UZ);
+                auto const stop = std::ranges::min(i + blocks_per_group, last + 1UZ);
                 for (auto from = i - 1UZ; from < stop; ++from) {
                         if (auto const found = scan(from); found != len) {
                                 return found;
