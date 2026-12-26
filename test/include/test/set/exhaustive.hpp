@@ -36,6 +36,10 @@ concept static_width = requires { typename xstd::bits::detail::owned_storage<X>:
 template<class X>
 concept static_capacity = requires { typename xstd::bits::detail::owned_storage<X>::bits_type; } and xstd::bits::detail::owned_storage<X>::bits_type::has_static_capacity;
 
+// An owner whose type names its universe, which ~ complements in.
+template<class X>
+concept static_universe = static_width<X> or static_capacity<X>;
+
 // A static width is its own limit, a capacity caps the sweep's, and an unbounded one takes the sweep's.
 template<class X, std::size_t Limit>
 inline constexpr auto limit_v = [] -> std::size_t {
