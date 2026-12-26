@@ -3555,8 +3555,8 @@ Where it is not drop-in:
   operand of another type, an `int` literal against a `std::uint8_t` mask or MSVC's enumerator constants against its
   `int` `fmtflags`, takes the built-in operator through the conversion, as the integer code it replaces did:
   `p | 1` is an `int`, and `p - 1` is a subtraction. The compound forms take any value that converts to `Mask`, so
-  `p -= ios::basefield` is the set's on every implementation. A shift by an `int`, `p << 1`, is ambiguous between
-  the set's shift and the integer's; `p << 1UZ` is the set's.
+  `p -= ios::basefield` is the set's on every implementation. The set has no
+  shift here, its keys being enumerators; `xstd::shl(p, 1)` moves them.
 - **A standard function's result keeps the standard type.** `auto q = fs::status(path).permissions();` is a
   `std::filesystem::perms`, with none of the queries until it is assigned to `xfs::perms`.
 - **Printing** needs a `formatter` for the mask, which a user may not specialize for `std::filesystem::perms`; a
@@ -3692,12 +3692,9 @@ GCC 16 with `-std=gnu++26`, and over `boost::container::static_vector` at C++23,
 member and free function, no allocator, and the two readings differing exactly where they should, the sequence
 starting at width zero and resizing while the set's width is its capacity ([width-is-capacity](#width-is-capacity)).
 
-What is still missing is CI. **CMake 3.28 cannot spell C++26 for GCC or Clang at all** -- not a GCC 16 gap, a
-CMake one -- and 3.28 is this project's declared minimum, so the option fails on the toolchain the matrix
-currently runs. It fails *legibly*: the configure step asks `CMAKE_CXX_COMPILE_FEATURES` what CMake actually
-knows and says so, rather than letting a `try_compile` blame the compiler for CMake's ignorance. Reaching the
-`std::inplace_vector` storage in CI needs a newer CMake on one leg, which is a change to the shared workflow rather than to this
-repository.
+CI builds the tests at C++26 on a leg of its own under GCC and under MinGW, which is where the
+`std::inplace_vector` storage runs. A compiler CMake cannot ask for C++26 fails *legibly*: the configure step asks
+`CMAKE_CXX_COMPILE_FEATURES` what CMake knows and says so, rather than letting a `try_compile` blame the compiler.
 
 `max_size()` is 24 on both names over `<24, std::uint8_t>`, this column being where the readings would part on
 it without the rule they share ([max-size-is-the-bits](#max-size-is-the-bits)).
@@ -4102,7 +4099,9 @@ prefix of the other.
 
 `|=` `&=` `^=` `-=` are blockwise too, and
 [the-set-operations-across-widths](#the-set-operations-across-widths) is what it took to mutate rather than
-merely read. The shifts translate the set: `<<=` grows the width towards `max_size()` and keeps the keys that
+merely read. The shifts translate the set, adding a count to every key, so a set has them only where `key + n` is a
+key again: a board square plus three is no square by itself, and `b << 3` on a set of them says nothing about the
+board. `xstd::shl` and `xstd::shr` move positions, and take every key type. `<<=` grows the width towards `max_size()` and keeps the keys that
 land below it, and `>>=` empties past the width. Hashing appends the positions and the count at a run-time width and the bits at a static one, where equal
 sets share a width ([the-hashing-invariant](#the-hashing-invariant)).
 

@@ -62,6 +62,10 @@ concept key_direction = std::same_as<Compare, std::less<Key>> or std::same_as<Co
 template<class Compare>
 concept transparent = requires { typename Compare::is_transparent; };
 
+// A shift adds n to every key. An unscoped enumerator plus n is an integer and no key, so the sum converts back.
+template<class Key>
+concept advances_by_count = requires (Key const& k, std::size_t n) { { k + n } -> std::convertible_to<Key>; };
+
 } // namespace set
 
 template<bit_block_container_type Bits, storage Store = storage::owned, class Derived = void, class Key = std::size_t, bit_index_mapping<Key> KeyMapping = bit_key_mapping<Key>, class Compare = std::less<Key>>
@@ -360,6 +364,46 @@ private:
         static constexpr bool is_allocator_aware = allocator_aware<std::remove_const_t<Bits>>;
 
         using allocator_param = allocator_param_t<std::remove_const_t<Bits>>;
+
+        // Every position n higher, whatever the keys; n < max_size() is required, and a dynamic width grows towards it.
+        constexpr auto move_up(this non_volatile auto&& self, std::size_t n) noexcept(has_static_width or bits_type::has_static_capacity)
+                -> void
+                requires requires { self.bits() <<= n; } and (has_static_width or requires { self.bits().resize(n); })
+        {
+                if constexpr (has_static_width) {
+                        XSTD_BITS_ASSERT(n < self.bits().size());
+                        self.bits() <<= n;
+                } else if constexpr (bits_type::has_zero_capacity) {
+                        // A capacity of nought holds no element, so there is nothing to translate.
+                } else {
+                        XSTD_BITS_ASSERT(n < self.max_size());
+                        if (auto const lowest = self.bits().find_first(), width = self.bits().size(), top = self.max_size(); lowest == width or n >= top - lowest) {
+                                // No key lands below max_size(): the set empties at its width and asks for no growth.
+                                self.bits().fill(false);
+                        } else {
+                                // width + n stops at max_size(); the storage's shift drops what passes the width.
+                                self.bits().resize(std::ranges::min(bits_type::width_sum(width, n), top));
+                                self.bits() <<= n;
+                        }
+                }
+        }
+
+        constexpr auto move_down(this non_volatile auto&& self, std::size_t n) noexcept
+                -> void
+                requires requires { self.bits() >>= n; }
+        {
+                if constexpr (has_static_width) {
+                        XSTD_BITS_ASSERT(n < self.bits().size());
+                        self.bits() >>= n;
+                } else {
+                        XSTD_BITS_ASSERT(n < self.max_size());
+                        if (n < self.bits().size()) {
+                                self.bits() >>= n;
+                        } else {
+                                self.bits().fill(false);
+                        }
+                }
+        }
 
 public:
         // construct/copy/destroy; an owner is built the way std::set is, a view only from what it views.
@@ -1039,45 +1083,20 @@ public:
                 return nrv;
         }
 
-        // The shifts translate the set, n < max_size() their precondition; a dynamic width grows towards it first.
-        constexpr auto operator<<=(this non_volatile auto&& self, std::size_t n) noexcept(has_static_width or bits_type::has_static_capacity)
+        // A shift moves each key k to k + n, n < max_size() its precondition, so a key that takes no count has none.
+        constexpr auto operator<<=(this non_volatile auto&& self, std::size_t n) noexcept(noexcept(self.move_up(n)))
                 -> auto&
-                requires requires { self.bits() <<= n; } and (has_static_width or requires { self.bits().resize(n); })
+                requires set::advances_by_count<Key> and requires { self.move_up(n); }
         {
-                if constexpr (has_static_width) {
-                        XSTD_BITS_ASSERT(n < self.bits().size());
-                        self.bits() <<= n;
-                } else if constexpr (bits_type::has_zero_capacity) {
-                        // A capacity of nought holds no element, so there is nothing to translate.
-                } else {
-                        XSTD_BITS_ASSERT(n < self.max_size());
-                        if (auto const lowest = self.bits().find_first(), width = self.bits().size(), top = self.max_size(); lowest == width or n >= top - lowest) {
-                                // No key lands below max_size(): the set empties at its width and asks for no growth.
-                                self.bits().fill(false);
-                        } else {
-                                // width + n stops at max_size(); the storage's shift drops what passes the width.
-                                self.bits().resize(std::ranges::min(bits_type::width_sum(width, n), top));
-                                self.bits() <<= n;
-                        }
-                }
+                self.move_up(n);
                 return self;
         }
 
         constexpr auto operator>>=(this non_volatile auto&& self, std::size_t n) noexcept
                 -> auto&
-                requires requires { self.bits() >>= n; }
+                requires set::advances_by_count<Key> and requires { self.move_down(n); }
         {
-                if constexpr (has_static_width) {
-                        XSTD_BITS_ASSERT(n < self.bits().size());
-                        self.bits() >>= n;
-                } else {
-                        XSTD_BITS_ASSERT(n < self.max_size());
-                        if (n < self.bits().size()) {
-                                self.bits() >>= n;
-                        } else {
-                                self.bits().fill(false);
-                        }
-                }
+                self.move_down(n);
                 return self;
         }
 

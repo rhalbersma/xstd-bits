@@ -38,7 +38,7 @@
 #include <functional>                                  // greater, greater_equal, less, less_equal, ranges::less
 #include <initializer_list>                            // initializer_list
 #include <iterator>                                    // ranges::distance
-#include <limits>                                      // numeric_limits
+#include <limits>                                      // float_round_style, numeric_limits
 #include <ranges>                                      // bidirectional_range, from_range, iota, ranges::to, reverse, transform
 #include <set>                                         // set
 #include <span>                                        // dynamic_extent
@@ -636,6 +636,14 @@ BOOST_AUTO_TEST_CASE(EveryOwnerAdmitsAKeyAndRefusesAValueThatIsNoKey)
         });
 }
 
+// An unscoped enumerator plus a count is an integer and no key, so its set shifts by name as a scoped one's does.
+BOOST_AUTO_TEST_CASE(AnEnumerationTakesNoCountScopedOrNot)
+{
+        using xstd::bits::detail::set::advances_by_count;
+        static_assert(advances_by_count<std::size_t> and advances_by_count<int> and advances_by_count<std::uint8_t>);
+        static_assert(not advances_by_count<test::set::day> and not advances_by_count<std::float_round_style>);
+}
+
 // The universe bounds every column alike: max_size() is its size, and a shift keeps only the keys that land in it.
 BOOST_AUTO_TEST_CASE(EveryOwnerHoldsAtMostItsUniverse)
 {
@@ -646,12 +654,12 @@ BOOST_AUTO_TEST_CASE(EveryOwnerHoldsAtMostItsUniverse)
                 auto x            = X(keys.begin(), keys.end());
                 BOOST_CHECK_EQUAL(x.max_size(), key_mapping::size);
                 BOOST_CHECK(x.size() == x.max_size());
-                x <<= 1UZ;
+                x = xstd::shl(x, 1UZ);
                 BOOST_CHECK_EQUAL(x.size(), key_mapping::size - 1UZ);
                 BOOST_CHECK(not x.contains(keys.front()));
                 BOOST_CHECK(std::ranges::all_of(x, [](key_type k) -> bool { return key_mapping::is_key(k); }));
                 auto top = X({keys.back()});
-                top <<= 1UZ;
+                top      = xstd::shl(top, 1UZ);
                 BOOST_CHECK(top.empty());
         });
 }

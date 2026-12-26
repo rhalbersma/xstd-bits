@@ -91,6 +91,23 @@ struct storage_access
                 return static_cast<Reading::adaptor_type const&>(r).offset();
         }
 
+        // A set's positions moved by a count whatever its keys, where its own shifts ask that a key take the count.
+        template<class Reading>
+                requires requires (Reading& r, std::size_t n) { r.move_up(n); }
+        static constexpr auto move_up(Reading& r, std::size_t n) noexcept(noexcept(r.move_up(n)))
+                -> void
+        {
+                r.move_up(n);
+        }
+
+        template<class Reading>
+                requires requires (Reading& r, std::size_t n) { r.move_down(n); }
+        static constexpr auto move_down(Reading& r, std::size_t n) noexcept(noexcept(r.move_down(n)))
+                -> void
+        {
+                r.move_down(n);
+        }
+
         // A window of count positions from offset, through the sequence adaptor's constructor that only windows reach.
         template<class Window, class Bits>
         [[nodiscard]] static constexpr auto window(Bits* bits, std::size_t offset, std::size_t count) noexcept
