@@ -757,7 +757,7 @@ public:
                 auto const from_head     = shl(ones, head);
                 auto const to_tail       = shr(ones, left_bit - tail);
                 if (first == last) {
-                        return xstd::ranges::popcount(static_cast<block_type>(m_blocks[first] & from_head & to_tail));
+                        return xstd::ranges::popcount(static_cast<block_type>(static_cast<block_type>(m_blocks[first] & from_head) & to_tail));
                 }
                 auto const middle = std::span<block_type const>(std::ranges::data(m_blocks) + first + 1UZ, last - first - 1UZ);
                 return xstd::ranges::popcount(static_cast<block_type>(m_blocks[first] & from_head)) + xstd::ranges::popcount(middle) + xstd::ranges::popcount(static_cast<block_type>(m_blocks[last] & to_tail));

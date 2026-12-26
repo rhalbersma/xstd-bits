@@ -117,7 +117,7 @@ template<class R1, class R2>
                 auto const n         = std::ranges::min(n1, n2);
                 auto const xf        = first_position(r1);
                 auto const yf        = first_position(r2);
-                auto const by_length = [&]() -> std::strong_ordering {
+                auto const by_length = [&] -> std::strong_ordering {
                         if constexpr (varying_size<R1> or varying_size<R2>) {
                                 return n1 <=> n2;
                         } else {

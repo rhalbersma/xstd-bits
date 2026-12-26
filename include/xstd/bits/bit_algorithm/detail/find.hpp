@@ -217,7 +217,7 @@ template<class Bits>
         auto const highs    = shl(lows, lane - 1UZ);
         auto const has_lane = [&](block_type ones) -> block_type {
                 auto const zeros = static_cast<block_type>(~ones);
-                return static_cast<block_type>(static_cast<block_type>(zeros - lows) & static_cast<block_type>(~zeros) & highs);
+                return static_cast<block_type>(static_cast<block_type>(static_cast<block_type>(zeros - lows) & static_cast<block_type>(~zeros)) & highs);
         };
         auto i = first + 1UZ;
         while (true) {
