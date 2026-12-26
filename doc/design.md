@@ -4012,11 +4012,11 @@ that stood at it would stop being the end, where `std::set`'s `end()` outlives e
 is the largest `size_t`, no key being there, and a scan that finds nothing is mapped onto it (`position_or_end`). An
 iterator at a key keeps its key, as `std::set`'s does.
 
-**A complement needs a universe, and the blocks are not one.** So `operator~` is not offered at a run-time width.
-Read up to the last block, it would make `~{1, 3}` hold 62 keys over 64-bit blocks and 6 over bytes. At a **static**
-width `N` is the universe and part of the type, so `operator~` is constrained on `has_static_width` and
-`bit_fixed_set<N>` keeps it. `bit_set` keeps toggling one key, which needs no universe -- an enumerator's `^=`, or
-`contains` and then `erase` or `insert` -- along with the four set operators.
+**A complement needs a universe, and the blocks are not one.** Read up to the last block, `~{1, 3}` would hold 62 keys
+over 64-bit blocks and 6 over bytes. A static width or an inline capacity `N` is a universe and part of the type, so
+`bit_fixed_set<N>` and `bit_inplace_set<N>` have `~`. `bit_set` has none, and
+[`complement(x, n)`](reference/bit_set/complement.md) takes the universe from its caller. Toggling one key needs no
+universe -- an enumerator's `^=`, or `contains` and then `erase` or `insert`.
 
 **A view over lent blocks has no form of its own.** `bit_set_view` over a `span` reads blocks it may not trim, so two
 views holding the same keys may lend different numbers of blocks. Its `==` is `set_equal`, which wants the shared

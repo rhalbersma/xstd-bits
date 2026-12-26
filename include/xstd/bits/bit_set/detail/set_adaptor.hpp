@@ -1551,6 +1551,27 @@ template<class Bits, storage Store, class Derived, class Key, class KeyMapping, 
         return nrv;
 }
 
+// The keys at the first n positions that x does not hold: a set of a run-time width has no universe but the one named.
+template<class Bits, storage Store, class Derived, class Key, class KeyMapping, class Compare>
+[[nodiscard]] constexpr auto complement(set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare> const& x, std::size_t n) noexcept(set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::has_static_width)
+        -> set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::derived_type
+        requires (owns(Store))
+{
+        XSTD_BITS_ASSERT(n <= x.max_size());
+        auto nrv = static_cast<set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::derived_type const&>(x);
+        storage_access::bits(nrv).complement(n);
+        return nrv;
+}
+
+// An inplace set's universe is its capacity, which its type names as a fixed set's does its width.
+template<class Bits, storage Store, class Derived, class Key, class KeyMapping, class Compare>
+[[nodiscard]] constexpr auto operator~(set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare> const& x)
+        -> set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::derived_type
+        requires (owns(Store)) and (not set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::has_static_width) and (Bits::has_static_capacity)
+{
+        return complement(x, x.max_size());
+}
+
 template<class Bits, storage Store, class Derived, class Key, class KeyMapping, class Compare>
 [[nodiscard]] constexpr auto operator&(set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare> const& lhs, set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare> const& rhs) noexcept(set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::has_static_width)
         -> set_adaptor<Bits, Store, Derived, Key, KeyMapping, Compare>::derived_type

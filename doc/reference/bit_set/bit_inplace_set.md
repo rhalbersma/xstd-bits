@@ -28,6 +28,8 @@ A [`basic_bit_set`](bit_set.md) capped at `N`, with:
   position is `N` or more throws `bad_alloc`, as `inplace_vector`'s growth does, where the mapping leaves the
   universe open, and `out_of_range` where the mapping closes it. The key operands' operators take a position below
   `N` as their precondition.
+- `~x` returns the keys of the universe that `x` does not hold, as
+  [`complement(x, x.max_size())`](complement.md).
 - `<<= n` keeps the keys that land below `N`, asks for no storage past it, and is `noexcept`.
 - *`from_blocks` constructor, `replace`, `extract`:* As `basic_bit_set`'s, with the capacity as a precondition.
 - It is usable in a constant expression exactly where `XSTD_BITS_HAS_CONSTEXPR_INPLACE` is defined, and is not a

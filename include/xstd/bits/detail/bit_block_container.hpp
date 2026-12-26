@@ -1119,6 +1119,29 @@ public:
                 return *this;
         }
 
+        // The positions below n trade places with their absence, and those at n and above go.
+        constexpr auto complement(std::size_t n) noexcept(not is_resizable)
+                -> bit_block_container&
+        {
+                if constexpr (is_trimmed) {
+                        check_capacity(n);
+                        // Every position below n is held before or after, and never both.
+                        auto const kept = n - (size() <= n ? stored_count() : count(0UZ, n));
+                        m_blocks.resize(blocks_for(n), zero);
+                        std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
+                        if (auto const offset = n % bits_per_block; offset != 0UZ) {
+                                m_blocks[last_block()] &= partial_block_mask<block_type>(offset);
+                        }
+                        store_count(kept);
+                        trim();
+                } else {
+                        assert(n <= size());
+                        flip();
+                        set(n, size() - n, false);
+                }
+                return *this;
+        }
+
         constexpr auto swap(bit_block_container& other) noexcept(noexcept(std::ranges::swap(this->m_size, other.m_size)) and (swaps_without_throwing_v<Blocks> or noexcept(std::ranges::swap(this->m_blocks, other.m_blocks))))
                 -> void
         {
