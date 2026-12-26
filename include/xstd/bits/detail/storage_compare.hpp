@@ -112,29 +112,26 @@ template<class R1, class R2>
         if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
                 return three_way<sequence_reading_tag>(x, y);
         } else {
-                auto const n1 = std::ranges::size(r1);
-                auto const n2 = std::ranges::size(r2);
-                auto const n  = std::ranges::min(n1, n2);
-                auto const xf = first_position(r1);
-                auto const yf = first_position(r2);
-                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
-                        if (auto const p = mismatch_in_blocks(x, xf, y, yf, n); p != n) {
-                                return (x.block_at(xf + p) & 1U) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
-                        }
+                auto const n1        = std::ranges::size(r1);
+                auto const n2        = std::ranges::size(r2);
+                auto const n         = std::ranges::min(n1, n2);
+                auto const xf        = first_position(r1);
+                auto const yf        = first_position(r2);
+                auto const by_length = [&]() -> std::strong_ordering {
                         if constexpr (varying_size<R1> or varying_size<R2>) {
                                 return n1 <=> n2;
                         } else {
                                 return std::strong_ordering::equal;
                         }
-                }
-                auto const order = three_way_words(x, xf, y, yf, n);
-                if (order != std::strong_ordering::equal) {
-                        return order;
-                }
-                if constexpr (varying_size<R1> or varying_size<R2>) {
-                        return n1 <=> n2;
+                };
+                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                        if (auto const p = mismatch_in_blocks(x, xf, y, yf, n); p != n) {
+                                return (x.block_at(xf + p) & 1U) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                        }
+                        return by_length();
                 } else {
-                        return std::strong_ordering::equal;
+                        auto const order = three_way_words(x, xf, y, yf, n);
+                        return order != std::strong_ordering::equal ? order : by_length();
                 }
         }
 }
