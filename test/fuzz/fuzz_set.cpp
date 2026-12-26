@@ -9,11 +9,12 @@
 #include <xstd/bits/bit_algorithm/bit_disjoint.hpp>   // bit_disjoint
 #include <xstd/bits/bit_algorithm/bit_includes.hpp>   // bit_includes
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
-#include <xstd/bits/bit_set.hpp>                      // basic_bit_fixed_set, basic_bit_set, bit_fixed_set, bit_set, erase_if
+#include <xstd/bits/bit_set.hpp>                      // basic_bit_fixed_set, basic_bit_set, bit_fixed_set, bit_set, complement, erase_if
 #include <xstd/bits/bit_set/bit_inplace_set.hpp>      // basic_bit_inplace_set, bit_inplace_set
 #include <xstd/bits/bit_set/hash.hpp>                 // hash
+#include <xstd/bits/detail/bit_width.hpp>             // bit_width_v
 #include <xstd/bits/ext/boost/bit_small_set.hpp>      // basic_bit_small_set
-#include <algorithm>                                  // includes, set_difference, set_intersection, set_symmetric_difference, set_union
+#include <algorithm>                                  // equal, includes, set_difference, set_intersection, set_symmetric_difference, set_union
 #include <array>                                      // array
 #include <compare>                                    // is_eq, is_lt
 #include <cstddef>                                    // size_t
@@ -22,8 +23,9 @@
 #include <iterator>                                   // inserter
 #include <limits>                                     // numeric_limits
 #include <new>                                        // bad_alloc
-#include <ranges>                                     // iota, reverse
+#include <ranges>                                     // iota, reverse, to
 #include <set>                                        // erase_if, set
+#include <span>                                       // dynamic_extent
 #include <stdexcept>                                  // length_error, out_of_range
 #include <tuple>                                      // tuple
 #include <type_traits>                                // type_identity
@@ -47,9 +49,12 @@ using owners = std::tuple<
 
 using model = std::set<std::size_t>;
 
-// A whole-set complement needs a universe, which only a width in the type gives.
 template<class X>
-concept static_width = requires (X const& x) { ~x; };
+concept static_width = xstd::bits::detail::bit_width_v<X> != std::dynamic_extent;
+
+// A whole-set complement needs a universe, which a width or a capacity in the type gives.
+template<class X>
+concept has_universe = requires (X const& x) { ~x; };
 
 // The keys a dynamic set is fed: past a few blocks, which is where its growth is exercised.
 inline constexpr auto dynamic_keys = 320UZ;
@@ -439,12 +444,16 @@ auto fuzz_one(fuzz::decoder& in)
                                 break;
                         }
                         case 21: {
-                                check.step("erase_if, ~X(), ~");
+                                check.step("erase_if, complement, ~X(), ~");
                                 auto const r    = in.below(keys);
                                 auto const d    = in.below(7UZ) + 1UZ;
                                 auto const pred = [=](std::size_t k) -> bool { return k % d == r % d; };
+                                auto const last = x.end();
                                 check.expect(erase_if(x, pred) == std::erase_if(m, pred), "erase_if count");
-                                if constexpr (static_width<X>) {
+                                check.expect(x.end() == last, "a saved end() stays the end");
+                                auto const n = in.below(keys + 1UZ);
+                                check.expect(std::ranges::equal(xstd::complement(x, n), difference(std::views::iota(0UZ, n) | std::ranges::to<model>(), m)), "complement");
+                                if constexpr (has_universe<X>) {
                                         auto const all = std::views::iota(0UZ, keys) | std::ranges::to<model>();
                                         if (in.boolean()) {
                                                 x = ~X();
