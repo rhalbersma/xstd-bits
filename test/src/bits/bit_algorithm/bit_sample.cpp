@@ -21,7 +21,7 @@
 #include <cstdlib>                                   // abs
 #include <random>                                    // minstd_rand, mt19937_64
 #include <ranges>                                    // iota, iterator_t, size
-#include <utility>                                   // declval, exchange, pair
+#include <utility>                                   // declval, pair
 #include <vector>                                    // vector
 
 BOOST_AUTO_TEST_SUITE(BitSample)
@@ -75,7 +75,7 @@ struct after_a_zero
         using result_type = std::mt19937_64::result_type;
 
         std::mt19937_64 engine;
-        bool started = false;
+        std::uint64_t draws = 0;
 
         [[nodiscard]] static constexpr auto min() noexcept
                 -> result_type
@@ -92,7 +92,7 @@ struct after_a_zero
         [[nodiscard]] auto operator()()
                 -> result_type
         {
-                return std::exchange(started, true) ? engine() : result_type{0};
+                return draws++ == 0 ? result_type{0} : engine();
         }
 };
 
