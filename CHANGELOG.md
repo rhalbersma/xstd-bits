@@ -6,6 +6,8 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- `pop_front` and `pop_back` are gone from every set, as `std::set` has neither. `front()` and `back()` stay, and
+  `bit_for_each` visits the keys as fast as a loop over `front()` and `pop_front()` did.
 - A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
   element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
 - `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_partition_point` halve the blocks where they scanned

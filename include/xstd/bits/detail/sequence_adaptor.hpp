@@ -364,12 +364,7 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                         , m_idx(other.m_idx)
                 {}
 
-                [[nodiscard]] friend constexpr auto operator==(basic_iterator lhs, basic_iterator rhs) noexcept
-                        -> bool
-                {
-                        assert(lhs.m_ptr == rhs.m_ptr);
-                        return lhs.m_idx == rhs.m_idx;
-                }
+                [[nodiscard]] friend auto operator==(basic_iterator const&, basic_iterator const&) -> bool = default;
 
                 [[nodiscard]] friend constexpr auto operator<=>(basic_iterator lhs, basic_iterator rhs) noexcept
                         -> std::strong_ordering

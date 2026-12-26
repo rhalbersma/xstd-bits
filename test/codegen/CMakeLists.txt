@@ -70,7 +70,7 @@ set(
     codegen_set1_minus=codegen_word1_minus
     codegen_set1_size=codegen_word1_size
     codegen_set1_lookup=codegen_word1_lookup
-    codegen_set1_pop_front=codegen_word1_pop_front
+    codegen_set1_front=codegen_word1_front
     codegen_set2_and=codegen_word2_and
     codegen_set2_or=codegen_word2_or
     codegen_set2_xor=codegen_word2_xor

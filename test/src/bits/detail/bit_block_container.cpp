@@ -138,7 +138,7 @@ public:
                 disagree(m_x == m_y, m_mx == m_my);
         }
 
-        // The scans and the drops that take a non-empty set: each end, and the one a drop clears.
+        // The scans that take a non-empty set: each end.
         auto ends()
                 -> void
         {
@@ -154,19 +154,6 @@ public:
                         unequal(m_x.find_front(), front);
                         unequal(m_x.find_back(), back);
                         unequal(m_x.exclusive_find_prev(m_n), back);
-
-                        // Each drop clears the one end its scan names, and the count steps down with it.
-                        auto& dropped_front = fresh_x();
-                        dropped_front.drop_front();
-                        auto without_front   = m_mx;
-                        without_front[front] = false;
-                        same(without_front, dropped_front);
-
-                        auto& dropped_back = fresh_x();
-                        dropped_back.drop_back();
-                        auto without_back  = m_mx;
-                        without_back[back] = false;
-                        same(without_back, dropped_back);
                 }
         }
 

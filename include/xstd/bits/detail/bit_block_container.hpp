@@ -24,8 +24,6 @@
 #include <xstd/bits/detail/resizable_bit_blocks.hpp>         // resizable_bit_blocks
 #include <xstd/bits/detail/shift.hpp>                        // partial_block_mask, shl, shr
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
-#include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
-#include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
 #include <xstd/ints/bit/bit_reverse.hpp>                     // bit_reverse
 #include <xstd/ints/bit/popcount.hpp>                        // popcount
 #include <xstd/ints/bit/ranges/bit_reverse.hpp>              // ranges::bit_reverse
@@ -874,40 +872,6 @@ public:
                 } else {
                         return last_bit() - xstd::ranges::countl_zero(m_blocks);
                 }
-        }
-
-        // The lowest set position cleared by the walk's own step, on the first block that holds one; not empty.
-        constexpr auto drop_front() noexcept
-                -> void
-        {
-                assert(any());
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = xstd::bit_reset_lowest_one(m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        auto& block = m_blocks[0] != zero ? m_blocks[0] : m_blocks[1];
-                        block       = xstd::bit_reset_lowest_one(block);
-                } else {
-                        auto& block = m_blocks[xstd::ranges::countr_zero(m_blocks) / bits_per_block];
-                        block       = xstd::bit_reset_lowest_one(block);
-                }
-                count_down(1UZ);
-        }
-
-        // The highest set position cleared, mirrored from the last block down; the set is not empty.
-        constexpr auto drop_back() noexcept
-                -> void
-        {
-                assert(any());
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = bits::detail::drop_highest(m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        auto& block = m_blocks[1] != zero ? m_blocks[1] : m_blocks[0];
-                        block       = bits::detail::drop_highest(block);
-                } else {
-                        auto& block = m_blocks[last_block() - (xstd::ranges::countl_zero(m_blocks) / bits_per_block)];
-                        block       = bits::detail::drop_highest(block);
-                }
-                count_down(1UZ);
         }
 
         // Deliberately NOT total: three instructions cheaper, and rend() supplies the guard.

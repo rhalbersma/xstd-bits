@@ -11,6 +11,7 @@ As `ranges::for_each` in [[alg.foreach]](https://eel.is/c++draft/alg.foreach), w
 - *Effects:* Calls `f` with each element by value, a `bool` or a key, in the order `r` iterates. The second form
   walks the range under the `reverse_view` against its order, so `bit_for_each(views::reverse(r), f)` is
   `ranges::for_each(views::reverse(r), f)`.
+- *Preconditions:* `f` does not modify the range: each block is read once, before `f` sees its elements.
 - *Returns:* `{ranges::end(r), std::move(f)}`.
 - *Complexity:* Exactly `ranges::distance(r)` applications of `f`, and one load per block. A set's keys come from
   each block lowest first or highest first, as the set and the direction order them.

@@ -216,16 +216,16 @@ class set_adaptor : public set::sizes_t<Bits, Store, Derived, Key, KeyMapping, C
 
                 [[nodiscard]] basic_iterator() = default;
 
-                // A zero width has one position, so every iterator over it is the same one and every loop stops early.
-                [[nodiscard]] friend constexpr auto operator==(basic_iterator lhs, basic_iterator rhs) noexcept
+                // clang-format off: one line, so "= default;" stays where gcovr's branch exclusion looks for it.
+                [[nodiscard]] friend auto operator==(basic_iterator const&, basic_iterator const&) -> bool requires (Bits::extent != 0UZ) = default;
+                // clang-format on
+
+                // A zero width has one position; a constant answer stops every loop before MSVC's optimizer crashes on it.
+                [[nodiscard]] friend constexpr auto operator==(basic_iterator const& /* lhs */, basic_iterator const& /* rhs */) noexcept
                         -> bool
+                        requires (Bits::extent == 0UZ)
                 {
-                        assert(lhs.m_ptr == rhs.m_ptr);
-                        if constexpr (Bits::extent == 0UZ) {
-                                return true;
-                        } else {
-                                return lhs.m_idx == rhs.m_idx;
-                        }
+                        return true;
                 }
 
                 [[nodiscard]] constexpr auto operator*() const noexcept
@@ -572,12 +572,9 @@ public:
         }
 
         // A static owner's equality is its one member's: every instance carries the same width.
-        [[nodiscard]] friend constexpr auto operator==(set_adaptor const& x, set_adaptor const& y) noexcept
-                -> bool
-                requires std::equality_comparable<bits_type> and is_owner and has_static_width
-        {
-                return x.bits() == y.bits();
-        }
+        // clang-format off: one line, so "= default;" stays where gcovr's branch exclusion looks for it.
+        [[nodiscard]] friend auto operator==(set_adaptor const&, set_adaptor const&) -> bool requires is_owner and has_static_width = default;
+        // clang-format on
 
         // Everything else: the storage's set equality, which answers at any two widths and over lent blocks.
         [[nodiscard]] friend constexpr auto operator==(set_adaptor const& x, set_adaptor const& y) noexcept
@@ -802,31 +799,6 @@ public:
                         self.bits().set(lo, hi - lo, false);
                 }
                 return last;
-        }
-
-        // front() and back() removed, with their precondition: one step of a walk, on the first block holding a key.
-        constexpr auto pop_front(this non_volatile auto&& self) noexcept
-                -> void
-                requires requires { self.bits().drop_front(); }
-        {
-                XSTD_BITS_ASSERT(not self.empty());
-                if constexpr (is_descending) {
-                        self.bits().drop_back();
-                } else {
-                        self.bits().drop_front();
-                }
-        }
-
-        constexpr auto pop_back(this non_volatile auto&& self) noexcept
-                -> void
-                requires requires { self.bits().drop_back(); }
-        {
-                XSTD_BITS_ASSERT(not self.empty());
-                if constexpr (is_descending) {
-                        self.bits().drop_front();
-                } else {
-                        self.bits().drop_back();
-                }
         }
 
         // The blocks a from_blocks constructor takes, and what an owner's replace and extract trade in.

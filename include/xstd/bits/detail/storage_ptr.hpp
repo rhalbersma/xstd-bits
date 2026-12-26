@@ -12,7 +12,6 @@
 #include <cstddef>                                           // nullptr_t, size_t
 #include <memory>                                            // addressof
 #include <span>                                              // dynamic_extent
-#include <tuple>                                             // tie
 #include <type_traits>                                       // conditional_t, is_const_v, remove_const_t
 
 // How a view and its iterators reach storage, as std::views::all would: a pointer, or a copy of what is itself a view.
@@ -117,15 +116,7 @@ public:
         }
 
         // The same blocks, which is what two iterators into one view share.
-        [[nodiscard]] friend constexpr auto operator==(block_ptr lhs, block_ptr rhs) noexcept
-                -> bool
-        {
-                if constexpr (has_count) {
-                        return std::tie(lhs.m_data, lhs.m_count) == std::tie(rhs.m_data, rhs.m_count);
-                } else {
-                        return lhs.m_data == rhs.m_data;
-                }
-        }
+        [[nodiscard]] friend auto operator==(block_ptr const&, block_ptr const&) -> bool = default;
 
         // Never null as a pointer is: an empty span may have no address and is still a width of zero.
         [[nodiscard]] friend constexpr auto operator==(block_ptr /* ptr */, std::nullptr_t) noexcept

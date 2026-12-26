@@ -66,9 +66,6 @@ template<class S>
 constexpr bool can_clear = requires (S s) { s.clear(); };
 
 template<class S>
-constexpr bool can_pop = requires (S s) { s.pop_front(); s.pop_back(); };
-
-template<class S>
 constexpr bool can_swap = requires (S s) { s.swap(s); };
 
 template<class S>
@@ -162,12 +159,12 @@ BOOST_AUTO_TEST_CASE(AnOwnerIsRegularAndAViewIsCopyable)
 // Where the trait does not let this handle write, the member is not there to call.
 BOOST_AUTO_TEST_CASE(WritingIsGatedByTheStorageNotByThisConst)
 {
-        static_assert(can_insert<View> and can_erase<View> and can_clear<View> and can_pop<View>);
-        static_assert(can_insert<View const> and can_erase<View const> and can_clear<View const> and can_pop<View const>);
-        static_assert(can_insert<Owner> and can_swap<Owner> and has_complement<Owner> and can_pop<Owner>);
+        static_assert(can_insert<View> and can_erase<View> and can_clear<View>);
+        static_assert(can_insert<View const> and can_erase<View const> and can_clear<View const>);
+        static_assert(can_insert<Owner> and can_swap<Owner> and has_complement<Owner>);
 
-        static_assert(not can_insert<Reader> and not can_erase<Reader> and not can_clear<Reader> and not can_pop<Reader>);
-        static_assert(not can_insert<Owner const> and not can_erase<Owner const> and not can_clear<Owner const> and not can_pop<Owner const>);
+        static_assert(not can_insert<Reader> and not can_erase<Reader> and not can_clear<Reader>);
+        static_assert(not can_insert<Owner const> and not can_erase<Owner const> and not can_clear<Owner const>);
         static_assert(not can_swap<View> and not has_complement<View>);
 }
 
@@ -194,8 +191,8 @@ BOOST_AUTO_TEST_CASE(AViewWritesThroughToWhatItViews)
         BOOST_CHECK(*v.erase(v.find(7UZ)) == 9UZ);
         BOOST_CHECK(v.erase(v.find(11UZ), v.find(19UZ)) == v.find(19UZ));
         BOOST_CHECK(keys(v) == std::set<std::size_t>({3, 9, 19}));
-        v.pop_front();
-        v.pop_back();
+        v.erase(v.front());
+        v.erase(v.back());
         BOOST_CHECK(keys(v) == std::set<std::size_t>({9}) and c.test(9) and not c.test(3) and not c.test(19));
 
         v.clear();
@@ -1130,20 +1127,20 @@ BOOST_AUTO_TEST_CASE(AViewOverADescendingOwnerAscends)
 }
 
 // front() and back() leave one at a time, in the set's own order, until the set is empty.
-BOOST_AUTO_TEST_CASE(PoppingTakesFrontAndBackInTheSetsOrder)
+BOOST_AUTO_TEST_CASE(ErasingFrontOrBackDrainsInTheSetsOrder)
 {
         auto const drains = []<class Set>(Set const& s) -> void {
                 auto const order = std::vector<std::size_t>(s.begin(), s.end());
                 auto from_front  = s;
                 for (auto const k : order) {
                         BOOST_CHECK_EQUAL(static_cast<std::size_t>(from_front.front()), k);
-                        from_front.pop_front();
+                        from_front.erase(from_front.begin());
                 }
                 BOOST_CHECK(from_front.empty());
                 auto from_back = s;
                 for (auto const k : order | std::views::reverse) {
                         BOOST_CHECK_EQUAL(static_cast<std::size_t>(from_back.back()), k);
-                        from_back.pop_back();
+                        from_back.erase(std::ranges::prev(from_back.end()));
                 }
                 BOOST_CHECK(from_back.empty());
         };

@@ -93,24 +93,20 @@ auto codegen_word1_minus(std::uint64_t* lhs, std::uint64_t const* rhs)
         return ((*w >> x) & 1U) != 0;
 }
 
-// The lowest key taken and removed: a count of trailing zeros, then the lowest set bit cleared.
-// CHECK-LABEL: codegen_set1_pop_front:
+// The lowest key: a count of trailing zeros.
+// CHECK-LABEL: codegen_set1_front:
 // BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
 // BRANCH-FREE: {{^[[:space:]]+ret}}
-[[nodiscard]] auto codegen_set1_pop_front(set1* s)
+[[nodiscard]] auto codegen_set1_front(set1 const* s)
         -> std::size_t
 {
-        auto const front = s->front();
-        s->pop_front();
-        return front;
+        return s->front();
 }
 
-[[nodiscard]] auto codegen_word1_pop_front(std::uint64_t* w)
+[[nodiscard]] auto codegen_word1_front(std::uint64_t const* w)
         -> std::size_t
 {
-        auto const front = static_cast<std::size_t>(xstd::countr_zero(*w));
-        *w &= *w - 1;
-        return front;
+        return static_cast<std::size_t>(xstd::countr_zero(*w));
 }
 
 auto codegen_set2_and(set2* lhs, set2 const* rhs)
