@@ -43,20 +43,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+      - uses: rhalbersma/cpp-ci/.github/actions/apt-retry@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
 
       # The image carries CMake 3.31, below the project's floor.
-      - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+      - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
 
       - name: Install GCC
-        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
         with:
           version: "15"
           trunk: false
 
       # On both legs, for the apt.llvm.org archive that carries LLVM's own FileCheck.
       - name: Install Clang
-        uses: rhalbersma/cpp-ci/.github/actions/install-clang@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+        uses: rhalbersma/cpp-ci/.github/actions/install-clang@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
         with:
           version: "22"
           llvm_suffix: "-22"
@@ -66,7 +66,7 @@ jobs:
 
       - name: Locate the overlay triplets
         id: overlay
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-overlay@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
 
       - name: Restore vcpkg binary cache
         id: vcpkg-cache
@@ -77,10 +77,10 @@ jobs:
           restore-keys: ${{ env.VCPKG_CACHE_KEY }}
 
       - name: Check out vcpkg at the pinned commit
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
 
       - name: Install the dependencies
-        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+        uses: rhalbersma/cpp-ci/.github/actions/vcpkg-install@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
         with:
           triplet: ${{ env.TRIPLET }}
           overlay_triplets: ${{ steps.overlay.outputs.triplets }}
