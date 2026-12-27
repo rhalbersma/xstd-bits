@@ -16,7 +16,7 @@
 #include <xstd/bits/detail/range_const_reference.hpp> // fallback::range_const_reference_t, range_const_reference_t
 #include <xstd/ints/memory.hpp>                       // align_up
 #include <boost/test/unit_test.hpp>                   // BOOST_CHECK_EQUAL, BOOST_CHECK_LE, BOOST_CHECK_LT, BOOST_CHECK_THROW, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END
-#include <algorithm>                                  // all_of, any_of, count, lexicographical_compare_three_way, min, reverse
+#include <algorithm>                                  // all_of, any_of, count, lexicographical_compare_three_way, max, min, reverse
 #include <array>                                      // array
 #include <bit>                                        // popcount
 #include <bitset>                                     // bitset
@@ -51,7 +51,7 @@ constexpr auto turn_by(BB& b, std::size_t s) noexcept
         -> void
 {
         if (auto const width = b.size(); width != 0UZ) {
-                xstd::bits::detail::rotate_bools(b, 0UZ, s % width, width);
+                xstd::bits::detail::rotate_bools(b, 0UZ, s % std::ranges::max(width, 1UZ), width); // the guard alone draws C4724 at width zero
         }
 }
 

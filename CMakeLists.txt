@@ -31,6 +31,8 @@ if(NOT xstd-ints_FOUND)
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
         # Pinned to the commit xstd-ints' v0.6.0 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
         GIT_TAG adc723ddf1390599db9f1f776fab91d537ea34cc
+        # Its warnings are for its own CI to refuse: under /W4, VS 2022 calls a condition in one of its templates constant.
+        SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()

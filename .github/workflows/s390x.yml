@@ -29,7 +29,7 @@ jobs:
   s390x_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/s390x.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/s390x.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:

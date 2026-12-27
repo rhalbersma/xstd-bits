@@ -331,7 +331,12 @@ def main():
         flags = " ".join([FLAGS] + [f"/D{definition}" for definition in definitions])
         for compiler in args.compiler or COMPILERS:
             code, diagnostics = compile_on(compiler, text, flags)
-            print(f"{'pass' if code == 0 else 'FAIL'} {compiler:28} {relative}")
+            how = ""
+            if code != 0 and not diagnostics:
+                # Killed at Compiler Explorer's time limit: without code generation, every template is still instantiated.
+                code, diagnostics = compile_on(compiler, text, f"{flags} /Zs")
+                how = ", without code generation"
+            print(f"{'pass' if code == 0 else 'FAIL'} {compiler:28} {relative}{how}")
             for diagnostic in diagnostics:
                 print(f"    {diagnostic}")
             failures += code != 0

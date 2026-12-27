@@ -814,6 +814,7 @@ public:
                         if (auto const block = shr(m_blocks[0], n); block != zero) {
                                 return n + xstd::ranges::countr_zero(block);
                         }
+                        return size();
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         // Indexed, not branched: an if cost 10 instructions at -O3.
                         auto const [index, offset] = index_offset(n);
@@ -823,6 +824,7 @@ public:
                         if (index == 0 and m_blocks[1] != zero) {
                                 return bits_per_block + xstd::ranges::countr_zero(m_blocks[1]);
                         }
+                        return size();
                 } else {
                         // No offset != 0 guard: >> 0 is the identity.
                         auto const [index, offset] = index_offset(n);
@@ -832,7 +834,6 @@ public:
                         // An empty rest counts its every digit, at or past size(), which the min folds back.
                         return std::ranges::min(((index + 1UZ) * bits_per_block) + xstd::ranges::countr_zero(blocks().subspan(index + 1UZ)), size());
                 }
-                return size();
         }
 
         // A mask over n's own block, not a scan from n + 1: ~1 << offset is defined at every offset, so no end guard.
@@ -1550,23 +1551,25 @@ private:
                         std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
                         // Where the other holds no key, op either leaves a block as it is or clears it.
-                        auto const keeps  = op(ones, zero) == ones;
-                        auto const shared = std::ranges::min(num_blocks(), other.num_blocks());
-                        if constexpr (is_trimmed) {
-                                if (not keeps) {
-                                        m_blocks.resize(shared, zero);
-                                }
+                        constexpr auto keeps = op(ones, zero) == ones;
+                        auto const shared    = std::ranges::min(num_blocks(), other.num_blocks());
+                        if constexpr (is_trimmed and not keeps) {
+                                m_blocks.resize(shared, zero);
                         }
-                        auto const head = blocks().first(shared);
-                        auto const tail = blocks().subspan(shared);
+                        auto const head                  = blocks().first(shared);
+                        [[maybe_unused]] auto const tail = blocks().subspan(shared);
                         if constexpr (has_stored_count) {
-                                if (keeps and other.stored_count() == 0UZ) {
-                                        return *this;
+                                if constexpr (keeps) {
+                                        if (other.stored_count() == 0UZ) {
+                                                return *this;
+                                        }
                                 }
                                 // The tail's keys, from whichever of the two parts has the fewer blocks to count.
                                 auto kept = 0UZ;
-                                if (keeps and not tail.empty()) {
-                                        kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+                                if constexpr (keeps) {
+                                        if (not tail.empty()) {
+                                                kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+                                        }
                                 }
                                 std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
                                         auto const block = op(lhs, rhs);
@@ -1579,7 +1582,7 @@ private:
                         }
                         if constexpr (is_trimmed) {
                                 trim();
-                        } else if (not keeps) {
+                        } else if constexpr (not keeps) {
                                 std::ranges::fill(tail, zero);
                         }
                 }

@@ -39,13 +39,15 @@ constexpr auto bit_shift_right(R&& r, std::ranges::range_difference_t<R> n) noex
         auto const z = static_cast<std::size_t>(last - first);
         auto const m = static_cast<std::size_t>(n);
         // A window over all of its storage takes the storage's own shift, as a whole sequence does.
-        if constexpr (requires { c <<= m; }) {
-                if (bits::detail::whole_sequence<R> or (s == 0UZ and z == c.size())) {
-                        c <<= m;
-                        return {first + n, last};
-                }
+        if constexpr (not requires { c <<= m; }) {
+                bits::detail::shift_up(c, s, z, m);
+        } else if constexpr (bits::detail::whole_sequence<R>) {
+                c <<= m;
+        } else if (s == 0UZ and z == c.size()) {
+                c <<= m;
+        } else {
+                bits::detail::shift_up(c, s, z, m);
         }
-        bits::detail::shift_up(c, s, z, m);
         return {first + n, last};
 }
 
