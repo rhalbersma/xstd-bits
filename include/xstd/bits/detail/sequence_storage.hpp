@@ -29,6 +29,18 @@ template<reads_bools R>
         }
 }
 
+// Whether len bools from pos are all that a sequence's storage of size bools holds, as a whole sequence's always are.
+template<reads_bools R>
+[[nodiscard]] constexpr auto spans_storage([[maybe_unused]] std::size_t pos, [[maybe_unused]] std::size_t len, [[maybe_unused]] std::size_t size) noexcept
+        -> bool
+{
+        if constexpr (whole_sequence<R>) {
+                return true;
+        } else {
+                return pos == 0UZ and len == size;
+        }
+}
+
 // The storage under one of our sequences, as the algorithms that write it reach it.
 template<class R>
 using bits_t = std::remove_cvref_t<decltype(storage_access::bits(std::declval<R&>()))>;

@@ -10,7 +10,7 @@
 #include <xstd/bits/detail/blit.hpp>                          // shift_up
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
-#include <xstd/bits/detail/sequence_storage.hpp>              // first_position, whole_sequence, writable_bools
+#include <xstd/bits/detail/sequence_storage.hpp>              // first_position, spans_storage, writable_bools
 #include <cassert>                                            // assert
 #include <cstddef>                                            // size_t
 #include <iterator>                                           // iter_difference_t
@@ -40,7 +40,7 @@ constexpr auto bit_shift_right(R&& r, std::ranges::range_difference_t<R> n) noex
         auto const m = static_cast<std::size_t>(n);
         // A window over all of its storage takes the storage's own shift, as a whole sequence does.
         if constexpr (requires { c <<= m; }) {
-                if ((s == 0UZ and z == c.size()) or bits::detail::whole_sequence<R>) {
+                if (bits::detail::spans_storage<R>(s, z, c.size())) {
                         c <<= m;
                         return {first + n, last};
                 }

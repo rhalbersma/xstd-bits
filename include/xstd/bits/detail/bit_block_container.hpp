@@ -1505,18 +1505,22 @@ private:
                         std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
                         // Where the other holds no key, op either leaves a block as it is or clears it.
-                        auto const keeps  = op(ones, zero) == ones;
-                        auto const shared = std::ranges::min(num_blocks(), other.num_blocks());
-                        auto const head   = blocks().first(shared);
-                        auto const tail   = blocks().subspan(shared);
+                        constexpr auto keeps             = op(ones, zero) == ones;
+                        auto const shared                = std::ranges::min(num_blocks(), other.num_blocks());
+                        auto const head                  = blocks().first(shared);
+                        [[maybe_unused]] auto const tail = blocks().subspan(shared);
                         if constexpr (has_stored_count) {
-                                if (other.stored_count() == 0UZ and keeps) {
-                                        return *this;
+                                if constexpr (keeps) {
+                                        if (other.stored_count() == 0UZ) {
+                                                return *this;
+                                        }
                                 }
                                 // The tail's keys, from whichever of the two parts has the fewer blocks to count.
                                 auto kept = 0UZ;
-                                if (not tail.empty() and keeps) {
-                                        kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+                                if constexpr (keeps) {
+                                        if (not tail.empty()) {
+                                                kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+                                        }
                                 }
                                 std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
                                         auto const block = op(lhs, rhs);
@@ -1527,7 +1531,7 @@ private:
                         } else {
                                 std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), op);
                         }
-                        if (not keeps) {
+                        if constexpr (not keeps) {
                                 std::ranges::fill(tail, zero);
                         }
                 }
