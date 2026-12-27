@@ -1773,12 +1773,12 @@ namespace {
 using trimmed = xstd::bits::detail::set_bits_t<std::vector<std::uint8_t>>;
 
 // A set's storage holding the positions a model holds, each inserted as a key is.
-[[nodiscard]] auto trimmed_from(std::vector<bool> const& model)
+[[nodiscard]] auto trimmed_from(model const& m)
         -> trimmed
 {
         auto nrv = trimmed();
-        for (auto const n : std::views::iota(0UZ, model.size())) {
-                if (model[n]) {
+        for (auto const n : std::views::iota(0UZ, m.size())) {
+                if (m[n]) {
                         nrv.growing_insert(n);
                 }
         }
