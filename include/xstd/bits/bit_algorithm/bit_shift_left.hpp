@@ -38,12 +38,7 @@ constexpr auto bit_shift_left(R&& r, std::ranges::range_difference_t<R> n) noexc
         auto const s = bits::detail::first_position(r);
         auto const z = static_cast<std::size_t>(last - first);
         auto const m = static_cast<std::size_t>(n);
-        // A window over all of its storage takes the storage's own shift, as a whole sequence does.
-        if constexpr (not requires { c >>= m; }) {
-                bits::detail::shift_down(c, s, z, m);
-        } else if constexpr (bits::detail::whole_sequence<R>) {
-                c >>= m;
-        } else if (s == 0UZ and z == c.size()) {
+        if constexpr (bits::detail::whole_sequence<R> and requires { c >>= m; }) {
                 c >>= m;
         } else {
                 bits::detail::shift_down(c, s, z, m);

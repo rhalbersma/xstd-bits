@@ -443,6 +443,13 @@ constexpr auto shift_down(Bits&& c, std::size_t s, std::size_t len, std::size_t 
 {
         using bits_type  = std::remove_cvref_t<Bits>;
         using block_type = bits_type::block_type;
+        // A window over all of its storage takes the storage's own shift.
+        if constexpr (requires { c >>= n; }) {
+                if (s == 0UZ and len == c.size()) {
+                        c >>= n;
+                        return;
+                }
+        }
         if (len <= bits_type::bits_per_block) {
                 update_short(c, s, len, [=](block_type block) -> block_type { return shr(block, n); });
         } else {
@@ -458,6 +465,13 @@ constexpr auto shift_up(Bits&& c, std::size_t s, std::size_t len, std::size_t n)
 {
         using bits_type  = std::remove_cvref_t<Bits>;
         using block_type = bits_type::block_type;
+        // A window over all of its storage takes the storage's own shift.
+        if constexpr (requires { c <<= n; }) {
+                if (s == 0UZ and len == c.size()) {
+                        c <<= n;
+                        return;
+                }
+        }
         if (len <= bits_type::bits_per_block) {
                 update_short(c, s, len, [=](block_type block) -> block_type { return shl(block, n); });
         } else {

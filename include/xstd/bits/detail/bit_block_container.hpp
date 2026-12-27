@@ -1488,6 +1488,50 @@ public:
         }
 
 private:
+        // The keys past the first shared blocks, from whichever of the two parts has the fewer blocks to count.
+        [[nodiscard]] constexpr auto count_past(std::size_t shared) const noexcept
+                -> std::size_t
+                requires has_stored_count
+        {
+                auto const head = blocks().first(shared);
+                auto const tail = blocks().subspan(shared);
+                if (tail.empty()) {
+                        return 0UZ;
+                }
+                return tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+        }
+
+        // combine over the blocks both have at run time, counting the keys it leaves where a count is stored.
+        template<class Op>
+        constexpr auto combine_shared(bit_block_container const& other, Op op) noexcept
+                -> void
+        {
+                // Where the other holds no key, op either leaves a block as it is or clears it.
+                constexpr auto keeps = op(ones, zero) == ones;
+                auto const shared    = std::ranges::min(num_blocks(), other.num_blocks());
+                auto const head      = blocks().first(shared);
+                if constexpr (has_stored_count) {
+                        auto kept = 0UZ;
+                        if constexpr (keeps) {
+                                if (other.stored_count() == 0UZ) {
+                                        return;
+                                }
+                                kept = count_past(shared);
+                        }
+                        std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
+                                auto const block = op(lhs, rhs);
+                                kept += static_cast<std::size_t>(xstd::popcount(block));
+                                return block;
+                        });
+                        store_count(kept);
+                } else {
+                        std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), op);
+                }
+                if constexpr (not keeps) {
+                        std::ranges::fill(blocks().subspan(shared), zero);
+                }
+        }
+
         // The compound operators' one kernel: unrolled at one and two blocks, else the iterator form GCC vectorizes.
         template<class Op>
         constexpr auto combine(bit_block_container const& other [[maybe_unused]], Op op [[maybe_unused]]) noexcept
@@ -1504,36 +1548,7 @@ private:
                 } else if constexpr (has_static_size and N != 0) {
                         std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
-                        // Where the other holds no key, op either leaves a block as it is or clears it.
-                        constexpr auto keeps             = op(ones, zero) == ones;
-                        auto const shared                = std::ranges::min(num_blocks(), other.num_blocks());
-                        auto const head                  = blocks().first(shared);
-                        [[maybe_unused]] auto const tail = blocks().subspan(shared);
-                        if constexpr (has_stored_count) {
-                                if constexpr (keeps) {
-                                        if (other.stored_count() == 0UZ) {
-                                                return *this;
-                                        }
-                                }
-                                // The tail's keys, from whichever of the two parts has the fewer blocks to count.
-                                auto kept = 0UZ;
-                                if constexpr (keeps) {
-                                        if (not tail.empty()) {
-                                                kept = tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
-                                        }
-                                }
-                                std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
-                                        auto const block = op(lhs, rhs);
-                                        kept += static_cast<std::size_t>(xstd::popcount(block));
-                                        return block;
-                                });
-                                store_count(kept);
-                        } else {
-                                std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), op);
-                        }
-                        if constexpr (not keeps) {
-                                std::ranges::fill(tail, zero);
-                        }
+                        combine_shared(other, op);
                 }
                 return *this;
         }
