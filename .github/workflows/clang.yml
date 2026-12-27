@@ -30,7 +30,7 @@ jobs:
   clang_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
     with:
       reduce_on_pr: true
 
@@ -39,7 +39,7 @@ jobs:
   clang_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
     with:
       tiers: stable
       build_types: Release

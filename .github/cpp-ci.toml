@@ -9,8 +9,8 @@
 
 prefix = "XSTD_BITS"
 copyright = "2014-2026"
-pin = "bcaca720b5fc6b3105c638f1580e0d487fd4fd43"
-release = "v0.27.0"
+pin = "b8a8812cefbdab8185d009dacaa2e5d63ddc68ac"
+release = "v0.27.1"
 
 [readme]
 repository = "rhalbersma/xstd-bits"

@@ -67,7 +67,7 @@ by what a user of the library meets. The numbers are this repository's pull requ
   libstdc++'s packed `vector<bool>`, and libc++'s, which carries his word-wise algorithms, exploits it. His 2012 ratios
   stand beside today's, and `bit_vector` is retested through the standard algorithms and through the `bit_` ones.
 - Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
-- CI runs cpp-ci v0.27.0, which leaves out a test whose every input is what it was when the test last passed. The
+- CI runs cpp-ci v0.27.1, which leaves out a test whose every input is what it was when the test last passed. The
   weekly run on `main` still builds and runs them all.
 
 ## 0.4.0 (2026-12-25)

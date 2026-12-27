@@ -72,6 +72,7 @@ AllowShortLoopsOnASingleLine: false
 
 SortIncludes: Never
 AlignAfterOpenBracket: BlockIndent
+AlignOperands: AlignAfterOperator
 SeparateDefinitionBlocks: Always
 BreakInheritanceList: AfterColon
 BreakConstructorInitializers: BeforeComma
