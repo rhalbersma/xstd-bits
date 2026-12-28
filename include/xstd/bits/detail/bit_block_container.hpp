@@ -1816,19 +1816,24 @@ private:
                 return {std::forward<decltype(self)>(self).m_blocks[index], shl(unit, offset)};
         }
 
+        // Trimmed storage only grows, into blocks that hold nothing, and never keeps a width to write back.
+        constexpr auto resize_to(std::size_t n, bool value [[maybe_unused]])
+                -> void
+                requires is_resizable and is_trimmed
+        {
+                check_capacity(n);
+                assert(not value);
+                if (auto const count = blocks_for(n); num_blocks() < count) {
+                        m_blocks.resize(count, zero);
+                }
+        }
+
         // The growth itself, over a width already known to be one this storage can count.
         constexpr auto resize_to(std::size_t n, bool value)
                 -> void
-                requires is_resizable
+                requires is_resizable and (not is_trimmed)
         {
                 check_capacity(n);
-                if constexpr (is_trimmed) {
-                        assert(not value);
-                        if (auto const count = blocks_for(n); num_blocks() < count) {
-                                m_blocks.resize(count, zero);
-                        }
-                        return;
-                }
                 // Positions [n, size()) leave and [size(), n) arrive holding value, counted once the growth succeeds.
                 auto const kept    = std::ranges::min(n, size());
                 auto const leaving = counted_in(kept, size() - kept);
