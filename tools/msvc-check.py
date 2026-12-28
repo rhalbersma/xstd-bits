@@ -297,7 +297,8 @@ def compile_on(compiler, source, flags):
                 raise
             time.sleep(delay)
     diagnostics = [line.get("text", "") for line in result.get("stderr", []) + result.get("stdout", [])]
-    return result.get("code"), [text for text in diagnostics if "warning" in text or "error" in text]
+    # D9025 only says that /MDd replaces the /MD Compiler Explorer passes first.
+    return result.get("code"), [text for text in diagnostics if ("warning" in text or "error" in text) and "D9025" not in text]
 
 
 def main():
@@ -336,6 +337,10 @@ def main():
                 # Killed at Compiler Explorer's time limit: without code generation, every template is still instantiated.
                 code, diagnostics = compile_on(compiler, text, f"{flags} /Zs")
                 how = ", without code generation"
+                if code != 0 and not diagnostics:
+                    # MSVC's checked iterators slow constant evaluation: the release ones leave their checks to CI.
+                    code, diagnostics = compile_on(compiler, text, f"{flags} /Zs".replace("/MDd", "/MD"))
+                    how += " or the debug runtime"
             print(f"{'pass' if code == 0 else 'FAIL'} {compiler:28} {relative}{how}")
             for diagnostic in diagnostics:
                 print(f"    {diagnostic}")
