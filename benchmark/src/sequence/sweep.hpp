@@ -266,8 +266,11 @@ auto keep(subject<C>& s, Result const& result)
         if constexpr (requires { result - s.first(); }) {
                 benchmark::DoNotOptimize(static_cast<std::ptrdiff_t>(result - s.first()));
         } else if constexpr (requires { result.value; }) {
-                auto value = result.value;
-                benchmark::DoNotOptimize(value);
+                keep(s, result.value);
+        } else if constexpr (requires { result.has_value(); }) {
+                // Two parts: an optional written in pieces and read back whole stalls for longer than a short fold takes.
+                keep(s, result.has_value());
+                keep(s, result.value_or({}));
         } else if constexpr (requires { result.in1; result.in2; }) {
                 keep(s, result.in1);
         } else if constexpr (requires { result.in; }) {
