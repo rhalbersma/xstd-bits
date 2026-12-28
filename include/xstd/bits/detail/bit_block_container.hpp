@@ -1170,21 +1170,14 @@ public:
                 resize_to(n, value);
         }
 
-        // Widen to the other's largest element, not its size(); a static width has nothing to widen.
+        // Room for the other's largest key, which its last block holds; a static width or no capacity has none to make.
         constexpr auto grow_to_admit(bit_block_container const& other [[maybe_unused]]) noexcept(not is_resizable)
                 -> void
+                requires is_trimmed or has_zero_capacity or (not is_resizable)
         {
                 if constexpr (is_trimmed) {
-                        // The other's last block holds its largest element.
                         if (auto const n = other.num_blocks(); num_blocks() < n) {
                                 m_blocks.resize(n, zero);
-                        }
-                } else if constexpr (is_resizable) {
-                        if (other.size() <= this->size() or not other.any()) {
-                                return;
-                        }
-                        if (auto const n = other.exclusive_find_prev(other.size()) + 1UZ; n > this->size()) {
-                                resize_to(n, false);
                         }
                 }
         }

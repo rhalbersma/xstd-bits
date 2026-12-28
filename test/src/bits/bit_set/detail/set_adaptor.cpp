@@ -887,6 +887,17 @@ BOOST_AUTO_TEST_CASE(OrderingAcrossWidthsComparesBlocks)
         BOOST_CHECK(wide({1UZ}) < narrow({1UZ, 5UZ}));
 }
 
+// Over descending keys the longer storage holds the higher key, so it is the greater whatever lies below.
+BOOST_AUTO_TEST_CASE(DescendingOrderingAcrossWidthsTurnsOnTheHighestKey)
+{
+        using X           = xstd::basic_bit_set<std::size_t, std::vector<std::size_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<>>;
+        auto const narrow = X{1UZ, 5UZ, 59UZ};
+        auto const wide   = X{280UZ};
+        BOOST_CHECK((narrow <=> wide) == std::strong_ordering::less);
+        BOOST_CHECK((wide <=> narrow) == std::strong_ordering::greater);
+        BOOST_CHECK((wide <=> narrow) == std::lexicographical_compare_three_way(wide.begin(), wide.end(), narrow.begin(), narrow.end()));
+}
+
 // The four compound operators blockwise: intersection and difference never widen, union does, and all of them trim.
 BOOST_AUTO_TEST_CASE(TheCompoundOperatorsAcrossWidthsWorkOnBlocks)
 {
