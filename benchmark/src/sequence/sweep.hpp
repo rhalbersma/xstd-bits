@@ -268,7 +268,7 @@ auto keep(subject<C>& s, Result const& result)
         } else if constexpr (requires { result.value; }) {
                 keep(s, result.value);
         } else if constexpr (requires { result.has_value(); }) {
-                // Two parts: an optional written in pieces and read back whole stalls for longer than a short fold takes.
+                // Two parts, as an optional written in pieces and read back whole stalls for longer than a short fold.
                 keep(s, result.has_value());
                 keep(s, result.value_or({}));
         } else if constexpr (requires { result.in1; result.in2; }) {
