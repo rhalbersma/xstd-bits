@@ -44,9 +44,8 @@ template<bit_block_container_type Bits>
                 }
                 if (x.num_blocks() < y.num_blocks()) {
                         return not y.any_block_set(x.num_blocks(), y.num_blocks());
-                } else {
-                        return not x.any_block_set(y.num_blocks(), x.num_blocks());
                 }
+                return not x.any_block_set(y.num_blocks(), x.num_blocks());
         }
 }
 

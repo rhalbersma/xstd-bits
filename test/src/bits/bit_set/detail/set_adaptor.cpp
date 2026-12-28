@@ -16,6 +16,7 @@
 #include <xstd/bits/bit_algorithm/bit_includes.hpp>    // bit_includes
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp>  // bit_intersects
 #include <xstd/bits/bit_concepts/bit_mask_mapping.hpp> // bit_mask_mapping
+#include <xstd/bits/bit_ranges/from_blocks.hpp>        // from_blocks
 #include <xstd/bits/bit_set.hpp>                       // erase_if
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>         // basic_bit_fixed_set, bit_fixed_set
 #include <xstd/bits/bit_set/bit_flag_mapping.hpp>      // bit_flag_mapping
@@ -734,7 +735,7 @@ namespace {
         -> std::size_t
 {
         constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<std::size_t>::digits);
-        return (key / digits + 1UZ) * digits;
+        return ((key / digits) + 1UZ) * digits;
 }
 
 } // namespace
@@ -782,7 +783,7 @@ BOOST_AUTO_TEST_CASE(EndOutlivesInsertionAndErasure)
                 BOOST_CHECK(s.begin() == last);
         };
         survives(xstd::bit_set{3UZ, 7UZ});
-        survives(xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<std::size_t>>());
+        survives(xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>, std::dynamic_extent, xstd::bit_key_mapping<std::size_t>, std::greater<>>());
         survives(xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 101>{3UZ});
 }
 
