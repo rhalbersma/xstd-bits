@@ -59,7 +59,7 @@ API = "https://godbolt.org/api/compiler/{}/compile"
 COMPILERS = ["vcpp_v19_44_VS17_14_x64", "vcpp_v19_latest_x64"]
 
 # The ladder's Debug build: CMake's MSVC defaults, the test suite's warnings and /WX, and its MSVC-only definition.
-FLAGS = "/std:c++latest /W4 /WX /permissive- /bigobj /EHsc /Zc:inline /Od /c /D_SCL_SECURE_NO_WARNINGS"
+FLAGS = "/std:c++latest /MDd /W4 /WX /permissive- /bigobj /EHsc /Zc:inline /Od /c /D_SCL_SECURE_NO_WARNINGS"
 
 # Clang as MSVC 19.44 under those flags: its version, exceptions, traditional preprocessor and standard library.
 CLANG_AS_MSVC = [

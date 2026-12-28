@@ -81,11 +81,11 @@ template<class Bits>
         if (first == last or head != block_type{}) {
                 return head == block_type{} ? len : std::ranges::min(static_cast<std::size_t>(xstd::ranges::countr_zero(head)), len);
         }
-        auto const rest  = blocks.subspan(first + 1UZ, last - first);
-        auto const split = std::ranges::partition_point(rest.first(rest.size() - 1UZ), [&](block_type block) -> bool { return block == flip; });
-        auto const i     = static_cast<std::size_t>(split - rest.begin());
-        auto const block = static_cast<block_type>(rest[i] ^ flip);
-        return std::ranges::min(((first + 1UZ + i) * digits) + xstd::ranges::countr_zero(block) - n, len);
+        auto const middle = blocks.subspan(first + 1UZ, last - first - 1UZ);
+        auto const split  = std::ranges::partition_point(middle, [&](block_type block) -> bool { return block == flip; });
+        auto const i      = first + 1UZ + static_cast<std::size_t>(split - middle.begin());
+        auto const block  = static_cast<block_type>(blocks[i] ^ flip);
+        return std::ranges::min((i * digits) + xstd::ranges::countr_zero(block) - n, len);
 }
 
 // The last of the len positions from n that holds value, counted from n, or len where none does.
