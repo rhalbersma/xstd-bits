@@ -16,8 +16,8 @@
 #include <ranges>                   // iota
 #include <string>                   // string
 #include <tuple>                    // tuple_size, tuple_size_v
-#include <type_traits>              // is_void_v
-#include <utility>                  // forward
+#include <type_traits>              // is_void_v, remove_pointer_t
+#include <utility>                  // declval, forward
 #include <vector>                   // vector
 
 // One harness for every bit_ algorithm, against the standard one over each container and dynamic_bitset's own member.
@@ -299,15 +299,18 @@ auto time(benchmark::State& state, Pattern pattern, input policy, Body body)
         }
 }
 
+// What registering a benchmark returns, whose name differs between versions of the library.
+using registered_benchmark = std::remove_pointer_t<decltype(benchmark::RegisterBenchmark(std::string(), std::declval<void (*)(benchmark::State&)>()))>;
+
 // Widths of one block, a short run and Hinnant's 100,000, each from a block boundary and from three past one.
-inline auto shapes(benchmark::internal::Benchmark* b)
+inline auto shapes(registered_benchmark* b)
         -> void
 {
         b->ArgsProduct({{64, 1'000, 100'000}, {0, 3}});
 }
 
 // dynamic_bitset's members take the whole container, so they run from a block boundary only.
-inline auto whole_shapes(benchmark::internal::Benchmark* b)
+inline auto whole_shapes(registered_benchmark* b)
         -> void
 {
         b->ArgsProduct({{64, 1'000, 100'000}, {0}});
@@ -315,14 +318,14 @@ inline auto whole_shapes(benchmark::internal::Benchmark* b)
 
 template<class C, class Pattern, class Body>
 auto add(std::string const& name, char const* column, Pattern pattern, input policy, Body body)
-        -> benchmark::internal::Benchmark*
+        -> registered_benchmark*
 {
         return benchmark::RegisterBenchmark(name + "/" + column, [=](benchmark::State& state) -> void { time<C>(state, pattern, policy, body); });
 }
 
 // The standard algorithm over bytes, vector<bool> and bit_vector, and the bit_ one over bit_vector.
 template<class Forms, class Pattern, class Body>
-auto compare(std::string const& name, Pattern pattern, input policy, Body body, void (*widths)(benchmark::internal::Benchmark*) = shapes)
+auto compare(std::string const& name, Pattern pattern, input policy, Body body, void (*widths)(registered_benchmark*) = shapes)
         -> void
 {
         auto const standard = [=](auto& s) -> decltype(auto) { return body(Forms::standard, s); };
