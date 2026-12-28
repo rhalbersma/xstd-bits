@@ -17,7 +17,7 @@
 
 namespace xstd::ranges {
 
-// std::ranges::fold_left_first_with_iter(r, f), as in_value_result: libc++ 22 declares no alias of the standard's for it.
+// std::ranges::fold_left_first_with_iter(r, f), as an in_value_result, for which libc++ 22 lacks the alias.
 template<class R, class F>
         requires (bits::detail::reads_keys<R> or bits::detail::reads_bools<R>) and bits::detail::left_foldable<F, std::ranges::range_value_t<R const>, std::ranges::range_value_t<R const>>
 [[nodiscard]] constexpr auto bit_fold_left_first_with_iter(R&& r, F f)

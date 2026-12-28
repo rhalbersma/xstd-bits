@@ -6,14 +6,16 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_FOLD_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_FOLD_HPP
 
-#include <xstd/bits/bit_algorithm/detail/walk.hpp> // walk, walk_after_first
-#include <concepts>                                // assignable_from, convertible_to, copy_constructible, invocable, movable
-#include <functional>                              // invoke
-#include <iterator>                                // prev
-#include <optional>                                // nullopt, optional
-#include <ranges>                                  // begin, empty, end, range_value_t
-#include <type_traits>                             // decay_t, invoke_result_t
-#include <utility>                                 // move
+#include <xstd/bits/bit_algorithm/detail/count.hpp> // count_true
+#include <xstd/bits/bit_algorithm/detail/walk.hpp>  // walk, walk_after_first
+#include <xstd/bits/detail/ownership.hpp>           // reads_bools
+#include <concepts>                                 // assignable_from, convertible_to, copy_constructible, integral, invocable, movable, same_as
+#include <functional>                               // bit_xor, invoke, plus
+#include <iterator>                                 // prev
+#include <optional>                                 // nullopt, optional
+#include <ranges>                                   // begin, empty, end, range_value_t
+#include <type_traits>                              // decay_t, invoke_result_t
+#include <utility>                                  // move
 
 namespace xstd::bits::detail {
 
@@ -31,11 +33,19 @@ using left_fold_t = std::decay_t<std::invoke_result_t<F&, T, V>>;
 template<class F, class T, class V>
 using right_fold_t = std::decay_t<std::invoke_result_t<F&, V, T>>;
 
+// Folds of bools that a count answers: a sum adds one for every true, and an exclusive or flips with each.
+template<class R, class U, class F>
+concept folds_by_count = reads_bools<R const&> and std::integral<U> and (std::same_as<F, std::plus<>> or std::same_as<F, std::bit_xor<>>);
+
 // f folded from init over r's elements by value, in r's order, or Reverse against it with f's arguments swapped.
 template<bool Reverse, class U, class R, class T, class F>
 [[nodiscard]] constexpr auto fold(R const& r, T init, F& f)
         -> U
 {
+        if constexpr (std::integral<T> and folds_by_count<R, U, F>) {
+                auto const count = count_true(r);
+                return static_cast<U>(f(static_cast<U>(init), static_cast<U>(std::same_as<F, std::plus<>> ? count : count % 2UZ)));
+        }
         U acc  = std::move(init);
         auto g = [&](auto x) -> void {
                 if constexpr (Reverse) {
@@ -67,6 +77,9 @@ template<bool Reverse, class U, class R, class F>
 {
         if (std::ranges::empty(r)) {
                 return std::nullopt;
+        }
+        if constexpr (folds_by_count<R, U, F>) {
+                return std::optional<U>(fold<Reverse, U>(r, U{}, f));
         }
         U acc  = first_walked<Reverse>(r);
         auto g = [&](auto x) -> void {

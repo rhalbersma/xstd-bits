@@ -17,7 +17,7 @@
 
 namespace xstd::ranges {
 
-// std::ranges::partial_sort_copy(r, result), a block at a time: the least of r fill result, its falses before its trues.
+// std::ranges::partial_sort_copy(r, result), a block at a time: r's least fill result, falses first.
 template<bits::detail::reads_bools R1, bits::detail::writable_bools R2>
 constexpr auto bit_partial_sort_copy(R1&& r, R2&& result) noexcept
         -> std::ranges::partial_sort_copy_result<std::ranges::borrowed_iterator_t<R1>, std::ranges::borrowed_iterator_t<R2>>

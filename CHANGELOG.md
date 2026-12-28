@@ -4,6 +4,64 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
+  element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
+- `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_partition_point` halve the blocks where they scanned
+  them: over 100,000 bits they are up to 23 times as fast.
+- `bit_transform`, the containers' compound operators and the set operations combine whole blocks through
+  `std::transform`, which GCC vectorizes: a transform of 100,000 bits drops from 2.0 to 0.25 µs under GCC.
+- `bit_disjoint`, `bit_intersects`, `bit_includes`, `bit_all_of`, `bit_any_of`, `bit_none_of`, `bit_contains` and the
+  searches test sixteen blocks at a time, which GCC and Clang vectorize.
+- A fold by `std::plus` or `std::bit_xor` is a count.
+- `bit_sample` and `bit_shuffle` draw one random number for every two decisions and all but never divide, and
+  `bit_sample` over a range takes no branch per `bool`: a sample from 100,000 bits takes about 0.4 ms under GCC, where
+  libstdc++'s takes 0.65 ms, and 0.6 ms under Clang, where libc++'s takes 3.1 ms.
+- One- and two-block arrays run every algorithm a block at a time in straight-line code.
+- A window of at most one block, of any container, takes a short path in the algorithms, with no loop over blocks.
+- [Every algorithm, timed](doc/sweep.md) times each of the 101 against the fastest standard form.
+- `bit_rotate` turns bits as libc++ turns `vector<bool>`: the shorter side swaps into place, or waits in a 64-block
+  buffer while the longer side moves over it, and a range within one block turns by two shifts. Hinnant's rotate of
+  100,000 bits by a quarter drops from 9.85 to 0.58 µs under Clang, against libc++'s 1.91 µs, and to 0.71 µs under
+  GCC. `bit_valarray`'s `cshift` turns the same way.
+- `xstd::ranges::bit_equal` and `bit_mismatch` over two whole containers, and the containers' `<=>`, find their first
+  differing block with `memcmp` and grouped scans rather than one block at a time: over 100,000 bits each drops from
+  0.36–0.50 to 0.12–0.14 µs, level with `memcmp`.
+- `bit_find`, `bit_find_last` and `bit_count` over a window read its blocks as stored, and the searches test eight
+  blocks at a time, so the compiler vectorizes them: a find over 100,000 bits drops from 0.84 to 0.11 µs.
+- `bit_swap_ranges` trades whole blocks as stored, and where each block of one side straddles two of the other,
+  combines a chunk of them at a time: 3.2 µs falls to 0.34 µs where the blocks line up and to 0.68 µs where they
+  straddle.
+- `bit_copy`, `bit_copy_backward`, `bit_move`, `bit_move_backward`, `bit_shift_left` and `bit_shift_right` write whole
+  blocks in one pass, each built from the two source blocks it straddles, and pass overlapping blocks through a chunk
+  read whole first. `bit_reverse` and `bit_reverse_copy` reverse whole blocks: a reverse of 100,000 bits drops from
+  5.6 to 1.4 µs.
+- `bit_equal`, `bit_mismatch` and `bit_lexicographical_compare_three_way` over windows compare blocks as stored, eight
+  at a time: an equal over 100,000 bits drops from 3.6 to 0.17 µs under Clang.
+- `bit_search` tests a block's worth of starting positions at once, from 311 to 12.5 µs, and `bit_search_n` skips the
+  blocks with no aligned lane a run would need, from 209 to 0.19 µs.
+- Where whole blocks line up, the copies hand the middle to `std::ranges::copy` and the comparisons to
+  `std::ranges::equal`, over stretches that double, so the standard libraries' `memmove` and `memcmp` run it: a copy of
+  100,000 bits drops from 0.19 to 0.09 µs and an equal from 0.18 to 0.13 µs, level with `boost::dynamic_bitset`.
+- A copy or shift within one container by less than a word moves its blocks in one loop at a constant offset, which
+  vectorizes: `bit_shift_right` by 37 of 100,000 bits drops from 0.82 to 0.21 µs under Clang. Insertion and erasure
+  move their gaps, and `bit_for_each` and its kin walk their windows, a whole block at a time between masked ends.
+- The bit sets' `<<=` and `>>=` by less than a word build each block from itself and its neighbour, which vectorizes:
+  `<<= 37` over 100,000 bits drops from 0.57 to 0.31 µs under Clang.
+- `any`, `all` and `none` over a window mask its two end blocks and hand the blocks between to `std::ranges::any_of`:
+  over 100,000 bits, from 1.2–2.2 to 0.33–0.50 µs.
+- `bit_equal` over aligned windows compares every whole block in one `std::ranges::equal`, and a copy or comparison
+  that ends where both containers end takes the last block as stored, its unused bits being clear on both sides: over
+  100,000 bits, `bit_equal` drops from 125 to 110 ns and `bit_copy` from 88 to 80 ns, level with `boost::dynamic_bitset`.
+- Hinnant's benchmark reports median times at x86-64-v4, libstdc++ built by GCC and libc++ by Clang, and
+  retests his two claims at x86-64-v2, his 2012 machine's level, and at x86-64-v4: the generic algorithms pessimize
+  libstdc++'s packed `vector<bool>`, and libc++'s, which carries his word-wise algorithms, exploits it. His 2012 ratios
+  stand beside today's, and `bit_vector` is retested through the standard algorithms and through the `bit_` ones.
+- Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
+- CI runs cpp-ci v0.27.1, which leaves out a test whose every input is what it was when the test last passed. The
+  weekly run on `main` still builds and runs them all.
+
 ## 0.4.0 (2026-12-25)
 
 ### The sets

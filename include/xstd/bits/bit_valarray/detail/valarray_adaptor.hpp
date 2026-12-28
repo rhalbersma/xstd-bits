@@ -21,9 +21,10 @@
 #include <xstd/bits/detail/borrowed_bits.hpp>                   // borrowed_bits
 #include <xstd/bits/detail/from_blocks.hpp>                     // from_blocks, from_blocks_t
 #include <xstd/bits/detail/ownership.hpp>                       // owned_storage, storage, storage_access, valarray_reading_tag, window
+#include <xstd/bits/detail/rotate.hpp>                          // rotate_bools
 #include <xstd/bits/detail/sequence_adaptor.hpp>                // sequence_adaptor
 #include <xstd/misc/type_traits/empty_base_type.hpp>            // empty_base_type
-#include <algorithm>                                            // copy
+#include <algorithm>                                            // copy, max
 #include <cassert>                                              // assert
 #include <cstddef>                                              // size_t
 #include <initializer_list>                                     // initializer_list
@@ -481,11 +482,10 @@ public:
                 -> Derived
         {
                 auto nrv = self();
-                if (n >= 0) {
-                        nrv.m_bits.rotate(static_cast<std::size_t>(n));
-                } else if (size() != 0UZ) {
-                        nrv.m_bits.rotate(size() - (valarray::magnitude(n) % size()));
-                }
+                // An empty array turns modulo 1, not 0, which MSVC warns of even in a branch that never runs.
+                auto const width = std::ranges::max(size(), 1UZ);
+                auto const turn  = n >= 0 ? static_cast<std::size_t>(n) % width : width - (valarray::magnitude(n) % width);
+                rotate_bools(nrv.m_bits, 0UZ, turn, size());
                 return nrv;
         }
 

@@ -11,12 +11,13 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>         // bit_span
 #include <boost/test/unit_test.hpp>                // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                               // count
+#include <algorithm>                               // count, count_if, fill_n, transform
 #include <array>                                   // array
 #include <bit>                                     // popcount
 #include <concepts>                                // same_as
 #include <cstddef>                                 // ptrdiff_t
 #include <cstdint>                                 // uint8_t
+#include <cstdlib>                                 // abs
 #include <random>                                  // mt19937_64
 #include <ranges>                                  // dangling, end, iota, iterator_t, size
 #include <utility>                                 // declval, forward
@@ -100,6 +101,24 @@ BOOST_AUTO_TEST_CASE(EveryArrangementIsEquallyLikely)
                 wrong += static_cast<int>(arranged ? not(850 < seen[k] and seen[k] < 1150) : seen[k] != 0);
         }
         BOOST_CHECK_EQUAL(wrong, 0);
+}
+
+// Whether trues or falses are the rarer, each of twelve positions over two blocks is true as often as any other.
+BOOST_AUTO_TEST_CASE(EveryPositionOfTwoBlocksIsEquallyLikely)
+{
+        auto g               = std::mt19937_64(test::spec::random::seed());
+        constexpr auto draws = 8000;
+        for (auto const ones : {3, 9}) {
+                auto a = xstd::basic_bit_array<std::uint8_t, 12>();
+                std::ranges::fill_n(a.begin(), ones, true);
+                auto hits = std::array<int, 12>();
+                for ([[maybe_unused]] auto const i : std::views::iota(0, draws)) {
+                        static_cast<void>(xstd::ranges::bit_shuffle(a, g));
+                        std::ranges::transform(hits, a, hits.begin(), [](int hit, bool x) -> int { return hit + static_cast<int>(x); });
+                }
+                // Six standard deviations of a binomial at ones / 12.
+                BOOST_CHECK_EQUAL(std::ranges::count_if(hits, [&](int hit) -> bool { return std::abs(hit - (draws * ones / 12)) > 233; }), 0);
+        }
 }
 
 // Over writable bools of ours alone, with a generator taken by reference or as a temporary.

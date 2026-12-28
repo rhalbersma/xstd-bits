@@ -122,6 +122,9 @@ using all_block_types = decltype(std::tuple_cat(
 ));
 
 // One block's worth of extents: empty, a single bit, and exactly one full block -- the same cost at any width.
+// The narrowest block and the 128-bit ones, class types among them, for the tests of windows many blocks long.
+using long_window_block_types = decltype(std::tuple_cat(std::declval<narrow_block_types>(), std::declval<wide_block_types>()));
+
 template<template<class, std::size_t> class C, class Block>
 using in_block_extents = std::tuple<C<Block, 0>, C<Block, 1>, C<Block, digits_v<Block>>>;
 

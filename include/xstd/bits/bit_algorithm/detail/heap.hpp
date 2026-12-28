@@ -6,16 +6,16 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_HEAP_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_HEAP_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp> // read_block
-#include <xstd/bits/detail/shift.hpp>              // partial_block_mask
-#include <xstd/ints/bit.hpp>                       // bit_expand
-#include <xstd/ints/bit/ranges/countr_zero.hpp>    // ranges::countr_zero
-#include <algorithm>                               // min
-#include <cstddef>                                 // size_t
+#include <xstd/bits/detail/blit.hpp>            // read_block
+#include <xstd/bits/detail/shift.hpp>           // partial_block_mask
+#include <xstd/ints/bit.hpp>                    // bit_expand
+#include <xstd/ints/bit/ranges/countr_zero.hpp> // ranges::countr_zero
+#include <algorithm>                            // min
+#include <cstddef>                              // size_t
 
 namespace xstd::bits::detail {
 
-// The first of the len positions of c from s whose true sits under a false parent, or len: a block of parents at a time.
+// The first of the len positions of c from s whose true sits under a false parent, or len, by blocks of parents.
 template<class Bits>
 [[nodiscard]] constexpr auto find_heap_violation(Bits const& c, std::size_t s, std::size_t len) noexcept
         -> std::size_t

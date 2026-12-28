@@ -10,7 +10,7 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>      // bit_fixed_set
 #include <xstd/bits/bit_span/bit_span.hpp>          // bit_span
 #include <boost/test/unit_test.hpp>                 // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                                // ranges::search_n
+#include <algorithm>                                // fill, search_n
 #include <array>                                    // array
 #include <cstddef>                                  // ptrdiff_t
 #include <cstdint>                                  // uint8_t
@@ -103,6 +103,22 @@ BOOST_AUTO_TEST_CASE(AnswersBetweenTwoIterators)
         };
         BOOST_CHECK_EQUAL(test::algorithm::agrees_through_iterators(a, agrees_between), 0);
         static_assert(between<std::ranges::iterator_t<xstd::bit_array<8> const>> and not between<std::vector<bool>::const_iterator>);
+}
+
+// Runs of several blocks behind runs one short of them, wherever in a block either starts.
+BOOST_AUTO_TEST_CASE(FindsALongRunBehindOneTooShort)
+{
+        auto wrong = 0;
+        for (auto const want : {std::ptrdiff_t{8}, std::ptrdiff_t{9}, std::ptrdiff_t{17}, std::ptrdiff_t{40}}) {
+                for (auto const gap : std::views::iota(std::ptrdiff_t{1}, std::ptrdiff_t{18})) {
+                        auto a = xstd::basic_bit_array<std::uint8_t, 200>();
+                        std::ranges::fill(a.begin() + gap, a.begin() + gap + want - 1, true);
+                        wrong += static_cast<int>(not agrees_on(a, std::array{want}));
+                        std::ranges::fill(a.begin() + (2 * gap) + want - 1, a.begin() + (2 * gap) + (2 * want) - 1, true);
+                        wrong += static_cast<int>(not agrees_on(a, std::array{want}));
+                }
+        }
+        BOOST_CHECK_EQUAL(wrong, 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

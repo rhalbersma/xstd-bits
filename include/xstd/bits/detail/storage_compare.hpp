@@ -6,12 +6,15 @@
 #ifndef XSTD_BITS_DETAIL_STORAGE_COMPARE_HPP
 #define XSTD_BITS_DETAIL_STORAGE_COMPARE_HPP
 
+#include <xstd/bits/detail/block_chunks.hpp>        // find_chunk
 #include <xstd/bits/detail/comparable_readings.hpp> // static_width
 #include <xstd/bits/detail/comparisons.hpp>         // numeric_three_way, set_equal, three_way
 #include <xstd/bits/detail/first_mismatch.hpp>      // first_mismatch
 #include <xstd/bits/detail/key_order.hpp>           // descends
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>  // equal_in_blocks, mismatch_in_blocks
 #include <xstd/bits/detail/ownership.hpp>           // sequence_reading_tag, set_reading_tag, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // bits_t, first_position, whole_sequence
+#include <xstd/bits/detail/side_by_side_blocks.hpp> // side_by_side_blocks
 #include <xstd/bits/detail/word_at.hpp>             // word_at, word_digits
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <algorithm>                                // max, min
@@ -47,17 +50,15 @@ template<class R1, class R2>
         }
         auto const& x = storage_access::bits(r1);
         auto const& y = storage_access::bits(r2);
-        if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
+        auto const xf = first_position(r1);
+        auto const yf = first_position(r2);
+        // Blocks side by side compare in one memcmp, which a search for the first difference cannot use as a whole.
+        if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                return equal_in_blocks(x, xf, y, yf, n);
+        } else if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
                 return first_mismatch(x, y, n) == n;
         } else {
-                auto const xf = first_position(r1);
-                auto const yf = first_position(r2);
-                for (auto k = 0UZ; k < n; k += word_digits) {
-                        if (word_at(x, xf + k, xf + n) != word_at(y, yf + k, yf + n)) {
-                                return false;
-                        }
-                }
-                return true;
+                return not find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool { return word_at(x, xf + k, xf + k + count) != word_at(y, yf + k, yf + k + count); });
         }
 }
 
@@ -81,6 +82,26 @@ template<class S1, class S2>
         }
 }
 
+// The order of n bools of x from xf and of y from yf, a word at a time.
+template<class X, class Y>
+[[nodiscard]] constexpr auto three_way_words(X const& x, std::size_t xf, Y const& y, std::size_t yf, std::size_t n) noexcept
+        -> std::strong_ordering
+{
+        auto order = std::strong_ordering::equal;
+        find_chunk<word_digits>(xf, n, [&](std::size_t k, std::size_t count) -> bool {
+                auto const xw = word_at(x, xf + k, xf + k + count);
+                auto const yw = word_at(y, yf + k, yf + k + count);
+                if (xw == yw) {
+                        return false;
+                }
+                // The first difference decides, and there one side holds true and the other false.
+                auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
+                order            = (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                return true;
+        });
+        return order;
+}
+
 // Lexicographic over the bools, false before true, a shorter sequence that is a prefix of the longer coming first.
 template<class R1, class R2>
 [[nodiscard]] constexpr auto three_way_bools(R1 const& r1, R2 const& r2) noexcept
@@ -91,24 +112,26 @@ template<class R1, class R2>
         if constexpr (same_storage<R1, R2> and whole_sequence<R1> and whole_sequence<R2>) {
                 return three_way<sequence_reading_tag>(x, y);
         } else {
-                auto const n1 = std::ranges::size(r1);
-                auto const n2 = std::ranges::size(r2);
-                auto const n  = std::ranges::min(n1, n2);
-                auto const xf = first_position(r1);
-                auto const yf = first_position(r2);
-                for (auto k = 0UZ; k < n; k += word_digits) {
-                        auto const xw = word_at(x, xf + k, xf + n);
-                        auto const yw = word_at(y, yf + k, yf + n);
-                        if (xw != yw) {
-                                // The first difference decides, and there one side holds true and the other false.
-                                auto const first = std::uint64_t{1} << xstd::ranges::countr_zero(static_cast<std::uint64_t>(xw ^ yw));
-                                return (xw & first) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                auto const n1        = std::ranges::size(r1);
+                auto const n2        = std::ranges::size(r2);
+                auto const n         = std::ranges::min(n1, n2);
+                auto const xf        = first_position(r1);
+                auto const yf        = first_position(r2);
+                auto const by_length = [&] -> std::strong_ordering {
+                        if constexpr (varying_size<R1> or varying_size<R2>) {
+                                return n1 <=> n2;
+                        } else {
+                                return std::strong_ordering::equal;
                         }
-                }
-                if constexpr (varying_size<R1> or varying_size<R2>) {
-                        return n1 <=> n2;
+                };
+                if constexpr (side_by_side_blocks<std::remove_cvref_t<decltype(x)>, std::remove_cvref_t<decltype(y)>>) {
+                        if (auto const p = mismatch_in_blocks(x, xf, y, yf, n); p != n) {
+                                return (x.block_at(xf + p) & 1U) != 0U ? std::strong_ordering::greater : std::strong_ordering::less;
+                        }
+                        return by_length();
                 } else {
-                        return std::strong_ordering::equal;
+                        auto const order = three_way_words(x, xf, y, yf, n);
+                        return order != std::strong_ordering::equal ? order : by_length();
                 }
         }
 }

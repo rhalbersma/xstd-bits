@@ -31,6 +31,8 @@ if(NOT xstd-ints_FOUND)
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
         # Pinned to the commit xstd-ints' v0.6.0 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
         GIT_TAG adc723ddf1390599db9f1f776fab91d537ea34cc
+        # Its warnings are for its own CI to refuse: under /W4, VS 2022 calls a condition in one of its templates constant.
+        SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()
@@ -105,7 +107,8 @@ target_sources(
         include/xstd/bits/detail/bit_storage_rebind.hpp
         include/xstd/bits/detail/from_blocks.hpp
         include/xstd/bits/bit_algorithm.hpp
-        include/xstd/bits/bit_algorithm/detail/blit.hpp
+        include/xstd/bits/detail/blit.hpp
+        include/xstd/bits/detail/rotate.hpp
         include/xstd/bits/bit_algorithm/detail/block_includes.hpp
         include/xstd/bits/bit_algorithm/detail/count.hpp
         include/xstd/bits/bit_algorithm/detail/fill.hpp
@@ -312,6 +315,7 @@ target_sources(
         include/xstd/bits/bit_vector/container_hash.hpp
         include/xstd/bits/detail/adapted_bits.hpp
         include/xstd/bits/detail/allocator_base_type.hpp
+        include/xstd/bits/detail/any_block.hpp
         include/xstd/bits/detail/assert.hpp
         include/xstd/bits/detail/inplace_blocks.hpp
         include/xstd/bits/detail/bit_block_container.hpp
@@ -342,6 +346,7 @@ target_sources(
         include/xstd/bits/detail/storage_rebind.hpp
         include/xstd/bits/detail/range_const_reference.hpp
         include/xstd/bits/detail/shift.hpp
+        include/xstd/bits/detail/side_by_side_blocks.hpp
         include/xstd/bits/detail/walk_block.hpp
         include/xstd/bits/detail/word_at.hpp
         include/xstd/bits/detail/storage_ptr.hpp
@@ -354,6 +359,7 @@ target_sources(
         include/xstd/bits/detail/num_blocks.hpp
         include/xstd/bits/detail/owner_members.hpp
         include/xstd/bits/detail/key_order.hpp
+        include/xstd/bits/detail/mismatch_in_blocks.hpp
         include/xstd/bits/detail/ownership.hpp
         include/xstd/bits/detail/rebind.hpp
         include/xstd/bits/bit_algorithm/detail/bit_intersects.hpp

@@ -11,7 +11,7 @@
 
 namespace xstd::bits::detail {
 
-// The len bools of c from s stepped to the next arrangement in the order that puts low before high, wrapping at the last.
+// The len bools of c from s stepped to the next arrangement, low before high, wrapping at the last.
 template<class Bits>
 constexpr auto step_permutation(Bits&& c, std::size_t s, std::size_t len, bool low) noexcept
         -> bool

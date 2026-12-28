@@ -44,6 +44,7 @@ set(cxx_compile_options_warnings
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
         -Wno-zero-as-null-pointer-constant  # triggered by <=> comparisons against 0
+        -Wno-c2y-extensions                 # Clang 22 and later; Google Benchmark's registration macros expand __COUNTER__
     >
     $<$<CXX_COMPILER_ID:GNU>:
         -Wall
@@ -65,14 +66,29 @@ set(cxx_compile_options_warnings
 )
 
 set(cxx_compile_options_optimization
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:
-        -march=native
-    >
     # MinGW emits 32-byte stores to a 16-byte aligned stack; the assembler rewrites them unaligned (#54, GCC PR target/54412).
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:
         -Wa$<COMMA>-muse-unaligned-vector-move
     >
 )
+
+# The host's processor, except for Hinnant's benchmark, which names fixed x86-64 levels so that its tables compare.
+set(${project_id}_benchmark_gnu_like $<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>)
+set(${project_id}_benchmark_x86_64 $<IN_LIST:${CMAKE_SYSTEM_PROCESSOR},x86_64$<SEMICOLON>AMD64$<SEMICOLON>amd64>)
+set(cxx_compile_options_march_native $<${${project_id}_benchmark_gnu_like}:-march=native>)
+set(cxx_compile_options_march_x86_64_v2 $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=x86-64-v2>)
+set(cxx_compile_options_march_x86_64_v4 $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=x86-64-v4>)
+set(cxx_compile_options_march_broadwell $<$<AND:${${project_id}_benchmark_gnu_like},${${project_id}_benchmark_x86_64}>:-march=broadwell>)
+
+# An x86-64-v4 executable stops on its first AVX-512 instruction where the processor has none, so its smoke test asks first.
+set(${project_id}_smoke_x86_64_v4 TRUE)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    include(CheckCXXSourceRuns)
+    check_cxx_source_runs([[
+        auto main() -> int { __builtin_cpu_init(); return __builtin_cpu_supports("x86-64-v4") ? 0 : 1; }
+    ]] ${project_id}_host_runs_x86_64_v4)
+    set(${project_id}_smoke_x86_64_v4 ${${project_id}_host_runs_x86_64_v4})
+endif()
 
 get_property(${project_id}_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 
@@ -117,15 +133,32 @@ foreach(t ${targets})
         ${cxx_compile_definitions}
     )
 
+    # Hinnant's 2012 Core i5 had SSE4.2 and no AVX2, so his claims are retested on x86-64-v2; his tables are x86-64-v4.
+    if(target_id STREQUAL "benchmark.sequence.hinnant_2012")
+        set(target_compile_options_march ${cxx_compile_options_march_x86_64_v2})
+    elseif(target_id STREQUAL "benchmark.sequence.hinnant")
+        set(target_compile_options_march ${cxx_compile_options_march_x86_64_v4})
+    # The sweep targets the AVX2 workstation it is tuned for: a Broadwell-EP, with no AVX-512, GFNI or vector popcount.
+    elseif(target_id MATCHES "^benchmark[.]sequence[.]sweep_")
+        set(target_compile_options_march ${cxx_compile_options_march_broadwell})
+    else()
+        set(target_compile_options_march ${cxx_compile_options_march_native})
+    endif()
+
     target_compile_options(
         ${target_id} PRIVATE
         ${cxx_compile_options_warnings}
+        ${target_compile_options_march}
         ${cxx_compile_options_optimization}
         ${cxx_compile_options_mbig_obj}
     )
 
     # Under ctest a benchmark is a smoke test: that it runs, not what it costs. Timing the full ladder here would put minutes of std::set at 2^20 into every CI run, and the number would be worthless on a shared runner anyway. A manual run takes the defaults and measures for real.
     set(bench_smoke_args --benchmark_min_time=1x)
+
+    if(target_id STREQUAL "benchmark.sequence.hinnant" AND NOT ${project_id}_smoke_x86_64_v4)
+        continue()
+    endif()
 
     # Release only, and by CONFIGURATIONS rather than if(): neither spelling alone works on both generator kinds (#32).
     if(${project_id}_is_multi_config)

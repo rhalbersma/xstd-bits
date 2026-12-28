@@ -12,10 +12,11 @@
 #include <xstd/bits/detail/bit_blocks_capacity.hpp>          // bit_blocks_capacity_v
 #include <xstd/bits/detail/bit_blocks_extent.hpp>            // bit_blocks_extent_v
 #include <xstd/bits/detail/bit_layout.hpp>                   // bit_bytes, bit_layout, copy_bits, fixed_blocks_source
-#include <xstd/bits/detail/block_chunks.hpp>                 // find_chunk, for_each_chunk
+#include <xstd/bits/detail/block_chunks.hpp>                 // for_each_chunk
 #include <xstd/bits/detail/block_intersects.hpp>             // block_intersects
 #include <xstd/bits/detail/borrowed_block_span.hpp>          // borrowed_block_span
 #include <xstd/bits/detail/from_blocks.hpp>                  // from_blocks_t
+#include <xstd/bits/detail/mismatch_in_blocks.hpp>           // first_differing_block
 #include <xstd/bits/detail/non_volatile.hpp>                 // non_volatile
 #include <xstd/bits/detail/num_blocks.hpp>                   // holds_width, num_blocks_v, whole_blocks_width_v
 #include <xstd/bits/detail/owned_bit_blocks.hpp>             // owned_bit_blocks
@@ -25,26 +26,29 @@
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
 #include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
 #include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
+#include <xstd/ints/bit/bit_reverse.hpp>                     // bit_reverse
+#include <xstd/ints/bit/popcount.hpp>                        // popcount
+#include <xstd/ints/bit/ranges/bit_reverse.hpp>              // ranges::bit_reverse
 #include <xstd/ints/bit/ranges/countl_zero.hpp>              // ranges::countl_zero
+#include <xstd/ints/bit/ranges/countr_one.hpp>               // ranges::countr_one
 #include <xstd/ints/bit/ranges/countr_zero.hpp>              // ranges::countr_zero
 #include <xstd/ints/bit/ranges/popcount.hpp>                 // ranges::popcount
+#include <xstd/ints/bit/ranges/shl.hpp>                      // ranges::shl
+#include <xstd/ints/bit/ranges/shr.hpp>                      // ranges::shr
 #include <xstd/ints/concepts/unsigned_integer.hpp>           // unsigned_integer
 #include <xstd/ints/cstdlib/div.hpp>                         // div, div_result
 #include <xstd/ints/limits.hpp>                              // numeric_limits
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
-#include <algorithm>                                         // all_of, any_of, copy, fill, fill_n, find_if, fold_left, max, min, reverse, rotate, shift_left, shift_right
+#include <algorithm>                                         // any_of, copy, fill, fill_n, find_if, max, min, transform
 #include <array>                                             // array
-#include <bit>                                               // has_single_bit
 #include <cassert>                                           // assert
 #include <concepts>                                          // default_initializable, same_as
 #include <cstddef>                                           // ptrdiff_t, size_t
 #include <cstdint>                                           // uint64_t
-#include <functional>                                        // plus
-#include <iterator>                                          // next, prev
 #include <limits>                                            // numeric_limits
 #include <memory>                                            // allocator_traits
 #include <new>                                               // bad_alloc
-#include <ranges>                                            // begin, data, iota, size, swap, transform
+#include <ranges>                                            // begin, data, iota, size, swap
 #include <source_location>                                   // source_location
 #include <span>                                              // dynamic_extent, span
 #include <stdexcept>                                         // length_error
@@ -528,23 +532,7 @@ public:
         }
 
         // Memberwise, width first, unused bits clear; noexcept by choice, as std::array's and std::vector's == are not.
-        [[nodiscard]] friend auto operator==(bit_block_container const&, bit_block_container const&) noexcept -> bool
-                requires (not folds_blocks)
-        = default;
-
-        // A few static blocks: every block's xor or-ed together and tested once, where memcmp branches per block.
-        [[nodiscard]] friend constexpr auto operator==(bit_block_container const& lhs, bit_block_container const& rhs) noexcept
-                -> bool
-                requires folds_blocks
-        {
-                return [&]<std::size_t... I>(std::index_sequence<I...>) -> bool {
-                        // Each step cast to a block: a fold passes on an int, and absl::uint128's |= is not constexpr.
-                        // block_type{}, as MSVC finds no static data member from a generic lambda in a hidden friend.
-                        auto differ = block_type{};
-                        ((differ = static_cast<block_type>(differ | static_cast<block_type>(lhs.m_blocks[I] ^ rhs.m_blocks[I]))), ...);
-                        return differ == block_type{};
-                }(std::make_index_sequence<static_num_blocks>());
-        }
+        [[nodiscard]] friend auto operator==(bit_block_container const&, bit_block_container const&) noexcept -> bool = default;
 
         // No operator<=>: the two readings order the same bits differently, so the storage picks none.
 
@@ -760,16 +748,26 @@ public:
                 -> std::size_t
         {
                 assert(n <= size() and len <= size() - n);
-                auto c = 0UZ;
-                for_each_block(n, len, [&](std::size_t pos, block_type mask) -> void { c += xstd::ranges::popcount(static_cast<block_type>(block_at(pos) & mask)); });
-                return c;
+                if (len == 0UZ) {
+                        return 0UZ;
+                }
+                // The first and last blocks masked, the whole blocks between counted as stored; one block is both ends.
+                auto const [first, head] = index_offset(n);
+                auto const [last, tail]  = index_offset(n + len - 1UZ);
+                auto const from_head     = shl(ones, head);
+                auto const to_tail       = shr(ones, left_bit - tail);
+                if (first == last) {
+                        return xstd::ranges::popcount(static_cast<block_type>(static_cast<block_type>(m_blocks[first] & from_head) & to_tail));
+                }
+                auto const middle = std::span<block_type const>(std::ranges::data(m_blocks) + first + 1UZ, last - first - 1UZ);
+                return xstd::ranges::popcount(static_cast<block_type>(m_blocks[first] & from_head)) + xstd::ranges::popcount(middle) + xstd::ranges::popcount(static_cast<block_type>(m_blocks[last] & to_tail));
         }
 
         [[nodiscard]] constexpr auto any(std::size_t n, std::size_t len) const noexcept
                 -> bool
         {
                 assert(n <= size() and len <= size() - n);
-                return find_block(n, len, [](block_type block, block_type mask) -> bool { return static_cast<block_type>(block & mask) != zero; });
+                return holds(n, len, true);
         }
 
         // Not count() == len: a clear position ends it, which is what a block that is not all ones says in one test.
@@ -777,7 +775,7 @@ public:
                 -> bool
         {
                 assert(n <= size() and len <= size() - n);
-                return not find_block(n, len, [](block_type block, block_type mask) -> bool { return static_cast<block_type>(block & mask) != mask; });
+                return not holds(n, len, false);
         }
 
         // Its own 0, and the same instructions the hand-written version emitted.
@@ -806,6 +804,7 @@ public:
                         if (auto const block = shr(m_blocks[0], n); block != zero) {
                                 return n + xstd::ranges::countr_zero(block);
                         }
+                        return size();
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         // Indexed, not branched: an if cost 10 instructions at -O3.
                         auto const [index, offset] = index_offset(n);
@@ -815,22 +814,16 @@ public:
                         if (index == 0 and m_blocks[1] != zero) {
                                 return bits_per_block + xstd::ranges::countr_zero(m_blocks[1]);
                         }
+                        return size();
                 } else {
                         // No offset != 0 guard: >> 0 is the identity.
-                        auto [index, offset] = index_offset(n);
+                        auto const [index, offset] = index_offset(n);
                         if (auto const block = shr(m_blocks[index], offset); block != zero) {
                                 return n + xstd::ranges::countr_zero(block);
                         }
-                        ++index;
-                        n += bits_per_block - offset;
-                        // A plain index walk: drop + find_if made distance() recover the index.
-                        for (auto const i : std::views::iota(index, num_blocks())) {
-                                if (auto const block = m_blocks[i]; block != zero) {
-                                        return n + xstd::ranges::countr_zero(block) + (bits_per_block * (i - index));
-                                }
-                        }
+                        // An empty rest counts its every digit, at or past size(), which the min folds back.
+                        return std::ranges::min(((index + 1UZ) * bits_per_block) + xstd::ranges::countr_zero(blocks().subspan(index + 1UZ)), size());
                 }
-                return size();
         }
 
         // A mask over n's own block, not a scan from n + 1: ~1 << offset is defined at every offset, so no end guard.
@@ -852,12 +845,7 @@ public:
                         } else if constexpr (has_static_size and static_num_blocks == 2) {
                                 return index == 0UZ and m_blocks[1] != zero ? bits_per_block + xstd::ranges::countr_zero(m_blocks[1]) : size();
                         } else {
-                                for (auto const i : std::views::iota(index + 1UZ, num_blocks())) {
-                                        if (auto const later = m_blocks[i]; later != zero) {
-                                                return (bits_per_block * i) + xstd::ranges::countr_zero(later);
-                                        }
-                                }
-                                return size();
+                                return std::ranges::min(((index + 1UZ) * bits_per_block) + xstd::ranges::countr_zero(blocks().subspan(index + 1UZ)), size());
                         }
                 }
         }
@@ -872,13 +860,7 @@ public:
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         return m_blocks[0] != zero ? xstd::ranges::countr_zero(m_blocks[0]) : xstd::ranges::countr_zero(m_blocks[1]) + bits_per_block;
                 } else {
-                        // A while, not a for: any() makes a for's exit untestable.
-                        auto i = 0UZ;
-                        while (m_blocks[i] == zero) {
-                                assert(i != last_block());
-                                ++i;
-                        }
-                        return (bits_per_block * i) + xstd::ranges::countr_zero(m_blocks[i]);
+                        return xstd::ranges::countr_zero(m_blocks);
                 }
         }
 
@@ -891,13 +873,7 @@ public:
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         return m_blocks[1] != zero ? last_bit() - xstd::ranges::countl_zero(m_blocks[1]) : left_bit - xstd::ranges::countl_zero(m_blocks[0]);
                 } else {
-                        // The mirror of find_front, counting up from block i's base to drop the reversed range's term.
-                        auto i = last_block();
-                        while (m_blocks[i] == zero) {
-                                assert(i != 0);
-                                --i;
-                        }
-                        return (bits_per_block * i) + left_bit - xstd::ranges::countl_zero(m_blocks[i]);
+                        return last_bit() - xstd::ranges::countl_zero(m_blocks);
                 }
         }
 
@@ -912,13 +888,8 @@ public:
                         auto& block = m_blocks[0] != zero ? m_blocks[0] : m_blocks[1];
                         block       = xstd::bit_reset_lowest_one(block);
                 } else {
-                        // A while, not a for: any() makes a for's exit untestable.
-                        auto i = 0UZ;
-                        while (m_blocks[i] == zero) {
-                                assert(i != last_block());
-                                ++i;
-                        }
-                        m_blocks[i] = xstd::bit_reset_lowest_one(m_blocks[i]);
+                        auto& block = m_blocks[xstd::ranges::countr_zero(m_blocks) / bits_per_block];
+                        block       = xstd::bit_reset_lowest_one(block);
                 }
                 count_down(1UZ);
         }
@@ -934,12 +905,8 @@ public:
                         auto& block = m_blocks[1] != zero ? m_blocks[1] : m_blocks[0];
                         block       = bits::detail::drop_highest(block);
                 } else {
-                        auto i = last_block();
-                        while (m_blocks[i] == zero) {
-                                assert(i != 0);
-                                --i;
-                        }
-                        m_blocks[i] = bits::detail::drop_highest(m_blocks[i]);
+                        auto& block = m_blocks[last_block() - (xstd::ranges::countl_zero(m_blocks) / bits_per_block)];
+                        block       = bits::detail::drop_highest(block);
                 }
                 count_down(1UZ);
         }
@@ -965,21 +932,12 @@ public:
                         assert(m_blocks[0] != zero);
                         return left_bit - xstd::ranges::countl_zero(m_blocks[0]);
                 } else {
-                        auto [index, offset] = index_offset(n);
-                        if (auto const reverse_offset = left_bit - offset; reverse_offset != 0) {
-                                if (auto const block = shl(m_blocks[index], reverse_offset); block != zero) {
-                                        return n - xstd::ranges::countl_zero(block);
-                                }
-                                --index;
-                                n -= bits_per_block - reverse_offset;
+                        auto const [index, offset] = index_offset(n);
+                        if (auto const block = shl(m_blocks[index], left_bit - offset); block != zero) {
+                                return n - xstd::ranges::countl_zero(block);
                         }
-                        // A while, not a for: the precondition makes a for's exit untestable.
-                        auto i = index;
-                        while (m_blocks[i] == zero) {
-                                assert(i != 0);
-                                --i;
-                        }
-                        return n - xstd::ranges::countl_zero(m_blocks[i]) - (bits_per_block * (index - i));
+                        // The precondition puts a one in the blocks below, so the count stops inside them.
+                        return (bits_per_block * index) - 1UZ - xstd::ranges::countl_zero(blocks().first(index));
                 }
         }
 
@@ -1002,12 +960,9 @@ public:
                         if constexpr (has_static_size and static_num_blocks == 2) {
                                 return index == 1UZ and m_blocks[0] != zero ? left_bit - xstd::ranges::countl_zero(m_blocks[0]) : size();
                         } else {
-                                for (auto i = index - 1UZ; i < index; --i) {
-                                        if (m_blocks[i] != zero) {
-                                                return (bits_per_block * i) + left_bit - xstd::ranges::countl_zero(m_blocks[i]);
-                                        }
-                                }
-                                return size();
+                                auto const below   = bits_per_block * index;
+                                auto const skipped = xstd::ranges::countl_zero(blocks().first(index));
+                                return skipped < below ? below - 1UZ - skipped : size();
                         }
                 }
         }
@@ -1016,25 +971,25 @@ public:
         constexpr auto operator&=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs &= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs & rhs); });
         }
 
         constexpr auto operator|=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs |= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs | rhs); });
         }
 
         constexpr auto operator^=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs ^= rhs; });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs ^ rhs); });
         }
 
         constexpr auto operator-=(bit_block_container const& other) noexcept
                 -> bit_block_container&
         {
-                return combine(other, [](block_type& lhs, block_type rhs) -> void { lhs &= static_cast<block_type>(~rhs); });
+                return combine(other, [](block_type lhs, block_type rhs) -> block_type { return static_cast<block_type>(lhs & static_cast<block_type>(~rhs)); });
         }
 
         // An elementwise kernel over two storages of one width: each block through f, then the padding cleared.
@@ -1044,10 +999,11 @@ public:
                 -> bit_block_container&
         {
                 assert(size() == other.size());
-                for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                        m_blocks[i] = f(m_blocks[i], other.m_blocks[i]);
+                std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), f);
+                // Padding clear in both stays clear under &, | and ^, and a needless store delays the next read.
+                if (f(zero, zero) != zero) {
+                        erase_unused();
                 }
-                erase_unused();
                 return *this;
         }
 
@@ -1057,9 +1013,7 @@ public:
         constexpr auto transform(F f) noexcept
                 -> bit_block_container&
         {
-                for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                        m_blocks[i] = f(m_blocks[i]);
-                }
+                std::ranges::transform(blocks(), blocks().begin(), f);
                 erase_unused();
                 return *this;
         }
@@ -1071,7 +1025,7 @@ public:
                 // The top n positions shift out, and only they.
                 count_down(counted_in(size() - n, n));
                 if constexpr (has_static_size and static_num_blocks == 0) {
-                        // No blocks to move, and the general arm would hand a null pointer to fill_n.
+                        // No blocks to move.
                 } else if constexpr (has_static_size and static_num_blocks == 1) {
                         // m_blocks[0] <<= n narrows the promoted int, which -fsanitize=implicit-conversion aborts on.
                         m_blocks[0] = shl(m_blocks[0], n);
@@ -1085,20 +1039,7 @@ public:
                                 m_blocks[i] = static_cast<block_type>(shl(upper, L_shift) | shr(shr(lower, 1UZ), bits_per_block - 1UZ - L_shift));
                         }
                 } else {
-                        auto const [n_blocks, L_shift] = xstd::div(n, bits_per_block);
-                        // Restated because GCC drops the range through xstd::div.
-                        assert(n_blocks <= last_block());
-                        if (L_shift == 0) {
-                                std::shift_right(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
-                        } else {
-                                auto const R_shift = bits_per_block - L_shift;
-                                for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {
-                                        // Read one block lower: the splice of [i - n_blocks - 1, i - n_blocks].
-                                        m_blocks[i] = straddled_block(i - n_blocks - 1UZ, L_shift, R_shift);
-                                }
-                                m_blocks[n_blocks] = shl(m_blocks[0], L_shift);
-                        }
-                        std::ranges::fill_n(std::ranges::begin(m_blocks), static_cast<std::ptrdiff_t>(n_blocks), zero);
+                        xstd::ranges::shl(m_blocks, n, m_blocks);
                 }
                 erase_unused();
                 return *this;
@@ -1111,7 +1052,7 @@ public:
                 // The bottom n positions shift out, and only they.
                 count_down(counted_in(0UZ, n));
                 if constexpr (has_static_size and static_num_blocks == 0) {
-                        // No blocks to move, and the general arm would hand a null pointer to fill_n.
+                        // No blocks to move.
                 } else if constexpr (has_static_size and static_num_blocks == 1) {
                         // m_blocks[0] >>= n narrows the promoted int, which -fsanitize=implicit-conversion sees.
                         m_blocks[0] = shr(m_blocks[0], n);
@@ -1125,51 +1066,23 @@ public:
                                 m_blocks[i] = static_cast<block_type>(shr(lower, R_shift) | shl(shl(upper, 1UZ), bits_per_block - 1UZ - R_shift));
                         }
                 } else {
-                        auto const [n_blocks, R_shift] = xstd::div(n, bits_per_block);
-                        // See operator<<=: the same bound, for the same reason.
-                        assert(n_blocks <= last_block());
-                        if (R_shift == 0) {
-                                std::shift_left(std::ranges::begin(m_blocks), std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks));
-                        } else {
-                                auto const L_shift = bits_per_block - R_shift;
-                                for (auto const i : std::views::iota(0UZ, last_block() - n_blocks)) {
-                                        // block_at(i * bits_per_block + n), without recomputing the division.
-                                        m_blocks[i] = straddled_block(i + n_blocks, L_shift, R_shift);
-                                }
-                                m_blocks[last_block() - n_blocks] = shr(m_blocks[last_block()], R_shift);
-                        }
-                        std::ranges::fill_n(std::ranges::prev(std::ranges::end(m_blocks), static_cast<std::ptrdiff_t>(n_blocks)), static_cast<std::ptrdiff_t>(n_blocks), zero);
+                        xstd::ranges::shr(m_blocks, n, m_blocks);
                 }
                 return *this;
         }
 
-        // Bit i takes bit (i + n) % size(), as std::ranges::rotate to begin() + n % size(); width zero is left alone.
-        constexpr auto rotate(std::size_t n [[maybe_unused]]) noexcept
-                -> bit_block_container&
-        {
-                if constexpr (can_permute) {
-                        rotate_down(modulo_width(n));
-                }
-                return *this;
-        }
-
-        // Bit i takes bit size() - 1 - i: the blocks end for end, each block's bits too, then the padding rotated out.
+        // Bit i takes bit size() - 1 - i: the blocks mirrored whole, then shifted down past the padding at the bottom.
         constexpr auto reverse() noexcept
                 -> bit_block_container&
         {
                 if constexpr (has_static_size and static_num_blocks == 1) {
                         m_blocks[0] = shr(reversed(m_blocks[0]), static_num_unused_bits);
                 } else if constexpr (can_permute) {
-                        std::ranges::reverse(m_blocks);
-                        for (auto& block : m_blocks) {
-                                block = reversed(block);
-                        }
+                        xstd::ranges::bit_reverse(m_blocks, m_blocks);
                         if constexpr (static_has_unused_bits) {
-                                rotate_blocks_down(static_num_unused_bits);
+                                xstd::ranges::shr(m_blocks, static_num_unused_bits, m_blocks);
                         } else if constexpr (has_stored_size) {
-                                if (has_unused_bits()) {
-                                        rotate_blocks_down((num_blocks() * bits_per_block) - size());
-                                }
+                                xstd::ranges::shr(m_blocks, (num_blocks() * bits_per_block) - size(), m_blocks);
                         }
                 }
                 return *this;
@@ -1217,16 +1130,7 @@ public:
         constexpr auto flip() noexcept
                 -> bit_block_container&
         {
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = static_cast<block_type>(~m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        m_blocks[0] = static_cast<block_type>(~m_blocks[0]);
-                        m_blocks[1] = static_cast<block_type>(~m_blocks[1]);
-                } else if constexpr (not(has_static_size and N == 0)) {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                m_blocks[i] = static_cast<block_type>(~m_blocks[i]);
-                        }
-                }
+                std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
                 erase_unused();
                 store_count(size() - stored_count());
                 return *this;
@@ -1264,7 +1168,7 @@ public:
                 -> void
         {
                 if constexpr (has_stored_size) {
-                        if (not other.any()) {
+                        if (other.size() <= this->size() or not other.any()) {
                                 return;
                         }
                         if (auto const n = other.exclusive_find_prev(other.size()) + 1UZ; n > this->size()) {
@@ -1475,8 +1379,8 @@ public:
                                 return every == ones;
                         }(std::make_index_sequence<static_num_blocks>());
                 } else {
-                        // Many blocks, or a run-time width: stop at the first block that is not all ones.
-                        return num_blocks() == 0UZ or (all_but_last_are_ones() and m_blocks[last_block()] == used_bits());
+                        // The padding is clear, so the run of ones reaches size() exactly when every position is set.
+                        return xstd::ranges::countr_one(blocks()) == size();
                 }
         }
 
@@ -1497,8 +1401,7 @@ public:
                                 return some == zero;
                         }(std::make_index_sequence<static_num_blocks>());
                 } else {
-                        // Many blocks, or a run-time width: stop at the first set block.
-                        return std::ranges::all_of(m_blocks, [](auto block) -> bool { return block == zero; });
+                        return xstd::ranges::countr_zero(blocks()) == num_blocks() * bits_per_block;
                 }
         }
 
@@ -1519,10 +1422,8 @@ public:
                                 return {0UZ, zero};
                         }
                         auto const last = num_blocks() - 1UZ;
-                        for (auto const i : std::views::iota(0UZ, last)) {
-                                if (auto const diff = static_cast<block_type>(this->m_blocks[i] ^ other.m_blocks[i]); diff != zero) {
-                                        return {i, diff};
-                                }
+                        if (auto const [block, difference] = first_differing_block<true>(blocks().first(last), other.blocks().first(last), 0UZ); block != last) {
+                                return {block, difference};
                         }
                         return {last, static_cast<block_type>(this->m_blocks[last] ^ other.m_blocks[last])};
                 }
@@ -1579,74 +1480,77 @@ public:
                 return found == std::ranges::end(blocks) ? n : *found;
         }
 
-        // A block's bits end for end, as log2(digits) swaps of ever narrower halves where the width has them.
+        // A block's bits end for end.
         [[nodiscard]] static constexpr auto reversed(block_type block) noexcept
                 -> block_type
         {
-                if constexpr (std::has_single_bit(bits_per_block)) {
-                        auto mask = shr(ones, bits_per_block / 2UZ);
-                        for (auto width = bits_per_block / 2UZ; 0UZ < width; width /= 2UZ) {
-                                block = static_cast<block_type>(static_cast<block_type>(shr(block, width) & mask) | shl(static_cast<block_type>(block & mask), width));
-                                mask  = static_cast<block_type>(mask ^ shl(mask, width / 2UZ));
-                        }
-                        return block;
-                } else {
-                        // A width with no halves to swap, as a bit-precise block may have: one position at a time.
-                        auto reversed_block = zero;
-                        for (auto const i : std::views::iota(0UZ, bits_per_block)) {
-                                if (bits::detail::block_intersects(block, shl(unit, i))) {
-                                        reversed_block = static_cast<block_type>(reversed_block | shl(unit, left_bit - i));
-                                }
-                        }
-                        return reversed_block;
-                }
+                return xstd::bit_reverse(block);
         }
 
 private:
-        // The four compound operators' one kernel: unrolled at one and two static blocks, else a loop.
+        // The keys past the first shared blocks, from whichever of the two parts has the fewer blocks to count.
+        [[nodiscard]] constexpr auto count_past(std::size_t shared) const noexcept
+                -> std::size_t
+                requires has_stored_count
+        {
+                auto const head = blocks().first(shared);
+                auto const tail = blocks().subspan(shared);
+                if (tail.empty()) {
+                        return 0UZ;
+                }
+                return tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);
+        }
+
+        // combine over the blocks both have at run time, counting the keys it leaves where a count is stored.
+        template<class Op>
+        constexpr auto combine_shared(bit_block_container const& other, Op op) noexcept
+                -> void
+        {
+                // Where the other holds no key, op either leaves a block as it is or clears it.
+                constexpr auto keeps = op(ones, zero) == ones;
+                auto const shared    = std::ranges::min(num_blocks(), other.num_blocks());
+                auto const head      = blocks().first(shared);
+                if constexpr (has_stored_count) {
+                        auto kept = 0UZ;
+                        if constexpr (keeps) {
+                                if (other.stored_count() == 0UZ) {
+                                        return;
+                                }
+                                kept = count_past(shared);
+                        }
+                        std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), [&](block_type lhs, block_type rhs) -> block_type {
+                                auto const block = op(lhs, rhs);
+                                kept += static_cast<std::size_t>(xstd::popcount(block));
+                                return block;
+                        });
+                        store_count(kept);
+                } else {
+                        std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), op);
+                }
+                if constexpr (not keeps) {
+                        std::ranges::fill(blocks().subspan(shared), zero);
+                }
+        }
+
+        // The compound operators' one kernel: unrolled at one and two blocks, else the iterator form GCC vectorizes.
         template<class Op>
         constexpr auto combine(bit_block_container const& other [[maybe_unused]], Op op [[maybe_unused]]) noexcept
                 -> bit_block_container&
         {
                 if constexpr (has_static_size and static_num_blocks == 1) {
-                        op(this->m_blocks[0], other.m_blocks[0]);
+                        this->m_blocks[0] = op(this->m_blocks[0], other.m_blocks[0]);
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         // Both operand blocks loaded first, so no store through this can alias them.
-                        auto const rhs0 = other.m_blocks[0];
-                        auto const rhs1 = other.m_blocks[1];
-                        op(this->m_blocks[0], rhs0);
-                        op(this->m_blocks[1], rhs1);
+                        auto const rhs0   = other.m_blocks[0];
+                        auto const rhs1   = other.m_blocks[1];
+                        this->m_blocks[0] = op(this->m_blocks[0], rhs0);
+                        this->m_blocks[1] = op(this->m_blocks[1], rhs1);
                 } else if constexpr (has_static_size and N != 0) {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], other.m_blocks[i]);
-                        }
+                        std::transform(blocks().begin(), blocks().end(), other.blocks().begin(), blocks().begin(), op);
                 } else if constexpr (not has_static_size and not has_zero_capacity) {
-                        if (this->size() != other.size()) {
-                                combine_blocks(op, [&](std::size_t i) -> block_type { return other.padded_block(i); });
-                        } else {
-                                combine_blocks(op, [&](std::size_t i) -> block_type { return other.m_blocks[i]; });
-                        }
+                        combine_shared(other, op);
                 }
                 return *this;
-        }
-
-        // A run-time width's loop, which sums the kept count in the same pass that writes the blocks.
-        template<class Op, class Operand>
-        constexpr auto combine_blocks(Op op, Operand operand) noexcept
-                -> void
-        {
-                if constexpr (has_stored_count) {
-                        auto kept = 0UZ;
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], operand(i));
-                                kept += xstd::ranges::popcount(this->m_blocks[i]);
-                        }
-                        store_count(kept);
-                } else {
-                        for (auto const i : std::views::iota(0UZ, num_blocks())) {
-                                op(this->m_blocks[i], operand(i));
-                        }
-                }
         }
 
         // The blocks refuse growth a whole block at a time, so a capacity short of their last bit is held here.
@@ -1763,65 +1667,7 @@ private:
                 );
         }
 
-        // n modulo the width, where a run-time width of zero takes no modulo and answers zero.
-        [[nodiscard]] constexpr auto modulo_width(std::size_t n) const noexcept
-                -> std::size_t
-        {
-                if constexpr (not has_static_size) {
-                        if (size() == 0UZ) {
-                                return 0UZ;
-                        }
-                }
-                return n % size();
-        }
-
-        // A turn towards position zero by n < size(): whole blocks, the bits within them, then the padding closed.
-        constexpr auto rotate_down(std::size_t n) noexcept
-                -> void
-        {
-                assert(n == 0UZ or is_valid(n));
-                if (n == 0UZ) {
-                        return;
-                }
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = static_cast<block_type>(shr(m_blocks[0], n) | shl(m_blocks[0], N - n));
-                } else {
-                        auto const [n_blocks, R_shift] = xstd::div(n, bits_per_block);
-                        std::ranges::rotate(m_blocks, std::ranges::next(std::ranges::begin(m_blocks), static_cast<std::ptrdiff_t>(n_blocks)));
-                        if (R_shift != 0UZ) {
-                                rotate_blocks_down(R_shift);
-                        }
-                        if constexpr (static_has_unused_bits) {
-                                close_padding(n);
-                        } else if constexpr (has_stored_size) {
-                                if (has_unused_bits()) {
-                                        close_padding(n);
-                                }
-                        }
-                }
-                erase_unused();
-        }
-
         // Every block's bits R_shift lower, the lowest of the first block wrapping round into the top of the last.
-        constexpr auto rotate_blocks_down(std::size_t R_shift) noexcept
-                -> void
-        {
-                auto const L_shift = bits_per_block - R_shift;
-                auto const first   = m_blocks[0];
-                for (auto const i : std::views::iota(0UZ, last_block())) {
-                        m_blocks[i] = straddled_block(i, L_shift, R_shift);
-                }
-                m_blocks[last_block()] = static_cast<block_type>(shl(first, L_shift) | shr(m_blocks[last_block()], R_shift));
-        }
-
-        // After all the blocks' bits turn by n, the n that wrapped sit above the clear padding, and move down onto it.
-        constexpr auto close_padding(std::size_t n) noexcept
-                -> void
-        {
-                auto const gap = (num_blocks() * bits_per_block) - size();
-                for_each_block(size() - n, n, [&](std::size_t pos, block_type mask) -> void { block_at(pos, block_at(pos + gap), mask); });
-        }
-
         [[nodiscard]] constexpr auto last_block() const noexcept
                 -> std::size_t
         {
@@ -1842,19 +1688,27 @@ private:
                 for_each_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void { f(n + k, partial_block_mask<block_type>(count)); });
         }
 
-        // Whether a block of [n, n + len), masked to the range, satisfies pred; the first that does ends the walk.
-        template<class Pred>
-        [[nodiscard]] constexpr auto find_block(std::size_t n, std::size_t len, Pred pred) const noexcept
+        // Whether any position of [n, n + len) holds value: the masked end blocks, then the whole ones between.
+        [[nodiscard]] constexpr auto holds(std::size_t n, std::size_t len, bool value) const noexcept
                 -> bool
         {
-                return find_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> bool { return pred(block_at(n + k), partial_block_mask<block_type>(count)); });
-        }
-
-        [[nodiscard]] constexpr auto all_but_last_are_ones() const noexcept
-                -> bool
-        {
-                auto const first = std::ranges::begin(m_blocks);
-                return std::ranges::all_of(first, first + static_cast<std::ptrdiff_t>(last_block()), [](auto block) { return block == ones; });
+                if (len == 0UZ) {
+                        return false;
+                }
+                auto const [first, head] = index_offset(n);
+                auto const [last, tail]  = index_offset(n + len - 1UZ);
+                auto const from_head     = shl(ones, head);
+                auto const to_tail       = shr(ones, left_bit - tail);
+                auto const flip          = value ? zero : ones;
+                auto const among         = [&](std::size_t index, block_type mask) -> bool { return static_cast<block_type>(static_cast<block_type>(m_blocks[index] ^ flip) & mask) != zero; };
+                if (first == last) {
+                        return among(first, static_cast<block_type>(from_head & to_tail));
+                }
+                if (among(first, from_head) or among(last, to_tail)) {
+                        return true;
+                }
+                auto const middle = std::span<block_type const>(std::ranges::data(m_blocks) + first + 1UZ, last - first - 1UZ);
+                return (value ? xstd::ranges::countr_zero(middle) : xstd::ranges::countr_one(middle)) != middle.size() * bits_per_block;
         }
 
         // Whether the blocks hold more bits than the width names; width zero is why it is not a modulo.
@@ -2019,10 +1873,7 @@ private:
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         return xstd::ranges::popcount(m_blocks[0]) + xstd::ranges::popcount(m_blocks[1]);
                 } else {
-                        return std::ranges::fold_left(
-                                m_blocks | std::views::transform([](auto block) { return xstd::ranges::popcount(block); }),
-                                0UZ, std::plus<>()
-                        );
+                        return xstd::ranges::popcount(m_blocks);
                 }
         }
 

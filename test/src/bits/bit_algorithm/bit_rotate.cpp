@@ -4,6 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <test/algorithm/sequences.hpp>           // in_pattern, patterned, writes_as_model, writes_through_iterators_as_model
+#include <test/block_types.hpp>                   // digits_v, long_window_block_types
+#include <test/for_each_type.hpp>                 // for_each_type
 #include <xstd/bits/bit_algorithm/bit_rotate.hpp> // bit_rotate
 #include <xstd/bits/bit_array.hpp>                // basic_bit_array, bit_array
 #include <xstd/bits/bit_span/bit_span.hpp>        // bit_span
@@ -142,6 +144,21 @@ BOOST_AUTO_TEST_CASE(WhatItRotates)
         static_assert(not rotatable_between<std::vector<bool>::iterator>);
         static_assert(std::same_as<decltype(xstd::ranges::bit_rotate(A(), std::declval<std::ranges::iterator_t<A>>())), std::ranges::dangling>);
         BOOST_CHECK(true); // silence Boost.Test's "test case did not check any assertions"
+}
+
+// Turns whose two sides both exceed sixty-four blocks, either side the longer, the two alike, and a window of each.
+BOOST_AUTO_TEST_CASE(LongTurnsRotateAsRangesRotate)
+{
+        test::for_each_type<test::long_window_block_types>([]<class Block> -> void {
+                constexpr auto eighth = test::digits_v<Block> / 8UZ;
+                auto a                = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<Block>>(2'000UZ * eighth));
+                auto wrong            = 0;
+                for (auto const k : {1UZ, 511UZ, 512UZ, 513UZ, 600UZ, 777UZ, 990UZ, 1'000UZ, 1'300UZ, 1'480UZ, 1'989UZ}) {
+                        auto const turn = k * eighth;
+                        wrong += static_cast<int>(not agrees(a, turn)) + static_cast<int>(not agrees(xstd::bit_span(a).subspan(3UZ * eighth, 1'990UZ * eighth), turn));
+                }
+                BOOST_CHECK_EQUAL(wrong, 0);
+        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

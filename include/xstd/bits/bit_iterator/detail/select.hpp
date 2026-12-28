@@ -99,8 +99,8 @@ template<class I>
         auto const m    = static_cast<std::size_t>(n < 0 ? -n : n);
         // Up the positions is forward in an ascending set and backward in a descending one, whose end sits below 0.
         auto const result = ((0 < n) != descends<typename std::iter_reference_t<I>::adaptor_type>)
-                                    ? select_up(c, p == size ? 0UZ : p + 1UZ, bound, m)
-                                    : select_down(c, bound == size ? 0UZ : bound + 1UZ, p, m);
+                                  ? select_up(c, p == size ? 0UZ : p + 1UZ, bound, m)
+                                  : select_down(c, bound == size ? 0UZ : bound + 1UZ, p, m);
         if (result.missing == 0UZ) {
                 storage_access::reposition(it, result.position);
                 return 0;

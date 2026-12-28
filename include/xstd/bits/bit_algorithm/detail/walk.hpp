@@ -6,6 +6,7 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 #define XSTD_BITS_BIT_ALGORITHM_DETAIL_WALK_HPP
 
+#include <xstd/bits/detail/block_chunks.hpp>        // for_each_chunk, for_each_chunk_down
 #include <xstd/bits/detail/key_order.hpp>           // descends
 #include <xstd/bits/detail/ownership.hpp>           // reads_keys, storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>    // first_position
@@ -15,7 +16,6 @@
 #include <xstd/ints/bit/ranges/countl_zero.hpp>     // ranges::countl_zero
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
 #include <xstd/misc/concepts/specialization_of.hpp> // specialization_of
-#include <algorithm>                                // min
 #include <cstddef>                                  // size_t
 #include <ranges>                                   // iota, ref_view, reverse_view, size
 #include <type_traits>                              // remove_cvref_t
@@ -83,12 +83,20 @@ constexpr auto walk_bools_up(Bits const& c, std::size_t n, std::size_t len, F& f
 {
         using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        for (auto k = 0UZ; k < len; k += digits) {
+        for_each_chunk<digits>(n, len, [&](std::size_t k, std::size_t count) -> void {
                 auto const block = c.block_at(n + k);
-                for (auto const i : std::views::iota(0UZ, std::ranges::min(digits, len - k))) {
-                        f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
+                auto const visit = [&](std::size_t i) -> void { f(decay_copy((shr(block, i) & block_type{1}) != block_type{})); };
+                // A whole block's loop has a constant trip count, which Clang unrolls and vectorizes.
+                if (count == digits) {
+                        for (auto const i : std::views::iota(0UZ, digits)) {
+                                visit(i);
+                        }
+                } else {
+                        for (auto const i : std::views::iota(0UZ, count)) {
+                                visit(i);
+                        }
                 }
-        }
+        });
 }
 
 // The mirror, the last bool first, its block's bits from the top.
@@ -98,14 +106,19 @@ constexpr auto walk_bools_down(Bits const& c, std::size_t n, std::size_t len, F&
 {
         using block_type      = Bits::block_type;
         constexpr auto digits = Bits::bits_per_block;
-        auto const chunks     = (len + digits - 1UZ) / digits;
-        for (auto j = chunks - 1UZ; j < chunks; --j) {
-                auto const block = c.block_at(n + (j * digits));
-                auto const count = std::ranges::min(digits, len - (j * digits));
-                for (auto i = count - 1UZ; i < count; --i) {
-                        f(decay_copy((shr(block, i) & block_type{1}) != block_type{}));
+        for_each_chunk_down<digits>(n, len, [&](std::size_t k, std::size_t count) -> void {
+                auto const block = c.block_at(n + k);
+                auto const visit = [&](std::size_t i) -> void { f(decay_copy((shr(block, i) & block_type{1}) != block_type{})); };
+                if (count == digits) {
+                        for (auto i = digits - 1UZ; i < digits; --i) {
+                                visit(i);
+                        }
+                } else {
+                        for (auto i = count - 1UZ; i < count; --i) {
+                                visit(i);
+                        }
                 }
-        }
+        });
 }
 
 // Every element of r handed to f by value, in the order r iterates or, Reverse, against it.

@@ -163,7 +163,7 @@ template<bool Descending, class X, class Y>
         }
         auto const in_x = bx.lo <= *p and *p < bx.hi and x.any(*p, 1UZ);
         if constexpr (Descending) {
-                // The higher key comes first, and a range that ends there is the shorter: either way, holding it is more.
+                // The higher key comes first, and a range that ends there is shorter: holding it is more.
                 return in_x ? std::strong_ordering::greater : std::strong_ordering::less;
         } else {
                 // The lower key wins, unless its range ends there and the other goes on.

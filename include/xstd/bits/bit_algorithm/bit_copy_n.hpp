@@ -6,8 +6,8 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_COPY_N_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_COPY_N_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp>            // copy_bools
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // iterator_window
+#include <xstd/bits/detail/blit.hpp>                          // copy_bools
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator, bool_output_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
 #include <xstd/bits/detail/sequence_storage.hpp>              // first_position

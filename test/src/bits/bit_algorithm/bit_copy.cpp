@@ -104,6 +104,21 @@ BOOST_AUTO_TEST_CASE(CopiesDownOverItself)
         BOOST_CHECK_EQUAL(overlapping_disagreements<std::uint64_t>(), 0);
 }
 
+// Windows that both end where their storages do, short of a block, leave the unused bits of the last one clear.
+BOOST_AUTO_TEST_CASE(CopiesToTheEndOfBothStorages)
+{
+        auto const a = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<std::uint8_t>>(85UZ));
+        auto wrong   = 0;
+        for (auto const from : {0UZ, 3UZ, 8UZ}) {
+                auto b = xstd::basic_bit_vector<std::vector<std::uint8_t>>(85UZ);
+                xstd::ranges::bit_copy(xstd::bit_span(a).subspan(from), b.begin() + static_cast<std::ptrdiff_t>(from));
+                wrong += static_cast<int>(test::algorithm::bools_of(xstd::bit_span(b).subspan(from)) != test::algorithm::bools_of(xstd::bit_span(a).subspan(from)));
+                b.resize(88UZ);
+                wrong += static_cast<int>(b[85] or b[86] or b[87]);
+        }
+        BOOST_CHECK_EQUAL(wrong, 0);
+}
+
 // A destination over lent blocks is written through them, its iterators rebuilding the storage they hold.
 BOOST_AUTO_TEST_CASE(CopiesIntoLentBlocks)
 {

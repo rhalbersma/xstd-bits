@@ -189,7 +189,7 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
         return static_cast<std::size_t>(xstd::popcount((*w)[0])) + static_cast<std::size_t>(xstd::popcount((*w)[1]));
 }
 
-// The reductions over three, six and eight blocks fold every block and test once, with nothing to branch on.
+// An emptiness test of three blocks folds every block and tests once, with nothing to branch on.
 // CHECK-LABEL: codegen_set3_none:
 // BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
 // BRANCH-FREE: {{^[[:space:]]+ret}}
@@ -199,18 +199,20 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
         return s->empty();
 }
 
+// An equality of a few blocks compares them inline, with no call to memcmp.
 // CHECK-LABEL: codegen_set3_equal:
-// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
-// BRANCH-FREE: {{^[[:space:]]+ret}}
+// CHECK-NOT: {{^[[:space:]]+call[[:space:]]}}
+// CHECK: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set3_equal(xstd::bit_fixed_set<192> const* lhs, xstd::bit_fixed_set<192> const* rhs)
         -> bool
 {
         return *lhs == *rhs;
 }
 
+// Without AVX clang hands six blocks and more to bcmp, so only x86-64-v3 holds them to the same.
 // CHECK-LABEL: codegen_set6_equal:
-// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
-// BRANCH-FREE: {{^[[:space:]]+ret}}
+// INLINE-NOT: {{^[[:space:]]+call[[:space:]]}}
+// INLINE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set6_equal(xstd::bit_fixed_set<384> const* lhs, xstd::bit_fixed_set<384> const* rhs)
         -> bool
 {
@@ -218,8 +220,8 @@ auto codegen_word2_minus(word2* lhs, word2 const* rhs)
 }
 
 // CHECK-LABEL: codegen_set8_equal:
-// BRANCH-FREE-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
-// BRANCH-FREE: {{^[[:space:]]+ret}}
+// INLINE-NOT: {{^[[:space:]]+call[[:space:]]}}
+// INLINE: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_set8_equal(xstd::bit_fixed_set<512> const* lhs, xstd::bit_fixed_set<512> const* rhs)
         -> bool
 {

@@ -6,11 +6,11 @@
 #ifndef XSTD_BITS_BIT_ALGORITHM_BIT_ROTATE_HPP
 #define XSTD_BITS_BIT_ALGORITHM_BIT_ROTATE_HPP
 
-#include <xstd/bits/bit_algorithm/detail/blit.hpp>            // reverse_bools
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
-#include <xstd/bits/detail/sequence_storage.hpp>              // first_position, whole_sequence, writable_bools
+#include <xstd/bits/detail/rotate.hpp>                        // rotate_bools
+#include <xstd/bits/detail/sequence_storage.hpp>              // first_position, writable_bools
 #include <cassert>                                            // assert
 #include <cstddef>                                            // size_t
 #include <ranges>                                             // begin, borrowed_subrange_t, end, iterator_t, size, subrange
@@ -26,18 +26,7 @@ constexpr auto bit_rotate(R&& r, std::ranges::iterator_t<R> middle) noexcept
         auto const first = std::ranges::begin(r);
         auto const last  = std::ranges::end(r);
         assert(first <= middle and middle <= last);
-        auto const n = static_cast<std::size_t>(middle - first);
-        if constexpr (bits::detail::whole_sequence<R> and requires { storage_access::bits(r).rotate(n); }) {
-                storage_access::bits(r).rotate(n);
-        } else {
-                // Each part reversed, then the whole: what stood in [middle, end) comes out in front, in its order.
-                auto&& c     = storage_access::bits(r);
-                auto const s = bits::detail::first_position(r);
-                auto const z = std::ranges::size(r);
-                bits::detail::reverse_bools(c, s, n);
-                bits::detail::reverse_bools(c, s + n, z - n);
-                bits::detail::reverse_bools(c, s, z);
-        }
+        bits::detail::rotate_bools(storage_access::bits(r), bits::detail::first_position(r), static_cast<std::size_t>(middle - first), std::ranges::size(r));
         return std::ranges::borrowed_subrange_t<R>(first + (last - middle), last);
 }
 

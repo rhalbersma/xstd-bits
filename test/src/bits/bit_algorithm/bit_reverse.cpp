@@ -70,6 +70,7 @@ BOOST_AUTO_TEST_CASE(AWindowReversesItsOwnPositions)
         auto const reverse = [](auto w) -> void { xstd::ranges::bit_reverse(w); };
         auto const model   = [](auto m) -> void { std::ranges::reverse(m); };
         BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>()), reverse, model), 0);
+        BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 40>()), reverse, model), 0);
         BOOST_CHECK_EQUAL(test::algorithm::writes_as_model(test::algorithm::patterned(xstd::bit_array<140>()), reverse, model), 0);
 }
 

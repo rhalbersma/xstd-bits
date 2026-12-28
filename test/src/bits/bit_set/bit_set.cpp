@@ -20,7 +20,7 @@
 #include <xstd/bits/detail/ownership.hpp>             // owned_bits_t, storage
 #include <boost/iterator/function_input_iterator.hpp> // make_function_input_iterator
 #include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
-#include <algorithm>                                  // equal, ranges::equal
+#include <algorithm>                                  // equal, ranges::equal, ranges::set_difference, ranges::set_intersection, ranges::set_symmetric_difference, ranges::set_union
 #include <array>                                      // array
 #include <bitset>                                     // bitset
 #include <compare>                                    // is_eq
@@ -30,10 +30,10 @@
 #include <format>                                     // format
 #include <functional>                                 // greater, hash, less
 #include <initializer_list>                           // initializer_list
-#include <iterator>                                   // iter_value_t, ranges::distance, sentinel_for
+#include <iterator>                                   // back_inserter, iter_value_t, ranges::distance, sentinel_for
 #include <memory>                                     // allocator
 #include <new>                                        // bad_alloc
-#include <ranges>                                     // equal, iota, reverse, to
+#include <ranges>                                     // equal, filter, iota, reverse, to
 #include <set>                                        // set
 #include <span>                                       // dynamic_extent
 #include <stdexcept>                                  // length_error
@@ -167,6 +167,32 @@ BOOST_AUTO_TEST_CASE(TheSetOperationsIgnoreTheWidth)
         auto const both = a | b;
         BOOST_CHECK(xstd::ranges::bit_includes(both, b) and xstd::ranges::bit_includes(both, a) and not xstd::ranges::bit_includes(b, both));
         BOOST_CHECK(xstd::ranges::bit_disjoint(T({5}), a) and xstd::ranges::bit_disjoint(a, T({5})));
+}
+
+// Each operator keeps the count over operands of any two widths, an empty one among them, as std::set's algorithms do.
+BOOST_AUTO_TEST_CASE(TheSetOperatorsKeepTheCountAtUnequalWidths)
+{
+        auto const multiples = [](std::size_t step, std::size_t width) -> std::set<std::size_t> {
+                return std::views::iota(0UZ, width) | std::views::filter([=](std::size_t k) -> bool { return k % step == 0UZ; }) | std::ranges::to<std::set>();
+        };
+        for (auto const n : {0UZ, 1UZ, 64UZ, 65UZ, 200UZ, 1000UZ}) {
+                for (auto const m : {0UZ, 1UZ, 64UZ, 65UZ, 200UZ, 1000UZ}) {
+                        auto const x = multiples(2UZ, n);
+                        auto const y = multiples(3UZ, m);
+                        auto const a = xstd::bit_set(std::from_range, x);
+                        auto const b = xstd::bit_set(std::from_range, y);
+
+                        auto const agrees = [&](xstd::bit_set const& actual, auto algorithm) -> bool {
+                                auto expected = std::vector<std::size_t>();
+                                algorithm(x, y, std::back_inserter(expected));
+                                return actual.size() == expected.size() and std::ranges::equal(actual, expected);
+                        };
+                        BOOST_CHECK(agrees(a | b, std::ranges::set_union));
+                        BOOST_CHECK(agrees(a & b, std::ranges::set_intersection));
+                        BOOST_CHECK(agrees(a ^ b, std::ranges::set_symmetric_difference));
+                        BOOST_CHECK(agrees(a - b, std::ranges::set_difference));
+                }
+        }
 }
 
 // The shifts translate: left grows the width to hold the result, right empties past it, neither preconditioned.
