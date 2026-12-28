@@ -18,10 +18,10 @@
 #include <xstd/bits/detail/assert.hpp>                          // XSTD_BITS_ASSERT
 #include <xstd/bits/detail/bit_block_container.hpp>             // bit_block_container_type
 #include <xstd/bits/detail/bit_blocks.hpp>                      // bit_blocks
-#include <xstd/bits/detail/blit.hpp>                            // rotate_bools
 #include <xstd/bits/detail/borrowed_bits.hpp>                   // borrowed_bits
 #include <xstd/bits/detail/from_blocks.hpp>                     // from_blocks, from_blocks_t
 #include <xstd/bits/detail/ownership.hpp>                       // owned_storage, storage, storage_access, valarray_reading_tag, window
+#include <xstd/bits/detail/rotate.hpp>                          // rotate_bools
 #include <xstd/bits/detail/sequence_adaptor.hpp>                // sequence_adaptor
 #include <xstd/misc/type_traits/empty_base_type.hpp>            // empty_base_type
 #include <algorithm>                                            // copy

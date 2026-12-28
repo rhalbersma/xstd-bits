@@ -7,9 +7,9 @@
 #define XSTD_BITS_BIT_ALGORITHM_BIT_ROTATE_HPP
 
 #include <xstd/bits/bit_algorithm/detail/iterator_window.hpp> // bool_sentinel_for, iterator_window, rebased
-#include <xstd/bits/detail/blit.hpp>                          // rotate_bools
 #include <xstd/bits/detail/iterator_concepts.hpp>             // bool_iterator
 #include <xstd/bits/detail/ownership.hpp>                     // storage_access
+#include <xstd/bits/detail/rotate.hpp>                        // rotate_bools
 #include <xstd/bits/detail/sequence_storage.hpp>              // first_position, writable_bools
 #include <cassert>                                            // assert
 #include <cstddef>                                            // size_t
