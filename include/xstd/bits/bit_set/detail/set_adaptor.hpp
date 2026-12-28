@@ -31,7 +31,7 @@
 #include <algorithm>                                    // min, partition_point
 #include <cassert>                                      // assert
 #include <compare>                                      // strong_ordering
-#include <concepts>                                     // constructible_from, convertible_to, equality_comparable, same_as, totally_ordered
+#include <concepts>                                     // constructible_from, convertible_to, same_as, totally_ordered
 #include <cstddef>                                      // ptrdiff_t, size_t
 #include <format>                                       // enable_nonlocking_formatter_optimization, formatter
 #include <functional>                                   // greater, less
