@@ -107,6 +107,7 @@ clause where one is shared.
 | `basic_bit_inplace_vector` | New | [[inplace.vector]](https://eel.is/c++draft/inplace.vector) customizing the block type, as `basic_bit_vector` over inline blocks |
 | `bit_set` | Generalizes | [[set]](https://eel.is/c++draft/set) of positions, one bit per possible key, packed into blocks |
 | `basic_bit_set`<br>`basic_bit_fixed_set`<br>`basic_bit_inplace_set`<br>`bit_fixed_set`<br>`bit_inplace_set` | New | [[set]](https://eel.is/c++draft/set) customizing the key mapping and the storage, and with it the block type and the allocator: at a fixed width or within an inline capacity |
+| `complement` | New | [[set]](https://eel.is/c++draft/set) has no complement: the keys below a bound that a set does not hold |
 | `bit_set_view` | New | none: no standard view reads a range as a set |
 | `bit_find_mapping`<br>`bit_flag_mapping`<br>`bit_key_mapping`<br>`bit_range_mapping`<br>`enum_traits` | New | none; `bit_key_mapping` is specialized per key as `char_traits` is, [[char.traits]](https://eel.is/c++draft/char.traits) |
 | `bit_storage` | New | [[flat.set.overview]](https://eel.is/c++draft/flat.set.overview) as `flat_set` constrains its `KeyContainer`, for the blocks an owner keeps |

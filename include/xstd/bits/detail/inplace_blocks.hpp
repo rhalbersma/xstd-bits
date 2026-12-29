@@ -27,11 +27,7 @@ class no_blocks
 
 public:
         // Nothing held, so any two are equal.
-        [[nodiscard]] friend constexpr auto operator==(no_blocks const&, no_blocks const&) noexcept
-                -> bool
-        {
-                return true;
-        }
+        [[nodiscard]] friend auto operator==(no_blocks const&, no_blocks const&) -> bool = default;
 
         // The null pointers of an empty contiguous range.
         template<class Self>

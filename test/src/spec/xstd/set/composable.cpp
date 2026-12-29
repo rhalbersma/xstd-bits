@@ -5,7 +5,7 @@
 
 #include <test/for_each_type.hpp>   // for_each_type
 #include <test/set/composable.hpp>  // includes, set_difference, set_intersection, set_symmetric_difference, set_union
-#include <test/set/exhaustive.hpp>  // static_width
+#include <test/set/exhaustive.hpp>  // static_universe
 #include <test/spec/input.hpp>      // context
 #include <test/spec/rejection.hpp>  // has_and_assign, has_bit_and, has_bit_or, has_bit_xor, has_complement, has_minus, has_minus_assign, has_or_assign, has_xor_assign
 #include <test/spec/set.hpp>        // all, const_views, owners, pairs, pairs_with_doubletons, views
@@ -105,8 +105,8 @@ BOOST_AUTO_TEST_CASE(BitXor)
 // xstd set: constexpr X operator~(const X& lhs);
 BOOST_AUTO_TEST_CASE(Complement)
 {
-        // Only an owner's width in the type is a universe to complement in, by this library's design.
-        test::for_each_type<test::spec::set::all>([]<class T> -> void { static_assert(test::spec::has_complement<T> == test::set::static_width<T>); });
+        // Only a width or a capacity in an owner's type is a universe to complement in, by this library's design.
+        test::for_each_type<test::spec::set::all>([]<class T> -> void { static_assert(test::spec::has_complement<T> == test::set::static_universe<T>); });
         test::for_each_type<test::spec::set::const_views>([]<class T> -> void { static_assert(not test::spec::has_complement<T>); });
         BOOST_CHECK(true);
 }

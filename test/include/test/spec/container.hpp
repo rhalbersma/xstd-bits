@@ -14,7 +14,7 @@
 #include <xstd/bits/bit_set/bit_set.hpp>            // basic_bit_set
 #include <xstd/bits/bit_set/detail/set_adaptor.hpp> // set_adaptor
 #include <xstd/bits/bit_vector/bit_vector.hpp>      // basic_bit_vector
-#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container
+#include <xstd/bits/detail/bit_block_container.hpp> // set_bits_t
 #include <xstd/bits/detail/inplace_blocks.hpp>      // IWYU pragma: keep; XSTD_BITS_HAS_CONSTEXPR_INPLACE, inplace_blocks
 #include <xstd/bits/detail/ownership.hpp>           // storage
 #include <boost/container/small_vector.hpp>         // small_vector
@@ -55,7 +55,7 @@ template<class Block, std::size_t K, class Allocator>
 inline constexpr auto constant_evaluable_v<xstd::basic_bit_vector<boost::container::small_vector<Block, K, Allocator>>> = false;
 
 template<class Block, class Compare>
-inline constexpr auto constant_evaluable_v<xstd::bits::detail::set_adaptor<xstd::bits::detail::bit_block_container<test::minimal_blocks<Block>>, xstd::bits::detail::storage::owned, void, std::size_t, xstd::bit_key_mapping<std::size_t>, Compare>> = false;
+inline constexpr auto constant_evaluable_v<xstd::bits::detail::set_adaptor<xstd::bits::detail::set_bits_t<test::minimal_blocks<Block>>, xstd::bits::detail::storage::owned, void, std::size_t, xstd::bit_key_mapping<std::size_t>, Compare>> = false;
 
 #ifndef XSTD_BITS_HAS_CONSTEXPR_INPLACE
 

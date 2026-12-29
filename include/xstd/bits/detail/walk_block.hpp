@@ -12,7 +12,7 @@
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <cstddef>                                 // size_t
 
-// The step every downward walk and every pop from the top takes: clear the highest set position.
+// The step every downward walk takes: clear the highest set position.
 namespace xstd::bits::detail {
 
 // The block with its highest set position cleared: no BLSR clears from the top, so this clears by offset.

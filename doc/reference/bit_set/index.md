@@ -52,6 +52,9 @@ namespace xstd {
     using bit_flag_set =
       bit_least<basic_bit_fixed_set<Mask, size_t, N, bit_flag_mapping<Mask, N>, greater<Mask>>>;
 
+  // the complement below a bound
+  constexpr auto complement(see below const& x, size_t n) -> see below;
+
   // [set.erasure], erasure
   template<class Predicate>
     constexpr auto erase_if(see below& c, Predicate pred) -> see below;
@@ -90,6 +93,7 @@ namespace boost::container_hash {
 | [`<xstd/bits/bit_set/bit_flag_mapping.hpp>`](bit_flag_mapping.md) | `bit_flag_mapping` |
 | [`<xstd/bits/bit_set/bit_enum_set.hpp>`](bit_enum_set.md) | `bit_enum_set` |
 | [`<xstd/bits/bit_set/bit_flag_set.hpp>`](bit_flag_set.md) | `bit_flag_set` |
+| [`<xstd/bits/bit_set/complement.hpp>`](complement.md) | `complement` |
 | [`<xstd/bits/bit_set/erase_if.hpp>`](erase_if.md) | `erase_if` |
 | [`<xstd/bits/bit_set/hash.hpp>`](hash.md) | `hash` |
 | [`<xstd/bits/bit_set/container_hash.hpp>`](hash.md) | `is_range`, `is_tuple_like` |

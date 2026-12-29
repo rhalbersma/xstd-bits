@@ -176,6 +176,11 @@ written on it. Write `noexcept` on a lambda where it is wanted, and keep it wher
 there.
 <!-- cpp-ci: end language-already-says -->
 
+**Equality is defaulted.** An owner keeps its value in one canonical form, so that memberwise `==` is its equality, and
+the compiler's code for it is not second-guessed for speed. `==` is written out only where no default can answer: a
+view over blocks it does not own, two different types, an elementwise `==` that returns an array, or a compiler that
+crashes on the default, which a comment names.
+
 ## Loops
 
 A counted loop tests with `<`, never `!=`: an index that overshoots its bound stops rather than runs on. Where

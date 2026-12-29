@@ -22,8 +22,8 @@
 namespace xstd::bits::detail {
 
 // Hash2's hooks, found by ADL from a derived container too: the blocks, as std::array or std::vector writes them.
-template<class Provider, class Hash, class Flavor, class Blocks, std::size_t N, bool Counted>
-constexpr auto tag_invoke(boost::hash2::hash_append_tag const&, Provider const& pr, Hash& h, Flavor const& f, bit_block_container<Blocks, N, Counted> const* v) noexcept
+template<class Provider, class Hash, class Flavor, class Blocks, std::size_t N, bool Trimmed>
+constexpr auto tag_invoke(boost::hash2::hash_append_tag const&, Provider const& pr, Hash& h, Flavor const& f, bit_block_container<Blocks, N, Trimmed> const* v) noexcept
         -> void
 {
         pr.hash_append(h, f, v->blocks());

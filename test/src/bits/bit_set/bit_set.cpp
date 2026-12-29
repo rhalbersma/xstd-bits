@@ -335,6 +335,25 @@ BOOST_AUTO_TEST_CASE(AStrongIndexKeysItAsStdSetIsKeyed)
         test::set::agrees_with_std_set_of_strong_indices<X>({3UZ, 5UZ, 300UZ}, 0UZ, 310UZ);
 }
 
+// One key at a time through the operators: a union makes room for a key past the last block, a difference needs none.
+BOOST_AUTO_TEST_CASE(TheOneKeyOperatorsTakeAKeyPastTheLastBlock)
+{
+        using X          = xstd::basic_bit_set<test::set::strong_index, std::vector<std::uint8_t>>;
+        auto const near  = test::set::strong_index{.value = 3UZ};
+        auto const lower = test::set::strong_index{.value = 5UZ};
+        auto const far   = test::set::strong_index{.value = 300UZ};
+
+        auto x = X();
+        x |= near;
+        x |= lower;
+        x |= far;
+        BOOST_CHECK(std::ranges::equal(x, std::array{near, lower, far}));
+        x -= far;
+        x -= far;
+        x -= lower;
+        BOOST_CHECK(std::ranges::equal(x, std::array{near}));
+}
+
 // Any unsigned key, narrower or wider than std::size_t, keys the set as std::set<Key> is keyed, in either direction.
 BOOST_AUTO_TEST_CASE_TEMPLATE(AnUnsignedKeyKeysItAsStdSetIsKeyed, Key, test::all_block_types)
 {

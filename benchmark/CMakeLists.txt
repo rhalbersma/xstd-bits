@@ -39,6 +39,7 @@ set(cxx_compile_options_warnings
         -Wno-c++20-compat
         -Wno-c++20-compat-pedantic
         -Wno-nrvo
+        -Wno-padded                         # the timed subjects hold containers of every size, and nothing reads their layout
         -Wno-unsafe-buffer-usage
         -Wno-disabled-macro-expansion       # triggered by Boost.Test
         -Wno-global-constructors            # triggered by Boost.Test

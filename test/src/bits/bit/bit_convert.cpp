@@ -616,11 +616,15 @@ BOOST_AUTO_TEST_CASE(AInplaceTargetTooSmallThrowsWhatItsGrowthThrows)
         BOOST_CHECK_THROW(static_cast<void>(xstd::bit_convert<xstd::basic_bit_inplace_set<std::size_t, std::uint8_t, 100>>(std::bitset<128>(1ULL << 63U) << 64U)), std::bad_alloc);
 #endif
 
-        // A wide universe with no key past the capacity fits.
+        // A wide source with no key past the capacity fits.
+        auto wide = xstd::bit_vector(256);
+        wide[3]   = true;
+        BOOST_CHECK(positions(xstd::bit_convert<xstd::bit_inplace_set<100>>(wide)) == (std::vector<std::size_t>{3}));
+
+        // A set's universe is the blocks up to its highest key, whatever it held before.
         auto grown = xstd::bit_set{3, 255};
         grown.erase(255);
-        BOOST_CHECK_EQUAL(xstd::bit_convert<xstd::bit_vector>(grown).size(), 256UZ);
-        BOOST_CHECK(positions(xstd::bit_convert<xstd::bit_inplace_set<100>>(grown)) == (std::vector<std::size_t>{3}));
+        BOOST_CHECK_EQUAL(xstd::bit_convert<xstd::bit_vector>(grown).size(), xstd::bit_convert<xstd::bit_vector>(xstd::bit_set{3}).size());
 }
 
 // A status register is read once, by value, and converts as its value would; a cv target converts into the bare type.

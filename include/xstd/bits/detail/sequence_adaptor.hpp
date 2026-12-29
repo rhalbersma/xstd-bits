@@ -364,12 +364,7 @@ class sequence_adaptor : public sequence::sizes_t<Bits, Store, W, Derived, E>
                         , m_idx(other.m_idx)
                 {}
 
-                [[nodiscard]] friend constexpr auto operator==(basic_iterator lhs, basic_iterator rhs) noexcept
-                        -> bool
-                {
-                        assert(lhs.m_ptr == rhs.m_ptr);
-                        return lhs.m_idx == rhs.m_idx;
-                }
+                [[nodiscard]] friend auto operator==(basic_iterator const&, basic_iterator const&) -> bool = default;
 
                 [[nodiscard]] friend constexpr auto operator<=>(basic_iterator lhs, basic_iterator rhs) noexcept
                         -> std::strong_ordering
@@ -593,12 +588,12 @@ public:
 
         // flat_set's adopting constructor at a run-time width: the blocks move in, every bit of them a position.
         [[nodiscard]] constexpr sequence_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks) noexcept(std::is_nothrow_move_constructible_v<typename bits_type::block_container_type>)
-                requires is_owner and bits_type::has_stored_size
+                requires is_owner and bits_type::is_resizable
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks))
         {}
 
         [[nodiscard]] constexpr sequence_adaptor(xstd::from_blocks_t, bits_type::block_container_type blocks, allocator_param const& alloc)
-                requires can_grow and bits_type::has_stored_size and is_allocator_aware
+                requires can_grow and bits_type::is_resizable and is_allocator_aware
                 : members_type(std::in_place, xstd::from_blocks, std::move(blocks), alloc)
         {}
 

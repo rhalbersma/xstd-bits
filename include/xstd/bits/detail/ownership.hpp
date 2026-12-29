@@ -6,6 +6,7 @@
 #ifndef XSTD_BITS_DETAIL_OWNERSHIP_HPP
 #define XSTD_BITS_DETAIL_OWNERSHIP_HPP
 
+#include <algorithm>   // min
 #include <concepts>    // derived_from, same_as
 #include <cstddef>     // size_t
 #include <type_traits> // conditional_t, is_const_v, is_volatile_v, remove_const_t, remove_cvref_t
@@ -129,14 +130,23 @@ struct storage_access
         [[nodiscard]] static constexpr auto position(Iterator const& it) noexcept
                 -> std::size_t
         {
-                return it.m_idx;
+                if constexpr (std::remove_cvref_t<decltype(*it.m_ptr)>::is_trimmed) {
+                        return std::ranges::min(it.m_idx, it.m_ptr->size());
+                } else {
+                        return it.m_idx;
+                }
         }
 
+        // Moves an iterator to a position, the width again being the end.
         template<class Iterator>
         static constexpr auto reposition(Iterator& it, std::size_t n) noexcept
                 -> void
         {
-                it.m_idx = n;
+                if constexpr (std::remove_cvref_t<decltype(*it.m_ptr)>::is_trimmed) {
+                        it.m_idx = it.m_ptr->position_or_end(n);
+                } else {
+                        it.m_idx = n;
+                }
         }
 };
 

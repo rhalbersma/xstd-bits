@@ -28,6 +28,9 @@
 #include <xstd/bits/bit_set/bit_enum_set.hpp> // IWYU pragma: export; bit_enum_set
 #include <xstd/bits/bit_set/bit_flag_set.hpp> // IWYU pragma: export; bit_flag_set
 
+// beside it: the complement below a bound, which <set> has no counterpart for
+#include <xstd/bits/bit_set/complement.hpp> // IWYU pragma: export; complement
+
 // [set.erasure], erasure
 #include <xstd/bits/bit_set/erase_if.hpp> // IWYU pragma: export; erase_if
 

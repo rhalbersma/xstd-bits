@@ -6,7 +6,7 @@
 #ifndef XSTD_BITS_DETAIL_BORROWED_BITS_HPP
 #define XSTD_BITS_DETAIL_BORROWED_BITS_HPP
 
-#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container, set_bits_t, unbounded_width
+#include <xstd/bits/detail/bit_block_container.hpp> // bit_block_container, set_bits_t, trimmable_width
 #include <xstd/bits/detail/bit_block_range.hpp>     // bit_block, bit_block_range
 #include <xstd/bits/detail/bit_blocks_extent.hpp>   // bit_blocks_extent_v
 #include <xstd/ints/concepts/unsigned_integer.hpp>  // unsigned_integer
@@ -66,7 +66,7 @@ struct set_view_storage_for : view_storage_for<Blocks, N>
 {};
 
 template<class Blocks, std::size_t N>
-        requires unbounded_width<std::remove_const_t<Blocks>, N>
+        requires trimmable_width<std::remove_const_t<Blocks>, N>
 struct set_view_storage_for<Blocks, N>
 {
         using type = const_as_t<Blocks, set_bits_t<std::remove_const_t<Blocks>, N>>;

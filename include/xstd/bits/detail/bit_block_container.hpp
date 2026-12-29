@@ -24,8 +24,6 @@
 #include <xstd/bits/detail/resizable_bit_blocks.hpp>         // resizable_bit_blocks
 #include <xstd/bits/detail/shift.hpp>                        // partial_block_mask, shl, shr
 #include <xstd/bits/detail/throw.hpp>                        // throw_exception, XSTD_BITS_HAS_EXCEPTIONS
-#include <xstd/bits/detail/walk_block.hpp>                   // drop_highest
-#include <xstd/ints/bit/bit_reset_lowest_one.hpp>            // bit_reset_lowest_one
 #include <xstd/ints/bit/bit_reverse.hpp>                     // bit_reverse
 #include <xstd/ints/bit/popcount.hpp>                        // popcount
 #include <xstd/ints/bit/ranges/bit_reverse.hpp>              // ranges::bit_reverse
@@ -192,9 +190,13 @@ using stored_width_t = std::conditional_t<
         (alignof(std::size_t) >= alignof(Blocks)), std::size_t,
         std::conditional_t<(alignof(std::uint64_t) >= alignof(Blocks)), std::uint64_t, std::ranges::range_value_t<Blocks>>>;
 
-// The width a vehicle over these blocks stores: one that moves under growth, where it is not always zero.
+// Storage that can hold a set in one form, its last block never empty: its number of blocks moves with its keys.
 template<class Blocks, std::size_t N>
-using width_member_t = conditional_data_member_t<resizable_bit_blocks<Blocks> and not zero_capacity<Blocks, N>, stored_width_t<Blocks>, struct size_tag>;
+concept trimmable_width = resizable_bit_blocks<Blocks> and not zero_capacity<Blocks, N>;
+
+// The width a vehicle over these blocks stores: one that moves under growth, unless trimmed blocks stand in for it.
+template<class Blocks, std::size_t N, bool Trimmed>
+using width_member_t = conditional_data_member_t<trimmable_width<Blocks, N> and not Trimmed, stored_width_t<Blocks>, struct size_tag>;
 
 // Blocks held inline and filled by the width, so that every pattern of their blocks is a value.
 template<class Blocks, std::size_t N>
@@ -236,15 +238,16 @@ struct structural_bit_members : bits::detail::allocator_base_type<Blocks>
 template<class Blocks, std::size_t N>
 concept unbounded_width = resizable_bit_blocks<Blocks> and N == std::dynamic_extent;
 
-// The width, the bits set within it and the blocks, each moved by every write so that size() reads the second.
+// The bits set and the blocks, both moved by every write so that size() reads the first; the blocks are the width.
 template<class Width, class Blocks>
 class counted_bit_members : public bits::detail::allocator_base_type<Blocks>
 {
 protected:
+        [[XSTD_NO_UNIQUE_ADDRESS]]
         Width m_size{};
 
-        // The width's type, so that where blocks out-align a size_t the count fills what would be padding.
-        Width m_count{};
+        // A stored width's type, so that where blocks out-align a size_t the count fills what would be padding.
+        stored_width_t<Blocks> m_count{};
 
         Blocks m_blocks{};
 
@@ -261,25 +264,25 @@ public:
 };
 
 // Access cannot follow the width, so the base does: public members where there are no unused bits to keep clear.
-template<class Blocks, std::size_t N, bool Counted>
+template<class Blocks, std::size_t N, bool Trimmed>
 using bit_members_t = std::conditional_t<
         structural_blocks_v<Blocks, N>,
-        structural_bit_members<width_member_t<Blocks, N>, Blocks>,
+        structural_bit_members<width_member_t<Blocks, N, Trimmed>, Blocks>,
         std::conditional_t<
-                Counted,
-                counted_bit_members<width_member_t<Blocks, N>, Blocks>,
+                Trimmed and unbounded_width<Blocks, N>,
+                counted_bit_members<width_member_t<Blocks, N, Trimmed>, Blocks>,
                 std::conditional_t<
                         array_blocks_v<Blocks>,
-                        static_bit_members<width_member_t<Blocks, N>, Blocks>,
-                        bit_members<width_member_t<Blocks, N>, Blocks, zero_capacity<Blocks, N>>>>>;
+                        static_bit_members<width_member_t<Blocks, N, Trimmed>, Blocks>,
+                        bit_members<width_member_t<Blocks, N, Trimmed>, Blocks, zero_capacity<Blocks, N>>>>>;
 
 // The one vehicle: it owns the unused-tail invariant, and the key count where it keeps one, and has no iterators.
-template<class Blocks, std::size_t N = default_extent_v<Blocks>, bool Counted = false>
+template<class Blocks, std::size_t N = default_extent_v<Blocks>, bool Trimmed = false>
         requires ((bit_block_range<Blocks> and owned_bit_blocks<Blocks> and admits_owner_extent<Blocks, N>()) or (borrowed_block_span<Blocks> and N == default_extent_v<Blocks>)) and
-                 holds_width<std::ranges::range_value_t<Blocks>, N> and ((not Counted) or unbounded_width<Blocks, N>)
-class bit_block_container : public bit_members_t<Blocks, N, Counted>
+                 holds_width<std::ranges::range_value_t<Blocks>, N> and ((not Trimmed) or trimmable_width<Blocks, N>)
+class bit_block_container : public bit_members_t<Blocks, N, Trimmed>
 {
-        using members_type = bit_members_t<Blocks, N, Counted>;
+        using members_type = bit_members_t<Blocks, N, Trimmed>;
         using members_type::m_blocks;
         using members_type::m_size;
 
@@ -290,17 +293,20 @@ public:
         static constexpr auto bits_per_block = static_cast<std::size_t>(xstd::numeric_limits<block_type>::digits);
 
         // A width that is a member and moves under growth; the other run-time width is the span's own length.
-        static constexpr bool has_stored_size = resizable_bit_blocks<Blocks>;
-        static constexpr bool has_static_size = not has_stored_size and N != std::dynamic_extent;
+        static constexpr bool is_resizable    = resizable_bit_blocks<Blocks>;
+        static constexpr bool has_static_size = not is_resizable and N != std::dynamic_extent;
 
         // A run-time width under a capacity the type carries, which is N and may stop short of the blocks' last bit.
-        static constexpr bool has_static_capacity = has_stored_size and N != std::dynamic_extent;
+        static constexpr bool has_static_capacity = is_resizable and N != std::dynamic_extent;
 
         // A capacity of nought holds no position, so the width is zero without a member to store it in.
         static constexpr bool has_zero_capacity = zero_capacity<Blocks, N>;
 
+        // A set's one form: no width stored, and every write that can empty the last block drops it, so == is memberwise.
+        static constexpr bool is_trimmed = Trimmed;
+
         // The bits set, kept as a member that every write here moves, so that count() reads it rather than the blocks.
-        static constexpr bool has_stored_count = Counted;
+        static constexpr bool has_stored_count = Trimmed and unbounded_width<Blocks, N>;
 
         // Every block pattern a value, so the blocks are public and the container a structural type.
         static constexpr bool is_structural = structural_blocks_v<Blocks, N>;
@@ -380,7 +386,7 @@ public:
 
         // The width is a constructor argument exactly when it is not a template argument.
         [[nodiscard]] constexpr explicit bit_block_container(std::size_t n)
-                requires has_stored_size
+                requires is_resizable and (not is_trimmed)
                 : members_type(n)
         {
                 check_capacity(n);
@@ -391,12 +397,12 @@ public:
 
         // flat_set's adopting constructor: the blocks move in whole, every bit a position, and no tail to clear.
         [[nodiscard]] constexpr bit_block_container(xstd::from_blocks_t, Blocks blocks) noexcept(std::is_nothrow_move_constructible_v<Blocks>)
-                requires has_stored_size or (owned_bit_blocks<Blocks> and N == xstd::bit_blocks_extent_v<Blocks>)
-                : members_type(has_stored_size ? std::ranges::size(blocks) * bits_per_block : 0UZ, std::move(blocks))
+                requires is_resizable or (owned_bit_blocks<Blocks> and N == xstd::bit_blocks_extent_v<Blocks>)
+                : members_type(is_resizable ? std::ranges::size(blocks) * bits_per_block : 0UZ, std::move(blocks))
         {
                 assert(num_blocks() <= max_num_blocks);
                 assert(not has_static_capacity or size() <= N);
-                recount();
+                settle();
         }
 
         // Any bits of a layout this width reads, assigned over unwritten blocks; for Blocks itself, adopting wins.
@@ -409,12 +415,12 @@ public:
 
         // The storage's allocator, converted as [container.alloc.reqmts] converts it; a storage without one has none.
         [[nodiscard]] constexpr explicit bit_block_container(allocator_param_t<Blocks> const& alloc) noexcept(std::is_nothrow_constructible_v<Blocks, allocator_param_t<Blocks> const&>)
-                requires has_stored_size and allocator_aware<Blocks>
+                requires is_resizable and allocator_aware<Blocks>
                 : members_type(0UZ, alloc)
         {}
 
         [[nodiscard]] constexpr bit_block_container(std::size_t n, allocator_param_t<Blocks> const& alloc)
-                requires has_stored_size and allocator_aware<Blocks>
+                requires is_resizable and (not is_trimmed) and allocator_aware<Blocks>
                 : members_type(n, blocks_for(n), alloc)
         {
                 check_capacity(n);
@@ -422,25 +428,25 @@ public:
 
         // flat_set's allocator-extended adopting constructor: the blocks are moved into storage the allocator provides.
         [[nodiscard]] constexpr bit_block_container(xstd::from_blocks_t, Blocks blocks, allocator_param_t<Blocks> const& alloc)
-                requires has_stored_size and allocator_aware<Blocks>
+                requires is_resizable and allocator_aware<Blocks>
                 : members_type(std::ranges::size(blocks) * bits_per_block, alloc)
         {
                 take_blocks(blocks);
                 assert(num_blocks() <= max_num_blocks);
-                recount();
+                settle();
         }
 
         // [container.alloc.reqmts]'s allocator-extended copy and move; the moved-from is left empty.
         [[nodiscard]] constexpr bit_block_container(bit_block_container const& other, allocator_param_t<Blocks> const& alloc)
-                requires has_stored_size and allocator_aware<Blocks>
+                requires is_resizable and allocator_aware<Blocks>
                 : members_type(other.m_size, other.m_blocks, alloc)
         {
                 store_count(other.stored_count());
         }
 
         [[nodiscard]] constexpr bit_block_container(bit_block_container&& other, allocator_param_t<Blocks> const& alloc)
-                requires has_stored_size and allocator_aware<Blocks>
-                : members_type(std::exchange(other.m_size, 0UZ), alloc)
+                requires is_resizable and allocator_aware<Blocks>
+                : members_type(other.take_size(), alloc)
         {
                 take_blocks(other.m_blocks);
                 other.m_blocks.clear();
@@ -451,34 +457,34 @@ public:
         [[nodiscard]] bit_block_container(bit_block_container const&) = default;
 
         auto operator=(bit_block_container const&) -> bit_block_container&
-                requires (not has_stored_size or has_static_capacity)
+                requires (not is_resizable or has_static_capacity)
         = default;
 
         // Blocks that can allocate are copied before the width is assigned, so a refusal leaves both as they were.
         constexpr auto operator=(bit_block_container const& other)
                 -> bit_block_container&
-                requires has_stored_size and (not has_static_capacity)
+                requires is_resizable and (not has_static_capacity)
         {
                 if (this != &other) {
                         copy_blocks(other.m_blocks);
-                        m_size = other.m_size;
+                        store_size(other.size());
                         store_count(other.stored_count());
                 }
                 return *this;
         }
 
         [[nodiscard]] bit_block_container(bit_block_container&&)
-                requires (not has_stored_size or has_zero_capacity)
+                requires (not is_resizable or has_zero_capacity)
         = default;
 
         auto operator=(bit_block_container&&) -> bit_block_container&
-                requires (not has_stored_size or has_zero_capacity)
+                requires (not is_resizable or has_zero_capacity)
         = default;
 
         // A run-time width leaves the source at width zero with no blocks, the state a default constructor makes.
         [[nodiscard]] constexpr bit_block_container(bit_block_container&& other) noexcept(std::is_nothrow_move_constructible_v<Blocks>)
-                requires has_stored_size and (not has_zero_capacity)
-                : members_type(std::exchange(other.m_size, 0UZ), std::move(other.m_blocks))
+                requires is_resizable and (not has_zero_capacity)
+                : members_type(other.take_size(), std::move(other.m_blocks))
         {
                 other.m_blocks.clear();
                 store_count(other.take_count());
@@ -487,13 +493,13 @@ public:
         // Assigned in place: a moved-into temporary would allocate the proxy a debug MSVC vector keeps, and can throw.
         constexpr auto operator=(bit_block_container&& other) noexcept(std::is_nothrow_move_constructible_v<Blocks> and std::is_nothrow_move_assignable_v<Blocks>)
                 -> bit_block_container&
-                requires has_stored_size and (not has_zero_capacity)
+                requires is_resizable and (not has_zero_capacity)
         {
                 if (this == &other) {
                         return *this;
                 }
                 move_blocks(other.m_blocks);
-                m_size = std::exchange(other.m_size, 0UZ);
+                store_size(other.take_size());
                 other.m_blocks.clear();
                 store_count(other.take_count());
                 return *this;
@@ -510,19 +516,19 @@ public:
         // flat_set's replace: the blocks come in whole, every bit a position, so there is no tail to clear.
         constexpr auto replace(Blocks&& blocks) noexcept(std::is_nothrow_move_assignable_v<Blocks>)
                 -> void
-                requires has_stored_size
+                requires is_resizable
         {
                 assert(std::ranges::size(blocks) <= max_num_blocks);
                 assert(not has_static_capacity or std::ranges::size(blocks) * bits_per_block <= N);
                 m_blocks = std::move(blocks);
                 store_size(num_blocks() * bits_per_block);
-                recount();
+                settle();
         }
 
         // flat_set's extract: the blocks go out whole, tail clear, and the source is left at width zero.
         [[nodiscard]] constexpr auto extract() && noexcept(std::is_nothrow_move_constructible_v<Blocks>)
                 -> Blocks
-                requires has_stored_size
+                requires is_resizable
         {
                 auto blocks = std::move(m_blocks);
                 m_blocks.clear();
@@ -569,7 +575,7 @@ public:
         {
                 if constexpr (has_static_capacity) {
                         return N;
-                } else if constexpr (has_stored_size) {
+                } else if constexpr (is_resizable) {
                         return std::ranges::min(m_blocks.max_size(), max_num_blocks) * bits_per_block;
                 } else {
                         return size();
@@ -590,7 +596,10 @@ public:
                         return N;
                 } else if constexpr (has_zero_capacity) {
                         return 0UZ;
-                } else if constexpr (has_stored_size) {
+                } else if constexpr (is_trimmed) {
+                        // Every position the blocks have, short of the last few where the capacity stops inside one.
+                        return has_static_capacity ? std::ranges::min(num_blocks() * bits_per_block, N) : num_blocks() * bits_per_block;
+                } else if constexpr (is_resizable) {
                         return static_cast<std::size_t>(m_size);
                 } else {
                         return num_blocks() * bits_per_block;
@@ -637,7 +646,7 @@ public:
                 if constexpr (has_static_size and static_has_unused_bits) {
                         m_blocks[static_last_block] &= static_used_bits;
                         assert(not bits::detail::block_intersects(m_blocks[static_last_block], static_unused_bits));
-                } else if constexpr (has_stored_size) {
+                } else if constexpr (is_resizable) {
                         // The run-time twin of the arm above: what the other asks the compiler, this asks the value.
                         if (has_unused_bits()) {
                                 m_blocks[last_block()] &= used_bits();
@@ -740,6 +749,7 @@ public:
                         }
                 }
                 store_count(stored_count() - before + (len * static_cast<std::size_t>(value)));
+                trim();
                 return *this;
         }
 
@@ -872,43 +882,11 @@ public:
                         return last_bit() - xstd::ranges::countl_zero(m_blocks[0]);
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         return m_blocks[1] != zero ? last_bit() - xstd::ranges::countl_zero(m_blocks[1]) : left_bit - xstd::ranges::countl_zero(m_blocks[0]);
+                } else if constexpr (is_trimmed) {
+                        return last_bit() - xstd::ranges::countl_zero(m_blocks[last_block()]);
                 } else {
                         return last_bit() - xstd::ranges::countl_zero(m_blocks);
                 }
-        }
-
-        // The lowest set position cleared by the walk's own step, on the first block that holds one; not empty.
-        constexpr auto drop_front() noexcept
-                -> void
-        {
-                assert(any());
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = xstd::bit_reset_lowest_one(m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        auto& block = m_blocks[0] != zero ? m_blocks[0] : m_blocks[1];
-                        block       = xstd::bit_reset_lowest_one(block);
-                } else {
-                        auto& block = m_blocks[xstd::ranges::countr_zero(m_blocks) / bits_per_block];
-                        block       = xstd::bit_reset_lowest_one(block);
-                }
-                count_down(1UZ);
-        }
-
-        // The highest set position cleared, mirrored from the last block down; the set is not empty.
-        constexpr auto drop_back() noexcept
-                -> void
-        {
-                assert(any());
-                if constexpr (has_static_size and static_num_blocks == 1) {
-                        m_blocks[0] = bits::detail::drop_highest(m_blocks[0]);
-                } else if constexpr (has_static_size and static_num_blocks == 2) {
-                        auto& block = m_blocks[1] != zero ? m_blocks[1] : m_blocks[0];
-                        block       = bits::detail::drop_highest(block);
-                } else {
-                        auto& block = m_blocks[last_block() - (xstd::ranges::countl_zero(m_blocks) / bits_per_block)];
-                        block       = bits::detail::drop_highest(block);
-                }
-                count_down(1UZ);
         }
 
         // Deliberately NOT total: three instructions cheaper, and rend() supplies the guard.
@@ -1042,6 +1020,7 @@ public:
                         xstd::ranges::shl(m_blocks, n, m_blocks);
                 }
                 erase_unused();
+                trim();
                 return *this;
         }
 
@@ -1068,12 +1047,14 @@ public:
                 } else {
                         xstd::ranges::shr(m_blocks, n, m_blocks);
                 }
+                trim();
                 return *this;
         }
 
         // Bit i takes bit size() - 1 - i: the blocks mirrored whole, then shifted down past the padding at the bottom.
         constexpr auto reverse() noexcept
                 -> bit_block_container&
+                requires (not is_trimmed)
         {
                 if constexpr (has_static_size and static_num_blocks == 1) {
                         m_blocks[0] = shr(reversed(m_blocks[0]), static_num_unused_bits);
@@ -1081,7 +1062,7 @@ public:
                         xstd::ranges::bit_reverse(m_blocks, m_blocks);
                         if constexpr (static_has_unused_bits) {
                                 xstd::ranges::shr(m_blocks, static_num_unused_bits, m_blocks);
-                        } else if constexpr (has_stored_size) {
+                        } else if constexpr (is_resizable) {
                                 xstd::ranges::shr(m_blocks, (num_blocks() * bits_per_block) - size(), m_blocks);
                         }
                 }
@@ -1119,6 +1100,8 @@ public:
                         [&]<std::size_t... I>(std::index_sequence<I...>) -> void {
                                 ((m_blocks[I] = zero), ...);
                         }(std::make_index_sequence<static_num_blocks>());
+                } else if constexpr (is_trimmed) {
+                        m_blocks.clear();
                 } else {
                         std::ranges::fill(m_blocks, zero);
                 }
@@ -1129,10 +1112,34 @@ public:
 
         constexpr auto flip() noexcept
                 -> bit_block_container&
+                requires (not is_trimmed)
         {
                 std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
                 erase_unused();
                 store_count(size() - stored_count());
+                return *this;
+        }
+
+        // The positions below n trade places with their absence, and those at n and above go.
+        constexpr auto complement(std::size_t n) noexcept(not is_resizable)
+                -> bit_block_container&
+        {
+                if constexpr (is_trimmed) {
+                        check_capacity(n);
+                        // Every position below n is held before or after, and never both.
+                        auto const kept = n - (size() <= n ? stored_count() : count(0UZ, n));
+                        m_blocks.resize(blocks_for(n), zero);
+                        std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
+                        if (auto const offset = n % bits_per_block; offset != 0UZ) {
+                                m_blocks[last_block()] &= partial_block_mask<block_type>(offset);
+                        }
+                        store_count(kept);
+                        trim();
+                } else {
+                        assert(n <= size());
+                        flip();
+                        set(n, size() - n, false);
+                }
                 return *this;
         }
 
@@ -1154,25 +1161,23 @@ public:
                 x.swap(y);
         }
 
-        // Growth, at a run-time width alone; every path leaves the unused tail clear.
+        // Growth, at a run-time width alone, the unused tail clear; trimmed storage makes room and waits for the write.
         constexpr auto resize(std::size_t n, bool value = false)
                 -> void
-                requires has_stored_size
+                requires is_resizable
         {
                 // The ceiling first, so a width this storage cannot count throws before anything below is written.
                 resize_to(n, value);
         }
 
-        // Widen to the other's largest element, not its size(); a static width has nothing to widen.
-        constexpr auto grow_to_admit(bit_block_container const& other [[maybe_unused]]) noexcept(not has_stored_size)
+        // Room for the other's largest key, which its last block holds; a static width or no capacity has none to make.
+        constexpr auto grow_to_admit(bit_block_container const& other [[maybe_unused]]) noexcept(not is_resizable)
                 -> void
+                requires is_trimmed or has_zero_capacity or (not is_resizable)
         {
-                if constexpr (has_stored_size) {
-                        if (other.size() <= this->size() or not other.any()) {
-                                return;
-                        }
-                        if (auto const n = other.exclusive_find_prev(other.size()) + 1UZ; n > this->size()) {
-                                resize_to(n, false);
+                if constexpr (is_trimmed) {
+                        if (auto const n = other.num_blocks(); num_blocks() < n) {
+                                m_blocks.resize(n, zero);
                         }
                 }
         }
@@ -1180,21 +1185,25 @@ public:
         // Width zero and no blocks: the same object a default constructor makes.
         constexpr auto clear()
                 -> void
-                requires has_stored_size
+                requires is_resizable
         {
-                resize_to(0UZ, false);
+                if constexpr (is_trimmed) {
+                        reset();
+                } else {
+                        resize_to(0UZ, false);
+                }
         }
 
         constexpr auto push_back(bool value)
                 -> void
-                requires has_stored_size
+                requires is_resizable and (not is_trimmed)
         {
                 resize(size() + 1UZ, value);
         }
 
         constexpr auto pop_back()
                 -> void
-                requires has_stored_size
+                requires is_resizable and (not is_trimmed)
         {
                 XSTD_BITS_ASSERT(size() != 0UZ);
                 resize_to(size() - 1UZ, false);
@@ -1203,7 +1212,7 @@ public:
         // Boost's append: the block's bits become [size(), size() + bits_per_block), split where unaligned.
         constexpr auto append(block_type value)
                 -> void
-                requires has_stored_size
+                requires is_resizable and (not is_trimmed)
         {
                 check_capacity(size() + bits_per_block);
                 auto const offset = size() % bits_per_block;
@@ -1221,7 +1230,7 @@ public:
         // In bits, where the blocks have the member: vector and inplace_vector do, array does not.
         constexpr auto reserve(std::size_t n)
                 -> void
-                requires has_stored_size and requires (Blocks& b) { b.reserve(blocks_for(n)); }
+                requires is_resizable and requires (Blocks& b) { b.reserve(blocks_for(n)); }
         {
                 check_capacity(n);
                 m_blocks.reserve(blocks_for(n));
@@ -1229,7 +1238,7 @@ public:
 
         [[nodiscard]] constexpr auto capacity() const noexcept
                 -> std::size_t
-                requires has_stored_size and requires (Blocks const& b) { b.capacity(); }
+                requires is_resizable and requires (Blocks const& b) { b.capacity(); }
         {
                 if constexpr (has_static_capacity) {
                         return N;
@@ -1240,7 +1249,7 @@ public:
 
         constexpr auto shrink_to_fit()
                 -> void
-                requires has_stored_size and requires (Blocks& b) { b.shrink_to_fit(); }
+                requires is_resizable and requires (Blocks& b) { b.shrink_to_fit(); }
         {
                 m_blocks.shrink_to_fit();
         }
@@ -1271,10 +1280,10 @@ public:
         }
 
         // insert(n) above is partial, n being a precondition; this one is total, growing a run-time width.
-        constexpr auto growing_insert(std::size_t n) noexcept(not has_stored_size)
+        constexpr auto growing_insert(std::size_t n) noexcept(not is_resizable)
                 -> bool
         {
-                if constexpr (has_stored_size) {
+                if constexpr (is_resizable) {
                         if (n >= size()) {
                                 // width_sum, not n + 1: at the top of size_t n + 1 is a width of zero.
                                 resize(width_sum(n, 1UZ));
@@ -1309,6 +1318,7 @@ public:
                 }
                 block &= static_cast<block_type>(~mask);
                 assert(not test(n));
+                trim();
                 return *this;
         }
 
@@ -1321,6 +1331,7 @@ public:
                 block &= static_cast<block_type>(~mask);
                 count_down(static_cast<std::size_t>(erased));
                 assert(not test(n));
+                trim();
                 return erased;
         }
 
@@ -1335,7 +1346,30 @@ public:
                         count_down(2UZ * static_cast<std::size_t>(bits::detail::block_intersects(block, mask)));
                 }
                 block ^= mask;
+                trim();
                 return *this;
+        }
+
+        // Where a set's walk ends: at the width, or in trimmed storage, whose width moves, at one position past them all.
+        [[nodiscard]] constexpr auto end_position() const noexcept
+                -> std::size_t
+        {
+                if constexpr (is_trimmed) {
+                        return std::numeric_limits<std::size_t>::max();
+                } else {
+                        return size();
+                }
+        }
+
+        // A scan's answer as a walk's position: size() where it found none is the end.
+        [[nodiscard]] constexpr auto position_or_end(std::size_t n) const noexcept
+                -> std::size_t
+        {
+                if constexpr (is_trimmed) {
+                        return n < size() ? n : end_position();
+                } else {
+                        return n;
+                }
         }
 
         // test reads a bit as bool, where std::bitset's subscript gives a proxy and this one a block.
@@ -1359,10 +1393,11 @@ public:
                 }
         }
 
-        // Public for the reason erase_unused is: whoever writes the blocks directly restores the count they moved.
-        constexpr auto recount() noexcept
+        // Public for the reason erase_unused is: whoever writes the blocks directly restores the form they broke.
+        constexpr auto settle() noexcept
                 -> void
         {
+                trim();
                 if constexpr (has_stored_count) {
                         store_count(count_blocks());
                 }
@@ -1400,6 +1435,8 @@ public:
                                 ((some = static_cast<block_type>(some | m_blocks[I])), ...);
                                 return some == zero;
                         }(std::make_index_sequence<static_num_blocks>());
+                } else if constexpr (is_trimmed) {
+                        return num_blocks() == 0UZ;
                 } else {
                         return xstd::ranges::countr_zero(blocks()) == num_blocks() * bits_per_block;
                 }
@@ -1441,6 +1478,8 @@ public:
                         return false;
                 } else if constexpr (has_static_size and static_num_blocks == 2) {
                         return index == 0UZ and m_blocks[1] != zero;
+                } else if constexpr (is_trimmed) {
+                        return index + 1UZ < num_blocks();
                 } else {
                         return std::ranges::any_of(std::views::iota(index + 1UZ, num_blocks()), [this](std::size_t i) -> bool { return m_blocks[i] != zero; });
                 }
@@ -1509,7 +1548,10 @@ private:
                 // Where the other holds no key, op either leaves a block as it is or clears it.
                 constexpr auto keeps = op(ones, zero) == ones;
                 auto const shared    = std::ranges::min(num_blocks(), other.num_blocks());
-                auto const head      = blocks().first(shared);
+                if constexpr (is_trimmed and not keeps) {
+                        m_blocks.resize(shared, zero);
+                }
+                auto const head = blocks().first(shared);
                 if constexpr (has_stored_count) {
                         auto kept = 0UZ;
                         if constexpr (keeps) {
@@ -1527,7 +1569,9 @@ private:
                 } else {
                         std::transform(head.begin(), head.end(), other.blocks().begin(), head.begin(), op);
                 }
-                if constexpr (not keeps) {
+                if constexpr (is_trimmed) {
+                        trim();
+                } else if constexpr (not keeps) {
                         std::ranges::fill(blocks().subspan(shared), zero);
                 }
         }
@@ -1551,6 +1595,18 @@ private:
                         combine_shared(other, op);
                 }
                 return *this;
+        }
+
+        // The last block of trimmed storage holds a one: the empty ones a write left behind go.
+        constexpr auto trim() noexcept
+                -> void
+        {
+                if constexpr (is_trimmed) {
+                        if (num_blocks() != 0UZ and m_blocks[last_block()] == zero) {
+                                // The minimum tells GCC 15 the count never grows, or it warns at -O1 about filling new blocks.
+                                m_blocks.resize(std::min(num_blocks(), num_blocks() - (xstd::ranges::countl_zero(blocks()) / bits_per_block)), zero);
+                        }
+                }
         }
 
         // The blocks refuse growth a whole block at a time, so a capacity short of their last bit is held here.
@@ -1627,7 +1683,7 @@ private:
                                                 m_blocks = source;
                                         } catch (...) {
                                                 m_blocks.clear();
-                                                m_size = 0UZ;
+                                                store_size(0UZ);
                                                 store_count(0UZ);
                                                 throw;
                                         }
@@ -1754,10 +1810,22 @@ private:
                 return {std::forward<decltype(self)>(self).m_blocks[index], shl(unit, offset)};
         }
 
+        // Trimmed storage only grows, into blocks that hold nothing, and never keeps a width to write back.
+        constexpr auto resize_to(std::size_t n, bool value [[maybe_unused]])
+                -> void
+                requires is_resizable and is_trimmed
+        {
+                check_capacity(n);
+                assert(not value);
+                if (auto const count = blocks_for(n); num_blocks() < count) {
+                        m_blocks.resize(count, zero);
+                }
+        }
+
         // The growth itself, over a width already known to be one this storage can count.
         constexpr auto resize_to(std::size_t n, bool value)
                 -> void
-                requires has_stored_size
+                requires is_resizable and (not is_trimmed)
         {
                 check_capacity(n);
                 // Positions [n, size()) leave and [size(), n) arrive holding value, counted once the growth succeeds.
@@ -1783,14 +1851,25 @@ private:
                 store_count(stored_count() - leaving + arrived);
         }
 
-        // The width written back, where there is one to write: a capacity of nought's is zero without a member.
+        // The width written back, where there is one to write: a capacity of nought has none, nor has trimmed storage.
         constexpr auto store_size(std::size_t n [[maybe_unused]]) noexcept
                 -> void
         {
                 if constexpr (has_zero_capacity) {
                         assert(n == 0UZ);
-                } else {
+                } else if constexpr (not is_trimmed) {
                         m_size = n;
+                }
+        }
+
+        // A moved-from source has no width, and trimmed blocks take theirs with them.
+        [[nodiscard]] constexpr auto take_size() noexcept
+                -> std::size_t
+        {
+                if constexpr (is_trimmed) {
+                        return 0UZ;
+                } else {
+                        return static_cast<std::size_t>(std::exchange(m_size, 0UZ));
                 }
         }
 
@@ -1822,18 +1901,6 @@ private:
                 } else {
                         return 0UZ;
                 }
-        }
-
-        // The bits above the width, all in the last block: what erase_unused takes from a count that included them.
-        [[nodiscard]] constexpr auto counted_above() const noexcept
-                -> std::size_t
-        {
-                if constexpr (has_stored_count) {
-                        if (has_unused_bits()) {
-                                return xstd::ranges::popcount(static_cast<block_type>(m_blocks[last_block()] & static_cast<block_type>(~used_bits())));
-                        }
-                }
-                return 0UZ;
         }
 
         // A moved-from source keeps no bits, so its count goes with its blocks.
@@ -1912,15 +1979,15 @@ bit_block_container(xstd::from_blocks_t, Block const (&)[K]) -> bit_block_contai
 template<class T>
 inline constexpr bool is_bit_block_container_v = false;
 
-template<class Blocks, std::size_t N, bool Counted>
-inline constexpr bool is_bit_block_container_v<bit_block_container<Blocks, N, Counted>> = true;
+template<class Blocks, std::size_t N, bool Trimmed>
+inline constexpr bool is_bit_block_container_v<bit_block_container<Blocks, N, Trimmed>> = true;
 
 template<class T>
 concept bit_block_container_type = is_bit_block_container_v<std::remove_const_t<T>>;
 
-// The storage a set reading holds over these blocks: the key count kept exactly where the width grows unbounded.
+// The storage a set reading holds over these blocks: trimmed exactly where the number of blocks can move.
 template<class Blocks, std::size_t N = default_extent_v<Blocks>>
-using set_bits_t = bit_block_container<Blocks, N, unbounded_width<Blocks, N>>;
+using set_bits_t = bit_block_container<Blocks, N, trimmable_width<Blocks, N>>;
 
 } // namespace xstd::bits::detail
 

@@ -24,17 +24,19 @@ cell, so a column is a harder test than any one container sets.
 
 ## Where it is behind
 
-Of the 1,504 timings, 1,350 are first or tied, a tie being within a tenth or 0.7 ns. Of the 154 others, six are on a
-`bit_array`.
+Of the 1,504 timings, 1,340 are first or tied, a tie being within a tenth or 0.7 ns. Of the 164 others, seven are on a
+`bit_array`: `push_heap`, `shuffle` and the summing `for_each` below.
 
 - **Copies, reversals and shifts of 1,000 bits.** Sixteen blocks are too few to repay the masks at either end, while a
-  byte loop or `dynamic_bitset` starts at once. The gap runs from 1 to 19 ns, and at 100,000 bits it is gone.
+  byte loop or `dynamic_bitset` starts at once. The gap runs from 1 to 16 ns. At 100,000 bits only two of them still
+  trail, both under Clang: `copy_backward` by 23 ns and `transform` by 15 ns.
 - **A few nanoseconds at 64 bits.** A `bit_vector` learns its length and its first bit's offset at run time. A window
   within one block takes a short path, which mostly ties the byte loop or trails it by 1 to 3 ns. `reverse` and
-  `rotate_copy` trail by 3 to 6 ns, and `search_n` by up to 10. A `bit_array` knows both when it is compiled and pays
+  `rotate_copy` trail by 3 to 5 ns, and `search_n` by up to 8. A `bit_array` knows both when it is compiled and pays
   neither.
-- **`dynamic_bitset` at small widths.** Its members work on the whole bitset from its first bit, with no window to
-  mask, so `find`, `count`, `any` and their kin are 1 to 3 ns ahead at 64 bits, and up to 9 ns at 1,000.
+- **`dynamic_bitset` from its first bit.** Its members work on the whole bitset, with no window to mask, so `find`,
+  `count`, `any` and their kin are 1 to 2 ns ahead at 64 bits, and up to 5 ns at 1,000. Under GCC its `count` is also
+  ahead at 100,000 bits, 0.5 µs to 0.7 µs.
 - **The set operations at 100,000 bits.** A `bit_set` stores its count, so `size()` takes no time, and each operation
   ends by counting the bits it wrote. `dynamic_bitset` does not count until it is asked, and the bitwise assignments
   below time it both ways.
@@ -42,7 +44,8 @@ Of the 1,504 timings, 1,350 are first or tied, a tie being within a tenth or 0.7
   one. Where that function only adds to a sum or a counter, the compiler vectorizes it over bytes, while bits must
   first be shifted out of a block or into one. With a function that does any work, such as the xorshift timed as
   `generate`, the two are within a sixth; `for_each` sums its bools, and `generate_counter` counts by threes.
-- **`shuffle` of 64 bits under GCC.** It takes a sixth longer than over bytes, and is level or ahead above that.
+- **`shuffle` under GCC.** It takes a fifth longer than over bytes at 64 bits, an eighth longer at 1,000, and is level or
+  ahead above that.
 - **`push_heap`.** It reads one position and mostly stops there, and reading a bit takes a shift and a mask.
 
 ## The results
@@ -51,206 +54,206 @@ Of the 1,504 timings, 1,350 are first or tied, a tie being within a tenth or 0.7
 
 | Algorithm | GCC, 64 | GCC, 1,000 | GCC, 100,000 | Clang, 64 | Clang, 1,000 | Clang, 100,000 |
 | :-- | --: | --: | --: | --: | --: | --: |
-| `bit_adjacent_find` | 2.3× | 12× | 13× | 1.0× | 8.8× | 8.8× |
-| `bit_all_of` | 1.2× | 0.7× | 2.7× | 0.6× | 0.8× | 4.2× |
-| `bit_any_of` | 0.7× | 0.9× | 4.3× | 0.5× | 0.8× | 6.5× |
-| `bit_binary_search` | 9.9× | 14× | 25× | 6.8× | 10.0× | 18× |
-| `bit_contains` | 0.8× | 0.9× | 4.5× | 0.5× | 0.8× | 4.4× |
-| `bit_copy` | 0.6× | 0.5× | 1.2× | 0.9× | 0.4× | 1.0× |
-| `bit_copy_backward` | 0.6× | 0.6× | 32× | 0.8× | 0.6× | 1.0× |
-| `bit_copy_if` | 17× | 70× | 538× | 15× | 58× | 1,020× |
-| `bit_copy_n` | 0.4× | 0.4× | 1.2× | 0.7× | 0.4× | 1.0× |
-| `bit_count` | 0.4× | 0.9× | 0.9× | 0.7× | 0.7× | 1.0× |
-| `bit_count_if` | 0.4× | 0.8× | 1.0× | 0.6× | 0.7× | 1.0× |
-| `bit_disjoint` | 1.5× | 3.2× | 2.6× | 0.9× | 3.0× | 4.2× |
-| `bit_ends_with` | 1.0× | 0.8× | 14× | 0.9× | 1.0× | 6.7× |
-| `bit_equal` | 1.2× | 0.6× | 1.0× | 1.1× | 0.6× | 1.0× |
-| `bit_equal_range` | 4.6× | 2.2× | 2.7× | 4.3× | 2.6× | 2.3× |
-| `bit_fill` | 1.0× | 2.4× | 1.1× | 1.0× | 1.5× | 1.0× |
-| `bit_fill_n` | 1.0× | 2.5× | 1.1× | 1.0× | 1.2× | 1.0× |
-| `bit_find` | 0.3× | 1.1× | 7.6× | 0.4× | 1.0× | 4.1× |
-| `bit_find_end` | 2.4× | 5.6× | 5.5× | 1.8× | 2.7× | 2.6× |
-| `bit_find_first_of` | 3.3× | 4.2× | 24× | 3.6× | 29× | 218× |
-| `bit_find_if` | 0.3× | 2.6× | 17× | 0.3× | 0.8× | 4.5× |
-| `bit_find_if_not` | 4.7× | 4.7× | 22× | 6.1× | 34× | 280× |
-| `bit_find_last` | 5.8× | 4.3× | 27× | 5.8× | 32× | 388× |
-| `bit_find_last_if` | 5.0× | 4.6× | 30× | 5.4× | 34× | 367× |
-| `bit_find_last_if_not` | 2.0× | 3.2× | 22× | 6.4× | 34× | 374× |
-| `bit_fold_left` | 4.4× | 11× | 15× | 4.0× | 6.4× | 12× |
-| `bit_fold_left_first` | 1.7× | 8.4× | 13× |  |  |  |
-| `bit_fold_left_first_with_iter` | 0.7× | 4.3× | 14× |  |  |  |
-| `bit_fold_left_with_iter` | 4.4× | 9.5× | 16× | 3.4× | 5.1× | 11× |
-| `bit_fold_right` | 4.5× | 12× | 18× |  |  |  |
-| `bit_fold_right_last` | 1.6× | 9.3× | 15× |  |  |  |
-| `bit_for_each` | 1.3× | 1.7× | 1.7× | 0.9× | 1.2× | 1.3× |
-| `bit_for_each_n` | 1.4× | 2.0× | 2.1× | 1.0× | 1.2× | 1.3× |
+| `bit_adjacent_find` | 4.7× | 11× | 13× | 2.0× | 7.0× | 14× |
+| `bit_all_of` | 0.8× | 0.7× | 3.5× | 0.6× | 0.7× | 4.2× |
+| `bit_any_of` | 0.5× | 0.9× | 4.5× | 0.6× | 0.6× | 6.6× |
+| `bit_binary_search` | 12× | 16× | 27× | 6.5× | 11× | 20× |
+| `bit_contains` | 0.5× | 0.9× | 4.5× | 0.5× | 0.7× | 4.4× |
+| `bit_copy` | 0.5× | 0.5× | 1.4× | 0.7× | 0.3× | 0.9× |
+| `bit_copy_backward` | 0.5× | 0.9× | 33× | 0.6× | 0.6× | 0.8× |
+| `bit_copy_if` | 17× | 68× | 550× | 14× | 50× | 970× |
+| `bit_copy_n` | 0.4× | 0.3× | 1.3× | 0.6× | 0.3× | 1.0× |
+| `bit_count` | 0.4× | 1.1× | 0.7× | 0.7× | 0.7× | 1.0× |
+| `bit_count_if` | 0.4× | 1.1× | 0.9× | 0.5× | 0.7× | 1.0× |
+| `bit_disjoint` | 0.8× | 1.7× | 2.0× | 0.9× | 2.9× | 4.5× |
+| `bit_ends_with` | 0.6× | 0.9× | 13× | 0.6× | 1.1× | 4.4× |
+| `bit_equal` | 0.9× | 0.7× | 1.0× | 0.8× | 0.5× | 1.0× |
+| `bit_equal_range` | 5.0× | 2.7× | 3.5× | 5.0× | 2.7× | 2.3× |
+| `bit_fill` | 0.6× | 2.6× | 1.1× | 0.6× | 1.5× | 1.0× |
+| `bit_fill_n` | 0.6× | 2.7× | 1.1× | 0.6× | 1.1× | 1.0× |
+| `bit_find` | 0.3× | 1.2× | 8.5× | 0.4× | 1.0× | 4.4× |
+| `bit_find_end` | 2.4× | 6.3× | 5.7× | 1.8× | 2.8× | 2.8× |
+| `bit_find_first_of` | 3.3× | 3.2× | 25× | 5.1× | 32× | 219× |
+| `bit_find_if` | 0.3× | 2.2× | 8.7× | 0.3× | 0.8× | 4.3× |
+| `bit_find_if_not` | 4.1× | 3.6× | 23× | 9.4× | 31× | 275× |
+| `bit_find_last` | 5.6× | 4.9× | 27× | 10× | 30× | 274× |
+| `bit_find_last_if` | 5.5× | 4.9× | 28× | 12× | 28× | 283× |
+| `bit_find_last_if_not` | 1.8× | 2.5× | 15× | 10× | 34× | 275× |
+| `bit_fold_left` | 4.2× | 16× | 14× | 4.5× | 6.5× | 11× |
+| `bit_fold_left_first` | 4.1× | 12× | 14× |  |  |  |
+| `bit_fold_left_first_with_iter` | 4.0× | 12× | 15× |  |  |  |
+| `bit_fold_left_with_iter` | 4.2× | 16× | 13× | 4.5× | 6.9× | 12× |
+| `bit_fold_right` | 4.6× | 18× | 16× |  |  |  |
+| `bit_fold_right_last` | 4.3× | 14× | 16× |  |  |  |
+| `bit_for_each` | 1.4× | 2.0× | 2.1× | 1.0× | 1.2× | 1.3× |
+| `bit_for_each_n` | 1.3× | 2.0× | 2.1× | 1.0× | 1.3× | 1.3× |
 | `bit_generate` | 0.9× | 1.0× | 1.0× | 0.9× | 1.0× | 1.0× |
-| `bit_generate_counter` | 0.7× | 0.6× | 0.6× | 0.5× | 0.5× | 0.5× |
+| `bit_generate_counter` | 0.7× | 0.6× | 0.6× | 0.4× | 0.4× | 0.5× |
 | `bit_generate_n` | 0.9× | 1.0× | 1.0× | 0.9× | 1.0× | 1.0× |
-| `bit_includes` | 0.3× | 1.9× | 2.5× | 0.6× | 2.6× | 4.1× |
-| `bit_inplace_merge` | 3.9× | 19× | 43× | 21× | 48× | 267× |
-| `bit_intersects` | 0.8× | 2.8× | 2.6× | 0.6× | 2.9× | 4.5× |
-| `bit_is_heap` | 8.2× | 13× | 13× | 7.6× | 13× | 13× |
-| `bit_is_heap_until` | 10× | 13× | 13× | 8.6× | 13× | 14× |
-| `bit_is_partitioned` | 6.5× | 4.6× | 23× | 5.1× | 32× | 364× |
-| `bit_is_permutation` | 8.8× | 30× | 41× | 9.8× | 41× | 70× |
-| `bit_is_sorted` | 5.5× | 27× | 274× | 4.3× | 26× | 293× |
-| `bit_is_sorted_until` | 5.7× | 27× | 270× | 4.4× | 24× | 265× |
-| `bit_lexicographical_compare` | 1.0× | 0.5× | 6.5× | 0.8× | 0.8× | 6.4× |
-| `bit_lexicographical_compare_three_way` | 1.0× | 1.1× | 9.6× | 7.9× | 30× | 223× |
-| `bit_lower_bound` | 4.6× | 1.6× | 1.4× | 2.7× | 1.4× | 1.3× |
-| `bit_make_heap` | 13× | 45× | 473× | 25× | 64× | 658× |
-| `bit_max` | 0.5× | 2.6× | 6.1× | 0.7× | 4.5× | 6.3× |
-| `bit_max_element` | 12× | 104× | 772× | 17× | 120× | 897× |
-| `bit_merge` | 8.3× | 38× | 51× | 18× | 125× | 307× |
-| `bit_min` | 1.1× | 0.8× | 3.8× | 0.7× | 1.3× | 4.4× |
-| `bit_min_element` | 15× | 78× | 505× | 11× | 69× | 626× |
-| `bit_minmax` | 8.0× | 56× | 475× | 1.8× | 2.1× | 9.6× |
-| `bit_minmax_element` | 7.7× | 63× | 475× | 9.2× | 62× | 539× |
-| `bit_mismatch` | 11× | 30× | 319× | 1.2× | 1.5× | 16× |
-| `bit_move` | 0.6× | 0.8× | 31× | 0.8× | 0.6× | 1.0× |
-| `bit_move_backward` | 0.6× | 0.6× | 32× | 0.8× | 0.6× | 1.0× |
-| `bit_next_permutation` | 3.2× | 20× | 122× | 3.4× | 33× | 280× |
-| `bit_none_of` | 0.6× | 0.8× | 4.3× | 0.5× | 0.8× | 6.5× |
-| `bit_nth_element` | 13× | 38× | 685× | 11× | 26× | 775× |
-| `bit_partial_sort` | 31× | 173× | 2,042× | 74× | 359× | 5,156× |
-| `bit_partial_sort_copy` | 38× | 396× | 2,437× | 81× | 957× | 6,723× |
-| `bit_partition` | 7.0× | 27× | 460× | 5.5× | 22× | 819× |
-| `bit_partition_copy` | 8.5× | 45× | 494× | 17× | 60× | 285× |
-| `bit_partition_point` | 4.7× | 2.1× | 1.8× | 2.7× | 1.3× | 1.3× |
-| `bit_pop_heap` | 2.1× | 2.9× | 4.9× | 2.8× | 4.8× | 9.1× |
-| `bit_prev_permutation` | 3.3× | 20× | 120× | 3.0× | 31× | 251× |
-| `bit_push_heap` | 0.6× | 0.6× | 0.6× | 0.4× | 0.4× | 0.4× |
-| `bit_remove` | 8.9× | 38× | 502× | 5.7× | 16× | 752× |
-| `bit_remove_copy` | 18× | 76× | 542× | 17× | 58× | 1,020× |
-| `bit_remove_copy_if` | 17× | 69× | 557× | 15× | 57× | 1,019× |
-| `bit_remove_if` | 9.1× | 41× | 486× | 4.6× | 19× | 671× |
-| `bit_replace` | 10.0× | 104× | 2,847× | 5.1× | 55× | 2,456× |
-| `bit_replace_copy` | 0.7× | 1.6× | 35× | 1.4× | 1.5× | 11× |
-| `bit_replace_copy_if` | 0.9× | 0.7× | 28× | 1.1× | 0.7× | 7.8× |
-| `bit_replace_if` | 7.6× | 101× | 1,462× | 6.3× | 55× | 2,561× |
-| `bit_reverse` | 0.4× | 0.5× | 1.7× | 0.7× | 0.7× | 1.4× |
-| `bit_reverse_copy` | 0.4× | 0.5× | 2.1× | 0.9× | 0.9× | 4.7× |
-| `bit_rotate` | 6.1× | 3.8× | 18× | 4.1× | 2.4× | 3.0× |
-| `bit_rotate_copy` | 0.5× | 0.4× | 6.8× | 0.9× | 0.6× | 3.2× |
-| `bit_sample` | 1.1× | 1.6× | 1.6× | 4.3× | 5.0× | 5.3× |
-| `bit_search` | 3.5× | 8.5× | 21× | 1.4× | 4.0× | 14× |
-| `bit_search_n` | 0.5× | 2.1× | 15× | 0.5× | 1.4× | 10× |
-| `bit_set_difference` | 1.8× | 1.4× | 0.5× | 1.8× | 2.0× | 1.1× |
-| `bit_set_intersection` | 1.8× | 1.5× | 0.6× | 1.7× | 1.8× | 1.2× |
-| `bit_set_symmetric_difference` | 1.9× | 1.2× | 0.6× | 1.7× | 1.1× | 0.8× |
-| `bit_set_union` | 1.9× | 1.1× | 0.6× | 1.7× | 1.1× | 0.9× |
-| `bit_shift_left` | 1.0× | 0.6× | 1.0× | 0.5× | 0.7× | 1.0× |
-| `bit_shift_right` | 0.8× | 0.6× | 1.0× | 0.5× | 0.6× | 1.4× |
-| `bit_shuffle` | 0.9× | 0.9× | 1.2× | 8.4× | 8.8× | 9.4× |
-| `bit_sort` | 29× | 152× | 1,454× | 28× | 72× | 1,197× |
-| `bit_sort_heap` | 39× | 227× | 3,020× | 136× | 395× | 5,240× |
-| `bit_stable_partition` | 8.2× | 27× | 423× | 7.8× | 13× | 683× |
-| `bit_stable_sort` | 49× | 201× | 1,734× | 34× | 64× | 1,143× |
-| `bit_starts_with` | 1.2× | 0.8× | 14× | 1.0× | 0.7× | 4.6× |
-| `bit_swap_ranges` | 5.2× | 24× | 152× | 0.7× | 0.8× | 1.0× |
-| `bit_transform` | 0.8× | 0.3× | 1.0× | 0.7× | 0.4× | 1.3× |
-| `bit_unique` | 1.8× | 16× | 106× | 2.7× | 11× | 110× |
-| `bit_unique_copy` | 3.9× | 25× | 157× | 4.7× | 19× | 125× |
-| `bit_upper_bound` | 4.9× | 1.8× | 1.4× | 2.7× | 1.3× | 1.3× |
+| `bit_includes` | 0.5× | 2.5× | 2.8× | 0.6× | 2.7× | 4.6× |
+| `bit_inplace_merge` | 6.9× | 19× | 39× | 26× | 48× | 265× |
+| `bit_intersects` | 0.8× | 2.0× | 1.9× | 0.8× | 3.0× | 4.5× |
+| `bit_is_heap` | 13× | 13× | 13× | 8.4× | 9.0× | 12× |
+| `bit_is_heap_until` | 13× | 13× | 13× | 8.4× | 8.4× | 11× |
+| `bit_is_partitioned` | 5.0× | 3.5× | 22× | 5.5× | 29× | 264× |
+| `bit_is_permutation` | 12× | 31× | 36× | 18× | 40× | 70× |
+| `bit_is_sorted` | 7.9× | 27× | 235× | 7.5× | 26× | 230× |
+| `bit_is_sorted_until` | 7.6× | 26× | 236× | 6.3× | 28× | 219× |
+| `bit_lexicographical_compare` | 0.8× | 0.8× | 4.7× | 0.7× | 1.1× | 6.0× |
+| `bit_lexicographical_compare_three_way` | 0.6× | 1.4× | 13× | 11× | 30× | 198× |
+| `bit_lower_bound` | 3.8× | 2.1× | 2.0× | 2.8× | 1.6× | 1.4× |
+| `bit_make_heap` | 14× | 45× | 471× | 27× | 65× | 680× |
+| `bit_max` | 0.7× | 3.6× | 5.8× | 0.7× | 4.3× | 8.4× |
+| `bit_max_element` | 11× | 41× | 282× | 18× | 85× | 908× |
+| `bit_merge` | 8.3× | 36× | 44× | 18× | 105× | 280× |
+| `bit_min` | 1.2× | 0.8× | 4.2× | 0.8× | 0.6× | 5.7× |
+| `bit_min_element` | 13× | 41× | 250× | 12× | 77× | 636× |
+| `bit_minmax` | 17× | 46× | 475× | 2.7× | 2.2× | 16× |
+| `bit_minmax_element` | 7.2× | 77× | 622× | 9.8× | 57× | 510× |
+| `bit_mismatch` | 15× | 33× | 299× | 1.1× | 1.9× | 16× |
+| `bit_move` | 0.5× | 0.9× | 33× | 0.6× | 0.7× | 1.0× |
+| `bit_move_backward` | 0.5× | 0.7× | 33× | 0.7× | 0.6× | 1.0× |
+| `bit_next_permutation` | 4.3× | 18× | 106× | 5.0× | 30× | 186× |
+| `bit_none_of` | 0.5× | 0.8× | 4.4× | 0.5× | 1.0× | 7.0× |
+| `bit_nth_element` | 13× | 36× | 663× | 11× | 24× | 719× |
+| `bit_partial_sort` | 33× | 185× | 2,011× | 84× | 376× | 5,073× |
+| `bit_partial_sort_copy` | 39× | 408× | 3,252× | 89× | 991× | 7,033× |
+| `bit_partition` | 7.1× | 25× | 437× | 6.8× | 20× | 808× |
+| `bit_partition_copy` | 7.1× | 41× | 558× | 17× | 57× | 282× |
+| `bit_partition_point` | 3.9× | 2.0× | 2.1× | 2.6× | 1.5× | 1.2× |
+| `bit_pop_heap` | 2.1× | 3.0× | 4.9× | 2.7× | 4.3× | 9.3× |
+| `bit_prev_permutation` | 4.3× | 17× | 101× | 4.4× | 29× | 183× |
+| `bit_push_heap` | 0.4× | 0.4× | 0.4× | 0.3× | 0.3× | 0.3× |
+| `bit_remove` | 10× | 36× | 507× | 6.2× | 16× | 689× |
+| `bit_remove_copy` | 18× | 68× | 573× | 15× | 52× | 1,047× |
+| `bit_remove_copy_if` | 15× | 62× | 764× | 18× | 65× | 971× |
+| `bit_remove_if` | 9.8× | 38× | 495× | 5.0× | 18× | 631× |
+| `bit_replace` | 9.8× | 94× | 2,733× | 7.4× | 55× | 2,244× |
+| `bit_replace_copy` | 0.7× | 2.4× | 43× | 1.2× | 1.5× | 13× |
+| `bit_replace_copy_if` | 0.7× | 1.1× | 28× | 0.7× | 0.6× | 8.7× |
+| `bit_replace_if` | 8.7× | 88× | 1,476× | 8.3× | 54× | 2,268× |
+| `bit_reverse` | 0.4× | 0.5× | 2.0× | 0.7× | 0.7× | 2.0× |
+| `bit_reverse_copy` | 0.4× | 0.6× | 3.0× | 0.7× | 1.0× | 5.2× |
+| `bit_rotate` | 6.2× | 3.6× | 22× | 5.5× | 2.5× | 2.8× |
+| `bit_rotate_copy` | 0.4× | 0.6× | 7.5× | 0.4× | 0.7× | 3.0× |
+| `bit_sample` | 1.7× | 1.7× | 1.8× | 4.0× | 4.8× | 4.5× |
+| `bit_search` | 3.4× | 8.3× | 21× | 1.4× | 4.4× | 14× |
+| `bit_search_n` | 1.2× | 2.6× | 13× | 0.4× | 1.4× | 12× |
+| `bit_set_difference` | 2.0× | 1.3× | 0.4× | 1.8× | 1.4× | 0.7× |
+| `bit_set_intersection` | 1.9× | 1.4× | 0.5× | 1.9× | 1.6× | 0.8× |
+| `bit_set_symmetric_difference` | 1.8× | 1.3× | 0.5× | 1.8× | 1.5× | 0.8× |
+| `bit_set_union` | 1.7× | 1.2× | 0.5× | 1.8× | 1.5× | 0.7× |
+| `bit_shift_left` | 1.1× | 0.7× | 1.0× | 0.5× | 0.7× | 0.9× |
+| `bit_shift_right` | 1.1× | 0.7× | 1.0× | 0.7× | 0.7× | 1.3× |
+| `bit_shuffle` | 0.8× | 0.9× | 1.2× | 7.5× | 8.2× | 8.9× |
+| `bit_sort` | 30× | 141× | 1,235× | 23× | 60× | 1,139× |
+| `bit_sort_heap` | 42× | 237× | 2,740× | 149× | 372× | 4,993× |
+| `bit_stable_partition` | 7.9× | 27× | 413× | 7.8× | 13× | 651× |
+| `bit_stable_sort` | 47× | 209× | 1,662× | 59× | 65× | 1,151× |
+| `bit_starts_with` | 0.7× | 1.0× | 13× | 0.7× | 0.9× | 4.4× |
+| `bit_swap_ranges` | 5.7× | 31× | 151× | 0.8× | 0.8× | 1.0× |
+| `bit_transform` | 0.7× | 0.4× | 1.0× | 0.8× | 0.4× | 0.9× |
+| `bit_unique` | 2.3× | 15× | 131× | 2.7× | 9.1× | 102× |
+| `bit_unique_copy` | 4.0× | 24× | 154× | 4.0× | 15× | 124× |
+| `bit_upper_bound` | 3.8× | 2.1× | 1.4× | 2.6× | 1.4× | 1.3× |
 
 ### `bit_array` beside `std::array<unsigned char, N>`
 
 | Algorithm | GCC, 64 | GCC, 128 | Clang, 64 | Clang, 128 |
 | :-- | --: | --: | --: | --: |
-| `bit_adjacent_find` | 38× | 52× | 37× | 75× |
-| `bit_all_of` | 3.0× | 5.0× | 68× | 132× |
-| `bit_any_of` | 3.5× | 6.1× | 67× | 132× |
-| `bit_binary_search` | 29× | 30× | 14× | 19× |
-| `bit_contains` | 9.3× | 8.5× | 8.7× | 11× |
-| `bit_copy_backward` | 1.0× | 1.0× | 3.1× | 4.4× |
-| `bit_copy` | 1.0× | 1.0× | 3.1× | 4.9× |
-| `bit_copy_if` | 170× | 361× | 75× | 171× |
-| `bit_copy_n` | 1.0× | 1.0× | 3.4× | 4.1× |
-| `bit_count` | 35× | 85× | 23× | 44× |
-| `bit_count_if` | 42× | 84× | 28× | 55× |
-| `bit_ends_with` | 4.3× | 8.7× | 3.6× | 11× |
-| `bit_equal` | 4.2× | 2.5× | 3.4× | 11× |
-| `bit_equal_range` | 57× | 57× | 30× | 38× |
-| `bit_fill` | 2.0× | 3.0× | 3.7× | 5.1× |
-| `bit_fill_n` | 1.7× | 3.8× | 3.7× | 5.1× |
-| `bit_find_end` | 6.2× | 5.5× | 4.2× | 4.1× |
-| `bit_find_first_of` | 16× | 11× | 33× | 23× |
-| `bit_find` | 8.5× | 11× | 7.8× | 12× |
-| `bit_find_if` | 38× | 23× | 34× | 24× |
-| `bit_find_if_not` | 40× | 21× | 33× | 24× |
-| `bit_find_last` | 41× | 41× | 34× | 81× |
-| `bit_find_last_if` | 30× | 21× | 34× | 79× |
-| `bit_find_last_if_not` | 1.9× | 3.7× | 34× | 80× |
-| `bit_fold_left_first` | 27× | 28× |  |  |
-| `bit_fold_left_first_with_iter` | 19× | 28× |  |  |
-| `bit_fold_left` | 17× | 29× | 3.2× | 19× |
-| `bit_fold_left_with_iter` | 17× | 29× | 2.2× | 16× |
+| `bit_adjacent_find` | 68× | 68× | 37× | 74× |
+| `bit_all_of` | 3.1× | 5.1× | 78× | 160× |
+| `bit_any_of` | 3.4× | 6.2× | 110× | 197× |
+| `bit_binary_search` | 25× | 29× | 14× | 15× |
+| `bit_contains` | 6.6× | 9.2× | 7.1× | 9.7× |
+| `bit_copy_backward` | 1.0× | 1.0× | 1.9× | 3.0× |
+| `bit_copy` | 1.0× | 1.0× | 2.0× | 3.0× |
+| `bit_copy_if` | 157× | 344× | 77× | 166× |
+| `bit_copy_n` | 1.0× | 1.0× | 2.0× | 3.0× |
+| `bit_count` | 43× | 85× | 23× | 44× |
+| `bit_count_if` | 43× | 85× | 28× | 55× |
+| `bit_ends_with` | 4.1× | 8.2× | 3.0× | 8.0× |
+| `bit_equal` | 4.0× | 3.7× | 2.6× | 8.1× |
+| `bit_equal_range` | 48× | 54× | 27× | 30× |
+| `bit_fill` | 2.9× | 5.9× | 2.0× | 3.0× |
+| `bit_fill_n` | 3.0× | 5.8× | 2.0× | 2.9× |
+| `bit_find_end` | 6.7× | 8.7× | 4.4× | 5.0× |
+| `bit_find_first_of` | 32× | 30× | 34× | 24× |
+| `bit_find` | 6.8× | 9.2× | 6.7× | 9.2× |
+| `bit_find_if` | 61× | 33× | 34× | 23× |
+| `bit_find_if_not` | 60× | 36× | 33× | 23× |
+| `bit_find_last` | 65× | 43× | 33× | 80× |
+| `bit_find_last_if` | 38× | 24× | 26× | 60× |
+| `bit_find_last_if_not` | 4.9× | 3.0× | 34× | 79× |
+| `bit_fold_left_first` | 16× | 28× |  |  |
+| `bit_fold_left_first_with_iter` | 16× | 28× |  |  |
+| `bit_fold_left` | 17× | 29× | 3.0× | 19× |
+| `bit_fold_left_with_iter` | 17× | 30× | 3.0× | 19× |
 | `bit_fold_right` | 20× | 33× |  |  |
-| `bit_fold_right_last` | 18× | 33× |  |  |
-| `bit_for_each` | 2.2× | 0.7× | 1.4× | 0.6× |
-| `bit_for_each_n` | 2.2× | 0.7× | 0.1× | 0.6× |
-| `bit_generate_counter` | 1.0× | 2.0× | 3.0× | 4.0× |
-| `bit_generate` | 337× | 732× | 319× | 701× |
-| `bit_generate_n` | 338× | 740× | 318× | 704× |
-| `bit_inplace_merge` | 186× | 309× | 313× | 141× |
-| `bit_is_heap` | 138× | 425× | 19× | 79× |
-| `bit_is_heap_until` | 133× | 269× | 35× | 80× |
-| `bit_is_partitioned` | 42× | 29× | 66× | 37× |
-| `bit_is_permutation` | 117× | 195× | 45× | 91× |
-| `bit_is_sorted` | 72× | 48× | 38× | 16× |
-| `bit_is_sorted_until` | 115× | 54× | 50× | 15× |
-| `bit_lexicographical_compare` | 8.5× | 4.4× | 6.5× | 8.3× |
-| `bit_lower_bound` | 29× | 30× | 15× | 18× |
-| `bit_make_heap` | 235× | 532× | 471× | 917× |
-| `bit_max_element` | 140× | 367× | 164× | 382× |
-| `bit_max` | 8.1× | 8.9× | 3.1× | 16× |
-| `bit_min_element` | 134× | 360× | 106× | 258× |
-| `bit_min` | 10× | 11× | 3.0× | 16× |
-| `bit_minmax_element` | 66× | 100× | 38× | 56× |
-| `bit_minmax` | 6.6× | 8.4× | 7.2× | 11× |
-| `bit_mismatch` | 99× | 55× | 8.0× | 9.8× |
-| `bit_move_backward` | 1.0× | 1.0× | 3.7× | 5.1× |
-| `bit_move` | 1.0× | 1.0× | 3.7× | 5.2× |
-| `bit_next_permutation` | 112× | 6.9× | 178× | 6.3× |
-| `bit_none_of` | 3.7× | 6.1× | 68× | 132× |
-| `bit_nth_element` | 286× | 558× | 195× | 67× |
-| `bit_partial_sort_copy` | 745× | 1,903× | 1,514× | 4,190× |
-| `bit_partial_sort` | 846× | 2,158× | 1,465× | 781× |
-| `bit_partition_copy` | 113× | 202× | 142× | 306× |
-| `bit_partition` | 151× | 142× | 146× | 242× |
-| `bit_partition_point` | 30× | 28× | 17× | 18× |
-| `bit_pop_heap` | 16× | 12× | 18× | 27× |
-| `bit_prev_permutation` | 111× | 8.8× | 167× | 6.6× |
-| `bit_push_heap` | 5.3× | 3.5× | 1.0× | 0.3× |
-| `bit_remove_copy` | 171× | 382× | 82× | 179× |
-| `bit_remove_copy_if` | 167× | 381× | 76× | 164× |
-| `bit_remove` | 165× | 184× | 86× | 252× |
-| `bit_remove_if` | 169× | 193× | 82× | 261× |
-| `bit_replace_copy` | 2.1× | 4.2× | 3.6× | 5.8× |
-| `bit_replace_copy_if` | 1.8× | 2.7× | 3.8× | 4.9× |
-| `bit_replace` | 168× | 361× | 5.8× | 11× |
-| `bit_replace_if` | 169× | 367× | 3.6× | 5.0× |
-| `bit_reverse_copy` | 2.2× | 4.2× | 3.1× | 4.6× |
-| `bit_reverse` | 10.0× | 10× | 11× | 11× |
-| `bit_rotate_copy` | 3.7× | 5.6× | 5.0× | 6.0× |
-| `bit_rotate` | 13× | 1.3× | 81× | 3.2× |
-| `bit_sample` | 6.8× | 4.9× | 28× | 15× |
-| `bit_search` | 5.0× | 5.5× | 4.1× | 3.2× |
-| `bit_search_n` | 3.6× | 3.2× | 1.7× | 3.2× |
-| `bit_shift_left` | 22× | 26× | 20× | 1.7× |
-| `bit_shift_right` | 23× | 23× | 20× | 1.9× |
-| `bit_shuffle` | 2.1× | 1.0× | 14× | 7.5× |
-| `bit_sort` | 611× | 1,361× | 1,917× | 378× |
-| `bit_sort_heap` | 895× | 2,077× | 2,710× | 1,472× |
-| `bit_stable_partition` | 171× | 143× | 146× | 247× |
-| `bit_stable_sort` | 1,036× | 2,104× | 622× | 794× |
-| `bit_starts_with` | 4.3× | 7.0× | 3.6× | 11× |
-| `bit_swap_ranges` | 128× | 259× | 10× | 11× |
-| `bit_transform` | 77× | 156× | 3.4× | 5.7× |
-| `bit_unique_copy` | 187× | 25× | 117× | 26× |
-| `bit_unique` | 9.6× | 35× | 83× | 24× |
-| `bit_upper_bound` | 25× | 30× | 18× | 19× |
+| `bit_fold_right_last` | 19× | 33× |  |  |
+| `bit_for_each` | 2.2× | 0.6× | 1.4× | 0.5× |
+| `bit_for_each_n` | 2.3× | 0.6× | 0.1× | 0.5× |
+| `bit_generate_counter` | 1.0× | 2.0× | 2.5× | 3.8× |
+| `bit_generate` | 341× | 710× | 310× | 699× |
+| `bit_generate_n` | 339× | 742× | 312× | 704× |
+| `bit_inplace_merge` | 133× | 326× | 446× | 153× |
+| `bit_is_heap` | 117× | 335× | 20× | 76× |
+| `bit_is_heap_until` | 129× | 326× | 37× | 77× |
+| `bit_is_partitioned` | 63× | 42× | 62× | 38× |
+| `bit_is_permutation` | 140× | 241× | 46× | 100× |
+| `bit_is_sorted` | 96× | 66× | 21× | 15× |
+| `bit_is_sorted_until` | 150× | 66× | 38× | 28× |
+| `bit_lexicographical_compare` | 5.1× | 3.5× | 5.1× | 7.6× |
+| `bit_lower_bound` | 26× | 28× | 15× | 16× |
+| `bit_make_heap` | 227× | 464× | 469× | 872× |
+| `bit_max_element` | 122× | 175× | 168× | 420× |
+| `bit_max` | 8.2× | 8.9× | 3.1× | 15× |
+| `bit_min_element` | 123× | 186× | 107× | 258× |
+| `bit_min` | 11× | 12× | 2.5× | 16× |
+| `bit_minmax_element` | 59× | 144× | 60× | 125× |
+| `bit_minmax` | 6.5× | 8.5× | 7.1× | 11× |
+| `bit_mismatch` | 140× | 112× | 8.5× | 9.3× |
+| `bit_move_backward` | 1.0× | 1.0× | 1.9× | 3.1× |
+| `bit_move` | 1.0× | 1.0× | 2.0× | 3.0× |
+| `bit_next_permutation` | 148× | 11× | 155× | 7.1× |
+| `bit_none_of` | 3.4× | 6.1× | 124× | 159× |
+| `bit_nth_element` | 277× | 637× | 236× | 85× |
+| `bit_partial_sort_copy` | 738× | 1,869× | 1,633× | 4,389× |
+| `bit_partial_sort` | 807× | 2,545× | 1,613× | 827× |
+| `bit_partition_copy` | 115× | 214× | 153× | 323× |
+| `bit_partition` | 161× | 147× | 106× | 274× |
+| `bit_partition_point` | 26× | 28× | 13× | 17× |
+| `bit_pop_heap` | 8.5× | 9.5× | 17× | 32× |
+| `bit_prev_permutation` | 182× | 11× | 163× | 7.8× |
+| `bit_push_heap` | 1.6× | 1.5× | 1.0× | 0.1× |
+| `bit_remove_copy` | 156× | 344× | 67× | 155× |
+| `bit_remove_copy_if` | 154× | 366× | 68× | 160× |
+| `bit_remove` | 166× | 168× | 65× | 329× |
+| `bit_remove_if` | 155× | 176× | 67× | 331× |
+| `bit_replace_copy` | 2.0× | 3.9× | 3.0× | 4.3× |
+| `bit_replace_copy_if` | 3.0× | 6.2× | 2.0× | 3.0× |
+| `bit_replace` | 142× | 396× | 4.6× | 8.7× |
+| `bit_replace_if` | 146× | 330× | 2.0× | 3.1× |
+| `bit_reverse_copy` | 2.2× | 4.4× | 2.3× | 4.3× |
+| `bit_reverse` | 10× | 10× | 10.0× | 10× |
+| `bit_rotate_copy` | 4.0× | 7.0× | 3.0× | 5.0× |
+| `bit_rotate` | 13× | 1.2× | 69× | 2.5× |
+| `bit_sample` | 7.8× | 5.2× | 51× | 15× |
+| `bit_search` | 4.6× | 3.3× | 3.5× | 2.5× |
+| `bit_search_n` | 3.8× | 2.6× | 1.3× | 3.5× |
+| `bit_shift_left` | 20× | 25× | 20× | 20× |
+| `bit_shift_right` | 20× | 21× | 20× | 22× |
+| `bit_shuffle` | 1.6× | 0.9× | 15× | 7.6× |
+| `bit_sort` | 570× | 1,363× | 2,120× | 370× |
+| `bit_sort_heap` | 930× | 2,088× | 2,947× | 1,563× |
+| `bit_stable_partition` | 164× | 136× | 155× | 222× |
+| `bit_stable_sort` | 962× | 1,987× | 684× | 905× |
+| `bit_starts_with` | 4.1× | 7.5× | 3.0× | 8.0× |
+| `bit_swap_ranges` | 128× | 320× | 9.2× | 11× |
+| `bit_transform` | 130× | 181× | 3.0× | 4.4× |
+| `bit_unique_copy` | 161× | 35× | 94× | 25× |
+| `bit_unique` | 8.8× | 30× | 75× | 24× |
+| `bit_upper_bound` | 25× | 28× | 13× | 16× |
 
 ### The bitwise assignments
 
@@ -259,21 +262,21 @@ so asking for the count afterwards is free, where `dynamic_bitset` and `std::bit
 
 | Bits | GCC, `bit_set` | GCC, `bit_valarray` | GCC, `dynamic_bitset` | Clang, `bit_set` | Clang, `bit_valarray` | Clang, `dynamic_bitset` |
 | :-- | --: | --: | --: | --: | --: | --: |
-| 64 | 2.5 | 2.6 | 2.6 | 2.8 | 2.6 | 2.6 |
-| 1,000 | 9.6 | 3.8 | 3.8 | 6.6 | 4.1 | 4.1 |
-| 100,000 | 756.7 | 178.6 | 175.3 | 445.6 | 262.1 | 261.8 |
-| 64 and the count | 2.6 |  | 2.5 | 2.8 |  | 2.6 |
-| 1,000 and the count | 12.0 |  | 12.8 | 6.9 |  | 7.8 |
-| 100,000 and the count | 756.4 |  | 791.4 | 440.7 |  | 624.4 |
+| 64 | 2.3 | 2.3 | 2.2 | 2.1 | 2.2 | 2.2 |
+| 1,000 | 8.8 | 3.0 | 3.0 | 5.9 | 3.8 | 3.6 |
+| 100,000 | 658.7 | 232.0 | 231.0 | 379.9 | 134.6 | 131.0 |
+| 64 and the count | 2.3 |  | 2.2 | 2.3 |  | 2.1 |
+| 1,000 and the count | 7.9 |  | 10.3 | 6.2 |  | 6.5 |
+| 100,000 and the count | 657.8 |  | 765.8 | 398.9 |  | 444.8 |
 
 | Bits | GCC, `bit_fixed_set` | GCC, `bitset` | Clang, `bit_fixed_set` | Clang, `bitset` |
 | :-- | --: | --: | --: | --: |
-| 64 | 0.4 | 0.4 | 2.6 | 2.6 |
-| 128 | 2.7 | 2.7 | 2.7 | 2.7 |
-| 1,000 | 2.9 | 2.9 | 2.8 | 3.1 |
-| 64 and the count | 0.4 | 0.4 | 0.4 | 0.4 |
-| 128 and the count | 0.7 | 0.7 | 0.7 | 0.7 |
-| 1,000 and the count | 6.5 | 6.3 | 4.8 | 4.6 |
+| 64 | 0.3 | 0.3 | 2.3 | 2.3 |
+| 128 | 2.3 | 2.3 | 2.4 | 2.4 |
+| 1,000 | 2.8 | 2.9 | 2.8 | 2.9 |
+| 64 and the count | 0.4 | 0.3 | 0.3 | 0.3 |
+| 128 and the count | 0.6 | 0.6 | 0.6 | 0.6 |
+| 1,000 and the count | 5.8 | 6.0 | 3.9 | 4.1 |
 
 ## Running it
 
@@ -293,4 +296,6 @@ python3 tools/sweep-table.py GCC=gcc-operators.json Clang=clang-operators.json -
 ```
 
 `--behind` lists each timing that trails its fastest rival instead. Run it on an idle machine: most of these tests take
-nanoseconds, and a build alongside them moves every number in the tables.
+nanoseconds, and a build alongside them moves every number in the tables. A label may be given several files, and the
+fastest time counts: these tables come from one full run and two shorter ones with `--benchmark_min_time=0.05s`, the
+compilers taking turns, so that a slow spell of the machine does not fall on one family alone.

@@ -23,7 +23,7 @@ Let `F` be `remove_cvref_t<From>` and `T` be `remove_cv_t<To>`.
     - a block, an `array` of blocks or a built-in array of blocks, `W` being their `bit_blocks_extent_v`;
     - and, on a little-endian target, `bitset<N>`, whose `W` is `N`.
 - A *fixed target* is a fixed width that is neither a view nor a built-in array.
-- A *run-time target* is an owner of ours that stores its width, a capacity included: the vectors, the run-time and
+- A *run-time target* is an owner of ours whose width is no constant, a capacity included: the vectors, the run-time and
   inplace sets and valarrays, and the Boost extension's small owners.
 - A *source* is a fixed width, an owner of ours, a whole view of ours of run-time width, a window, or, wherever a
   valarray header of ours is included, `valarray<bool>`, its width its size and position `i` its element `i`.
@@ -57,7 +57,7 @@ The object of type `T` holding the source's positions. Where `remove_reference_t
 is read once and the result is `bit_convert<T>(static_cast<F>(from))`. Into a run-time target:
 
 - A sequence target takes the source's *width*: a sequence's size, a window's size, a fixed width's `W`, and a set's
-  universe, its whole blocks up to its `max_size()`. A set target covers that width in whole blocks of its own,
+  universe, its whole blocks up to its highest key, or up to its `max_size()` at a fixed width. A set target covers that width in whole blocks of its own,
   capped at its capacity where it has one. The positions past the source's width are clear.
 - Where `From` is a non-`const` rvalue whose `extract()` yields a container `C`, `bit_constructible_from<T, C>`
   holds, and `T`'s capacity, where it has one, is every bit of `C`, the blocks move: `C` is extracted into the

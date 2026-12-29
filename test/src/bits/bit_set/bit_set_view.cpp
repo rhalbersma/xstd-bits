@@ -268,6 +268,22 @@ BOOST_AUTO_TEST_CASE(TheOrderingSpansBlocksAndNotJustPositions)
         test::set::ordering_agrees_with_std_set_sampled<xstd::basic_bit_set<std::size_t, std::vector<std::uint8_t>>>(18UZ, 20000UZ);
 }
 
+// Two lent ranges of different lengths hold the keys they hold: the longer one's high blocks count, its zeros do not.
+BOOST_AUTO_TEST_CASE(ViewsOverUnequalLengthsCompareAsTheirKeysDo)
+{
+        auto const values = std::vector<std::vector<std::uint8_t>>{{}, {0}, {1}, {5}, {5, 0}, {5, 0, 0}, {5, 4}, {5, 0, 4}, {1, 4}, {4, 1, 0}, {33}, {33, 0, 128}};
+        for (auto x : values) {
+                for (auto y : values) {
+                        auto const xv = xstd::bit_set_view(x);
+                        auto const yv = xstd::bit_set_view(y);
+                        auto const xm = std::set<std::size_t>(xv.begin(), xv.end());
+                        auto const ym = std::set<std::size_t>(yv.begin(), yv.end());
+                        BOOST_CHECK_EQUAL(xv == yv, xm == ym);
+                        BOOST_CHECK((xv <=> yv) == (xm <=> ym));
+                }
+        }
+}
+
 // A view of keys composes with the lazy set algebra; the block-wise operators are the owner's shortcut.
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheLazySetAlgebraRunsOverTheView, T, ViewedTypes)
 {

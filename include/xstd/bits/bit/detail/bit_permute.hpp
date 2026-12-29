@@ -94,7 +94,7 @@ constexpr auto compress_into(Bits const& x, Bits const& m, Bits& dst) noexcept
         using block_type = Bits::block_type;
         auto out         = borrowed_bits<block_type>(dst.blocks());
         compress_blocks(padded_blocks<block_type>(x.blocks()), stored_masks<block_type>(m.blocks()), out);
-        dst.recount();
+        dst.settle();
 }
 
 // The low bits of x, one per position m holds, laid at those positions in the zeros of dst.
@@ -107,7 +107,7 @@ constexpr auto expand_into(Bits const& x, Bits const& m, Bits& dst) noexcept
         auto const src   = borrowed_bits<block_type>(std::span(const_cast<block_type*>(in.data()), in.size())); // NOLINT(cppcoreguidelines-pro-type-const-cast): the view is only read.
         auto out         = borrowed_bits<block_type>(dst.blocks());
         expand_blocks(src, stored_masks<block_type>(m.blocks()), out, scatter_assign);
-        dst.recount();
+        dst.settle();
 }
 
 // The positions of x that m holds, packed into an unsigned integer in a register, with no owner built to hold them.
@@ -152,7 +152,7 @@ constexpr auto assign_low(U x, Bits& dst) noexcept
                 blocks[k] = static_cast<block_type>(x >> (k * digits));
         }
         dst.erase_unused();
-        dst.recount();
+        dst.settle();
 }
 
 } // namespace xstd::bits::detail
