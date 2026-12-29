@@ -57,7 +57,7 @@ template<bit_block_container_type Bits>
         if constexpr (Bits::is_trimmed) {
                 // The last block holds a key, so the longer has the higher one.
                 if (x.num_blocks() != y.num_blocks()) {
-                        return x.num_blocks() <=> y.num_blocks();
+                        return x.num_blocks() < y.num_blocks() ? std::strong_ordering::less : std::strong_ordering::greater;
                 }
         }
         // A missing high block reads as zero, so two widths compare aligned at every position.
