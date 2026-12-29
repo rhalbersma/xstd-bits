@@ -1603,7 +1603,8 @@ private:
         {
                 if constexpr (is_trimmed) {
                         if (num_blocks() != 0UZ and m_blocks[last_block()] == zero) {
-                                m_blocks.resize(num_blocks() - (xstd::ranges::countl_zero(blocks()) / bits_per_block), zero);
+                                // The minimum tells GCC 15 the count never grows, or it warns at -O1 about filling new blocks.
+                                m_blocks.resize(std::min(num_blocks(), num_blocks() - (xstd::ranges::countl_zero(blocks()) / bits_per_block)), zero);
                         }
                 }
         }
