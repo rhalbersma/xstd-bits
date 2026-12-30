@@ -4,16 +4,29 @@ Each release of xstd-bits, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## Unreleased
+## 0.5.0 (2026-12-29)
+
+### The sets
 
 - `bit_set`, `bit_small_set` and `bit_inplace_set` store no width: their last block is never empty, so a `bit_set` is a
   count and a `vector`, 32 bytes where it was 40, `==` is defaulted, and `empty()` is no blocks. `end()` stays the end
   through insertions and erasures, as `set`'s does. `extract` gives back no empty blocks past the highest key,
-  and `bit_convert` to a sequence takes the set's blocks up to that key.
+  and `bit_convert` to a sequence takes the set's blocks up to that key (#584).
 - `complement(x, n)` returns the keys below `n` that a set does not hold, and `bit_inplace_set<N>` gains `~x`, which
-  does the same up to `N`. `bit_set` names no universe, so it has no `~`.
+  does the same up to `N`. `bit_set` names no universe, so it has no `~` (#584).
 - `pop_front` and `pop_back` are gone from every set, as `std::set` has neither. `front()` and `back()` stay, and
-  `bit_for_each` visits the keys as fast as a loop over `front()` and `pop_front()` did.
+  `bit_for_each` visits the keys as fast as a loop over `front()` and `pop_front()` did (#584).
+
+### Dependencies
+
+- xstd-bits requires xstd-ints 0.6.1, in place of 0.6.0, and xstd-misc 0.5.2, in place of 0.5.1.
+
+### How it is checked
+
+- CI runs on rhalbersma/cpp-ci v0.28.0.
+
+## 0.4.1 (2026-12-28)
+
 - A `bit_vector` built from a measured range wider than `max_size()` throws `std::length_error` before reading an
   element, as libstdc++'s trunk test of `vector<bool>` asks, where it went on reading.
 - `bit_lower_bound`, `bit_upper_bound`, `bit_equal_range` and `bit_partition_point` halve the blocks where they scanned
@@ -67,7 +80,7 @@ by what a user of the library meets. The numbers are this repository's pull requ
   libstdc++'s packed `vector<bool>`, and libc++'s, which carries his word-wise algorithms, exploits it. His 2012 ratios
   stand beside today's, and `bit_vector` is retested through the standard algorithms and through the `bit_` ones.
 - Hinnant's benchmark gains a `boost::dynamic_bitset` column, its tests translated to the members that do their work.
-- CI runs cpp-ci v0.28.0, which leaves out a test whose every input is what it was when the test last passed. The
+- CI runs cpp-ci v0.27.1, which leaves out a test whose every input is what it was when the test last passed. The
   weekly run on `main` still builds and runs them all.
 
 ## 0.4.0 (2026-12-25)
