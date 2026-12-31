@@ -13,12 +13,12 @@
 #include <xstd/ints/bit/ranges/countl_zero.hpp>     // ranges::countl_zero
 #include <xstd/ints/bit/ranges/countr_one.hpp>      // ranges::countr_one
 #include <xstd/ints/bit/ranges/countr_zero.hpp>     // ranges::countr_zero
+#include <xstd/ints/limits.hpp>                     // numeric_limits
 #include <algorithm>                                // min, partition_point, transform
 #include <array>                                    // array
 #include <bit>                                      // bit_floor
 #include <cassert>                                  // assert
 #include <cstddef>                                  // size_t
-#include <limits>                                   // numeric_limits
 #include <type_traits>                              // remove_cvref_t
 
 namespace xstd::bits::detail {
@@ -127,7 +127,7 @@ template<class Block>
 [[nodiscard]] constexpr auto run_starts(Block lo, Block hi, std::size_t width) noexcept
         -> Block
 {
-        constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<Block>::digits);
+        constexpr auto digits = static_cast<std::size_t>(xstd::numeric_limits<Block>::digits);
         for (auto covered = 1UZ; covered < width and lo != Block{};) {
                 auto const step = std::ranges::min(covered, width - covered);
                 lo              = static_cast<Block>(lo & static_cast<Block>(shr(lo, step) | shl(hi, digits - step)));
@@ -168,6 +168,15 @@ template<class Blocks, class Matches>
                 }
         }
         return i;
+}
+
+// The lowest bit of every lane, for lanes of a power of two bits that fill a block.
+template<class Block>
+[[nodiscard]] constexpr auto lane_lows(std::size_t lane) noexcept
+        -> Block
+{
+        assert(lane != 0UZ);
+        return lane == static_cast<std::size_t>(xstd::numeric_limits<Block>::digits) ? Block{1} : static_cast<Block>(static_cast<Block>(~Block{}) / partial_block_mask<Block>(lane));
 }
 
 // The start of the first run of want positions holding value among the len from n, counted from n, over stored blocks.
@@ -213,9 +222,8 @@ template<class Bits>
                 return first == last ? len : scan(last);
         }
         // A run of want positions holds an aligned lane of the widest power of two bits with 2 * lane - 1 <= want.
-        auto const lane = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);
-        assert(lane != 0UZ);
-        auto const lows     = lane == digits ? block_type{1} : static_cast<block_type>(static_cast<block_type>(~block_type{}) / partial_block_mask<block_type>(lane));
+        auto const lane     = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);
+        auto const lows     = lane_lows<block_type>(lane);
         auto const highs    = shl(lows, lane - 1UZ);
         auto const has_lane = [&](block_type ones) -> block_type {
                 auto const zeros = static_cast<block_type>(~ones);
