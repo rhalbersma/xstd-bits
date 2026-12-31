@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-readonly commit=f43e1fc4b13104d15eb16b0f2482030f46087ee9
+readonly commit=dd20cfc52b076838ba03c0eec7a13fd455657df0
 if [ -n "${CPP_CI_DIR:-}" ]; then
         cd "${CPP_CI_DIR}" && pwd
         exit 0

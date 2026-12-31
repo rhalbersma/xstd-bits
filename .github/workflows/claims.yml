@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@f43e1fc4b13104d15eb16b0f2482030f46087ee9 # v0.28.0
+      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
 
   report:
     needs: [ matrix ]
