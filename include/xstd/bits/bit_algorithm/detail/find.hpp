@@ -16,6 +16,7 @@
 #include <algorithm>                                // min, partition_point, transform
 #include <array>                                    // array
 #include <bit>                                      // bit_floor
+#include <cassert>                                  // assert
 #include <cstddef>                                  // size_t
 #include <limits>                                   // numeric_limits
 #include <type_traits>                              // remove_cvref_t
@@ -212,7 +213,8 @@ template<class Bits>
                 return first == last ? len : scan(last);
         }
         // A run of want positions holds an aligned lane of the widest power of two bits with 2 * lane - 1 <= want.
-        auto const lane     = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);
+        auto const lane = std::ranges::min(std::bit_floor((want + 1UZ) / 2UZ), digits);
+        assert(lane != 0UZ);
         auto const lows     = lane == digits ? block_type{1} : static_cast<block_type>(static_cast<block_type>(~block_type{}) / partial_block_mask<block_type>(lane));
         auto const highs    = shl(lows, lane - 1UZ);
         auto const has_lane = [&](block_type ones) -> block_type {
