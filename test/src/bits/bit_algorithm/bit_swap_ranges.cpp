@@ -108,18 +108,19 @@ BOOST_AUTO_TEST_CASE(LongWindowsSwapAtEveryAlignment)
                 constexpr auto eighth = test::digits_v<Block> / 8UZ;
                 auto const a          = test::algorithm::patterned(xstd::basic_bit_vector<std::vector<Block>>(1'300UZ * eighth));
                 auto wrong            = 0;
-                for (auto const i : {0UZ, 3UZ, 8UZ}) {
+                // The third of x's positions is one short of a block boundary, so its head is a single bit.
+                for (auto const i : {0UZ, 3UZ * eighth, test::digits_v<Block> - 1UZ, test::digits_v<Block>}) {
                         for (auto const j : {0UZ, 3UZ, 5UZ, 8UZ}) {
                                 for (auto const len : {9UZ, 12UZ, 24UZ, 600UZ, 1'290UZ}) {
                                         auto x        = a;
                                         auto y        = test::algorithm::striped_vector<Block>(a.size());
                                         auto xm       = test::algorithm::bools_of(x);
                                         auto ym       = test::algorithm::bools_of(y);
-                                        auto const di = static_cast<std::ptrdiff_t>(i * eighth);
+                                        auto const di = static_cast<std::ptrdiff_t>(i);
                                         auto const dj = static_cast<std::ptrdiff_t>(j * eighth);
                                         auto const n  = static_cast<std::ptrdiff_t>(len * eighth);
                                         std::ranges::swap_ranges(std::ranges::subrange(xm.begin() + di, xm.begin() + di + n), std::ranges::subrange(ym.begin() + dj, ym.begin() + dj + n));
-                                        xstd::ranges::bit_swap_ranges(xstd::bit_span(x).subspan(i * eighth, len * eighth), xstd::bit_span(y).subspan(j * eighth, len * eighth));
+                                        xstd::ranges::bit_swap_ranges(xstd::bit_span(x).subspan(i, len * eighth), xstd::bit_span(y).subspan(j * eighth, len * eighth));
                                         wrong += static_cast<int>(test::algorithm::bools_of(x) != xm or test::algorithm::bools_of(y) != ym);
                                 }
                         }

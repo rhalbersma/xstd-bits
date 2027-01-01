@@ -117,6 +117,13 @@ BOOST_AUTO_TEST_CASE(CopiesToTheEndOfBothStorages)
                 wrong += static_cast<int>(b[85] or b[86] or b[87]);
         }
         BOOST_CHECK_EQUAL(wrong, 0);
+        // One bit short of whole blocks, where a constant expression rejects a block written past the last.
+        static_assert([] -> bool {
+                auto const x = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 23>());
+                auto y       = xstd::basic_bit_array<std::uint8_t, 23>();
+                xstd::ranges::bit_copy(x, y.begin());
+                return y == x;
+        }());
 }
 
 // A destination over lent blocks is written through them, its iterators rebuilding the storage they hold.
