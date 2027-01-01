@@ -467,8 +467,8 @@ if(PROJECT_IS_TOP_LEVEL)
         set(CMAKE_CXX_STANDARD ${${project_option_prefix}_CXX_STANDARD})
         set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-        # The kernels branch on the instructions they are compiled for: AVX-512BW, fast PDEP and PEXT, or neither. A fixed level compiles in the same path on every machine, where native would compile in whichever one the machine selects, and would change the inputs of every test from one CI runner to the next.
-        if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+        # The kernels branch on the instructions they are compiled for: AVX-512BW, fast PDEP and PEXT, or neither. A fixed level compiles in the same path on every machine, where native would compile in whichever one the machine selects, and would change the inputs of every test from one CI runner to the next. A cross build, and a caller whose flags name an -march, keep their own.
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_CROSSCOMPILING AND NOT CMAKE_CXX_FLAGS MATCHES "-march=")
             set(${project_option_prefix}_TEST_ARCH_DEFAULT x86-64-v3)
         else()
             set(${project_option_prefix}_TEST_ARCH_DEFAULT "")
