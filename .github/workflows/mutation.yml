@@ -12,8 +12,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Weekly rather than per pull request: a full run builds every test and then each mutant, some three hours of a
-# Linux runner, which the pull-request ladders need more.
+# Weekly rather than per pull request: a full run builds every test and then each mutant, many hours of Linux
+# runners, which the pull-request ladders need more.
 on:
   schedule:
     - cron: '17 3 * * 0'
@@ -21,9 +21,18 @@ on:
 
 jobs:
   # Every mutant of bit_algorithm/ and bit_iterator/ is killed by a test or listed in doc/mutation.md as equivalent.
+  # The costliest headers, which nearly every test includes, run apart, and `others` takes every header no shard names.
   mutation:
+    name: mutation (${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [key_window, walk, 'find|random|bit_iterator/detail/select', others]
+    env:
+      SHARD: ${{ matrix.shard }}
+      APART: key_window|walk|find|random|bit_iterator/detail/select
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +53,13 @@ jobs:
 
       - name: Kill or classify every mutant
         run: |
-          mapfile -t headers < <(cd include && find xstd/bits/bit_algorithm xstd/bits/bit_iterator -name '*.hpp' | sort)
+          all=$(cd include && find xstd/bits/bit_algorithm xstd/bits/bit_iterator -name '*.hpp' | sort)
+          apart="/(detail/)?(${APART})\\.hpp\$"
+          if [[ "${SHARD}" == others ]]; then
+            mapfile -t headers < <(grep -Ev "${apart}" <<< "${all}")
+          else
+            mapfile -t headers < <(grep -E "/(detail/)?(${SHARD})\\.hpp\$" <<< "${all}")
+          fi
           python3 tools/mutate.py "${headers[@]}" --build build/mutate --jobs "$(nproc)"
 
   # The block kernels under include/xstd/bits/detail/, built for fixed instruction-set levels: a native build compiles in
