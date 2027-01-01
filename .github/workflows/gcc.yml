@@ -58,17 +58,6 @@ jobs:
       build_types: Release
       cxx_flags: -D_GLIBCXX_ASSERTIONS
 
-  # x86-64-v3 turns on BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out. One rung
-  # and one build type suffice, the instructions being the processor's rather than the compiler's.
-  gcc_bmi2:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
-    with:
-      tiers: stable
-      build_types: Release
-      cxx_flags: -march=x86-64-v3
-
   # The standard libraries' own tests of the entities with a counterpart, at the trunk commits the development rung
   # pins, those the caller's mappings name: trunk tests what the next standard adds. One rung in Debug, since what is
   # under test is the mapping, not the compiler.
@@ -80,6 +69,17 @@ jobs:
       tiers: development
       build_types: Debug
       cmake_args: -DXSTD_BITS_BUILD_STD_TEST_SUITES=ON
+
+  # Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One
+  # rung and one build type suffice, the instructions being the processor's rather than the compiler's.
+  gcc_baseline:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+    with:
+      tiers: stable
+      build_types: Release
+      cmake_args: -DXSTD_BITS_TEST_ARCH=x86-64
 
   # The inplace column over std::inplace_vector, which is C++26: every other leg stands it on
   # boost::container::static_vector. The qualification rung is the oldest GCC carrying the header, and the development
@@ -95,7 +95,7 @@ jobs:
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, i686, hardened, gcc_bmi2, std_test_suites, gcc_cxx26 ]
+    needs: [ changes, gcc_ladder, i686, hardened, std_test_suites, gcc_baseline, gcc_cxx26 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

@@ -76,9 +76,9 @@ Three kinds of leg run beside the ladders' rungs. The C++26 legs, GCC 16 and 17-
 in the MinGW one, build the tests at `-DXSTD_BITS_CXX_STANDARD=26`, the one standard at which libstdc++ carries
 `<inplace_vector>`, so the inplace column stands on `std::inplace_vector` rather than on
 `boost::container::static_vector`. The hardened legs build a release against libstdc++'s `_GLIBCXX_ASSERTIONS` and
-libc++'s fast hardening mode, under which `XSTD_BITS_ASSERT` stays on. The BMI2 legs, GCC 15 and clang 22 at
-`-march=x86-64-v3`, run the kernels through `PEXT` and `PDEP`, for which the portable kernels stand in everywhere
-else.
+libc++'s fast hardening mode, under which `XSTD_BITS_ASSERT` stays on. The baseline legs, GCC 15 and clang 22 in Release
+at `-DXSTD_BITS_TEST_ARCH=x86-64`, run the portable kernels. Every other GCC and Clang leg on x86-64 builds its tests for
+`x86-64-v3`, which runs the kernels through AVX2, `PEXT` and `PDEP`; a processor without AVX2 needs the baseline too.
 
 `MSVC` has its `Stable` entry back, and what it cost is worth recording. Two things stood between MSVC 17 (VS 2022) and this library. The first was alias-template deduction: `bit_set_view`, `bit_span` and `bit_subspan` were aliases, and `error C2976: 'xstd::bit_set_view': too few template arguments` is what MSVC 17 made of that. Making the views class templates with their own deduction guides settled it, for reasons of its own. The second was a ledger the rung's absence had opened: with no MSVC 17 leg to answer to, `decay_copy` became `auto(x)` ([P0849R8](https://wg21.link/P0849R8), which MSVC 17 does not implement) and a `typename` came off a constrained type-parameter's default argument. Both are back — a three-line helper in each of two adaptors, and one keyword under a `NOLINT` — which is the whole price of the rung. [design.md#the-views-are-the-adaptors](doc/design.md#the-views-are-the-adaptors) records the trade.
 
@@ -340,7 +340,7 @@ cmake -S . -B build/codegen -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXS
 ctest --test-dir build/codegen --output-on-failure
 ```
 
-`tools/ci-local.sh codegen` runs both compilers' stable rungs, as the [Codegen workflow](.github/workflows/codegen.yml) does. The expectations are written for x86-64 under GCC and Clang. The unit tests compile with `-march=native`, so each leg executes the branch its runner's processor selects, which GitHub does not fix; the codegen tests are what pin every branch.
+`tools/ci-local.sh codegen` runs both compilers' stable rungs, as the [Codegen workflow](.github/workflows/codegen.yml) does. The expectations are written for x86-64 under GCC and Clang. The unit tests compile for `x86-64-v3`, and for `x86-64` in the baseline legs, so no leg executes the AVX-512 branch; the codegen tests are what pin every branch.
 
 ## Standard library test suites
 

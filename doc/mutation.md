@@ -42,8 +42,8 @@ things set them apart from the folders above:
 
 - **They branch on the instruction set.** `intrinsic.hpp` expands a block into bools with one AVX-512BW store, a PDEP
   per byte where PDEP is fast, or a table, and `compressed.hpp` and `expanded.hpp` skip a full mask only where no
-  instruction permutes bits. A build for the machine at hand compiles in one of those paths, so the kernels are built
-  with `XSTD_BITS_TEST_ARCH` set to a level instead: `x86-64-v3` compiles in every path but the portable one, and
+  instruction permutes bits. A build compiles in one of those paths, so the kernels are built once per level, with
+  `XSTD_BITS_TEST_ARCH`: `x86-64-v3` compiles in every path but the portable one, and
   `x86-64` compiles in that one. The AVX-512 store has no operator to mutate.
 - **Each is run against the tests that call it.** A kernel header reaches some 200 tests, most of which only include
   it; run against all of them, a survivor costs hours. Each group of headers is run against the tests that killed one

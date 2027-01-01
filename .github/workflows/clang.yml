@@ -34,21 +34,21 @@ jobs:
     with:
       reduce_on_pr: true
 
-  # x86-64-v3 turns on BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out. One rung
-  # and one build type suffice, the instructions being the processor's rather than the compiler's.
-  clang_bmi2:
+  # Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One
+  # rung and one build type suffice, the instructions being the processor's rather than the compiler's.
+  clang_baseline:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
     with:
       tiers: stable
       build_types: Release
-      cxx_flags: -march=x86-64-v3
+      cmake_args: -DXSTD_BITS_TEST_ARCH=x86-64
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: clang / all
-    needs: [ changes, clang_ladder, clang_bmi2 ]
+    needs: [ changes, clang_ladder, clang_baseline ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
