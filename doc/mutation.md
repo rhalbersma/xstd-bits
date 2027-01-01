@@ -49,12 +49,10 @@ things set them apart from the folders above:
   it; run against all of them, a survivor costs hours. Each group of headers is run against the tests that killed one
   of its mutants, so a survivor there is a gap in those tests or a mutant listed below.
 
-`include/xstd/bits/detail/bit_block_container.hpp`, the storage under every container, 632 mutants. It reaches some
-150 tests, and its own test takes most of a minute to build, so like the kernels it is run against the 17 tests that
+`include/xstd/bits/detail/bit_block_container.hpp`, the storage under every container, 623 mutants. It reaches some
+150 tests, and its own test takes most of a minute to build, so like the kernels it is run against the 21 tests that
 killed one of its mutants, in a weekly job of its own, `storage` in [`mutation.yml`](../.github/workflows/mutation.yml),
-which names them. Before that list was drawn, twelve of its survivors were run against all 149 of the header's
-dependent tests, twenty more against at least 85, and the last six against those 17 alone. Most of those listed below
-change a branch that only the type selects, or a value no caller reads.
+which names them. Most of those listed below change a branch that only the type selects, or a value no caller reads.
 
 The algorithms over windows, `blit.hpp`, `mismatch_in_blocks.hpp` and `rotate.hpp` under `include/xstd/bits/detail/`,
 474 mutants: what copies, swaps, shifts, turns and compares a run of whole blocks between two masked ends. They are run
@@ -141,19 +139,16 @@ in that text, so an edit to the line, or a new line with the same text above it,
 | `xstd/bits/detail/bit_block_container.hpp` | `static constexpr bool can_permute = has_static_size ? N > 1UZ : not has_zero_capacity;` | 1 | 57 | `>` → `>=` | Adds a static width of one, whose one position every reordering leaves in place. |
 | `xstd/bits/detail/bit_block_container.hpp` | `static constexpr bool can_permute = has_static_size ? N > 1UZ : not has_zero_capacity;` | 1 | 59 | `1UZ` → `0UZ` | Adds a static width of one, whose one position every reordering leaves in place. |
 | `xstd/bits/detail/bit_block_container.hpp` | `: members_type(0UZ, blocks)` | 1 | 16 | `0UZ` → `1UZ` | A borrowed span stores no width: the member that would hold one is empty and discards its argument. |
-| `xstd/bits/detail/bit_block_container.hpp` | `: members_type(is_resizable ? std::ranges::size(blocks) * bits_per_block : 0UZ, std::move(blocks))` | 1 | 79 | `0UZ` → `1UZ` | The `0UZ` arm runs only where no width is stored, and there the member that would hold one is empty and discards its argument. |
+| `xstd/bits/detail/bit_block_container.hpp` | `: members_type(is_resizable ? std::ranges::size(blocks) * bits_per_block : 0UZ, std::move(blocks))` | 1 | 76 | `0UZ` → `1UZ` | The `0UZ` arm runs only where no width is stored, and there the member that would hold one is empty and discards its argument. |
 | `xstd/bits/detail/bit_block_container.hpp` | `return count > top - base ? top : base + count;` | 1 | 14 | `>` → `>=` | At `count == top - base` only, where `base + count` is `top` itself. |
 | `xstd/bits/detail/bit_block_container.hpp` | `return std::ranges::min(m_blocks.max_size(), max_num_blocks) * bits_per_block;` | 1 | 21 | `min(` → `max(` | Every storage's `max_size()` is `2^k / sizeof(block) - 1` with `k` from 61 to 64, as `max_num_blocks` is with `k = 64`, so either times `bits_per_block` wraps to `2^64 - bits_per_block`. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if constexpr (static_num_blocks <= 2) {` | 1 | 33 | `<=` → `<` | Leaves a static width of two blocks to the copy, which writes what the fold does. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if constexpr (has_static_size and static_num_blocks == 1 and N == bits_per_block) {` | 1 | 53 | `==` → `!=` | `N == bits_per_block` already makes the block count one, so `!=` only sends that width to the general search, which returns the same position. |
 | `xstd/bits/detail/bit_block_container.hpp` | `} else if constexpr (has_static_size and static_num_blocks == 2 and N == 2UZ * bits_per_block) {` | 1 | 60 | `==` → `!=` | `N == 2 * bits_per_block` already makes the block count two, so `!=` only sends that width to the general search, which returns the same position. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if constexpr (has_static_size and static_num_blocks == 1 and N == bits_per_block) {` | 2 | 53 | `==` → `!=` | `N == bits_per_block` already makes the block count one, so `!=` only sends that width to the general arm, which returns the same position. |
-| `xstd/bits/detail/bit_block_container.hpp` | `for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {` | 1 | 50 | `-` → `+` | `count` bounds the countdown from above only: from `last_block()` down, `i - n_blocks - 1` stays below both `last_block() - n_blocks` and `last_block() + n_blocks`, and below `n_blocks + 1` it wraps and stops the loop either way. |
-| `xstd/bits/detail/bit_block_container.hpp` | `for (auto i = last_block(), count = last_block() - n_blocks; i - n_blocks - 1UZ < count; --i) {` | 1 | 81 | `<` → `<=` | `i - n_blocks - 1` starts at `count - 1` and only falls, so it never equals `count`; below zero it wraps past it either way. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if constexpr (has_static_size and static_num_blocks <= 2) {` | 1 | 53 | `<=` → `<` | Leaves a static width of two blocks to the fill arms below, which write the same blocks. |
 | `xstd/bits/detail/bit_block_container.hpp` | `} else if constexpr (has_static_size and static_has_unused_bits) {` | 1 | 38 | `and` → `or` | `static_has_unused_bits` implies `has_static_size`, so `or` adds only static widths with no unused bits, where `static_used_bits` is all ones and this arm fills every block with ones, as the next one does. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if constexpr (has_static_size and static_num_blocks <= 2) {` | 2 | 53 | `<=` → `<` | Leaves a static width of two blocks to `fill`, which writes the same zeros. |
-| `xstd/bits/detail/bit_block_container.hpp` | `if (auto const n = other.exclusive_find_prev(other.size()) + 1UZ; n > this->size()) {` | 1 | 69 | `>` → `>=` | At `n == size()` only, where `resize_to(size(), false)` changes nothing. |
 | `xstd/bits/detail/bit_block_container.hpp` | `resize_to(0UZ, false);` | 1 | 16 | `false` → `true` | Shrinking to zero adds no position, so the value given to new ones is never read. |
 | `xstd/bits/detail/bit_block_container.hpp` | `resize_to(size() - 1UZ, false);` | 1 | 25 | `false` → `true` | Shrinking by one adds no position, so the value given to new ones is never read. |
 | `xstd/bits/detail/bit_block_container.hpp` | `return {0UZ, zero};` | 1 | 9 | `0UZ` → `1UZ` | Every caller reads the index only when the difference is not zero, and here it is zero. |
@@ -161,5 +156,13 @@ in that text, so an edit to the line, or a new line with the same text above it,
 | `xstd/bits/detail/bit_block_container.hpp` | `return false; // GCOVR_EXCL_LINE` | 1 | 8 | `false` → `true` | Only asserts call `is_valid`, and a width of zero has no position for a caller to name. |
 | `xstd/bits/detail/bit_block_container.hpp` | `return n < size();` | 1 | 10 | `<` → `<=` | Only asserts call `is_valid`, and `n == size()` names no position, so no call a precondition allows tells `<` from `<=`. |
 | `xstd/bits/detail/bit_block_container.hpp` | `if (value and n > size()) {` | 1 | 17 | `>` → `>=` | At `n == size()` only, where the blocks keep their number and the padding this arm sets is cleared again by `erase_unused`. |
-| `xstd/bits/detail/bit_block_container.hpp` | `return 0UZ;` | 3 | 8 | `0UZ` → `1UZ` | Without a kept count, this value reaches only `store_count`, which then writes nothing. |
-| `xstd/bits/detail/bit_block_container.hpp` | `return 0UZ;` | 4 | 8 | `0UZ` → `1UZ` | Without a kept count, this value reaches only `store_count` and `count_down`, which then write nothing. |
+| `xstd/bits/detail/bit_block_container.hpp` | `return 0UZ;` | 5 | 8 | `0UZ` → `1UZ` | Without a kept count, this value reaches only `store_count`, which then writes nothing. |
+| `xstd/bits/detail/bit_block_container.hpp` | `return 0UZ;` | 6 | 8 | `0UZ` → `1UZ` | Without a kept count, this value reaches only `store_count` and `count_down`, which then write nothing. |
+| `xstd/bits/detail/bit_block_container.hpp` | `inline constexpr bool propagates_on_copy_assignment_v = false;` | 1 | 57 | `false` → `true` | Read only in the assignment of storage that allocates, and every such storage names its allocator and so takes the partial specialization. |
+| `xstd/bits/detail/bit_block_container.hpp` | `auto const kept = n - (size() <= n ? stored_count() : count(0UZ, n));` | 1 | 31 | `<=` → `<` | At `size() == n` only, where `count(0, n)` counts every key `stored_count()` holds. |
+| `xstd/bits/detail/bit_block_container.hpp` | `if (auto const n = other.num_blocks(); num_blocks() < n) {` | 1 | 53 | `<` → `<=` | At equal block counts only, where `resize` to the current size changes nothing. |
+| `xstd/bits/detail/bit_block_container.hpp` | `return xstd::ranges::countr_zero(blocks()) == num_blocks() * bits_per_block;` | 1 | 22 | `countr_zero` → `countl_zero` | A run of zeros as long as all the blocks is the same run from either end. |
+| `xstd/bits/detail/bit_block_container.hpp` | `if (auto const [block, difference] = first_differing_block<true>(blocks().first(last), other.blocks().first(last), 0UZ); block != last) {` | 1 | 116 | `0UZ` → `1UZ` | The aligned search, which `true` asks for, never reads the shift. |
+| `xstd/bits/detail/bit_block_container.hpp` | `return tail.size() < head.size() ? xstd::ranges::popcount(tail) : stored_count() - xstd::ranges::popcount(head);` | 1 | 20 | `<` → `<=` | At equal sizes only, where the two arms count the same keys. |
+| `xstd/bits/detail/bit_block_container.hpp` | `return (value ? xstd::ranges::countr_zero(middle) : xstd::ranges::countr_one(middle)) != middle.size() * bits_per_block;` | 1 | 31 | `countr_zero` → `countl_zero` | A run of zeros as long as all of `middle` is the same run from either end. |
+| `xstd/bits/detail/bit_block_container.hpp` | `if (auto const count = blocks_for(n); num_blocks() < count) {` | 1 | 52 | `<` → `<=` | At equal block counts only, where `resize` to the current size changes nothing. |

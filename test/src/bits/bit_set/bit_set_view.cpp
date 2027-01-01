@@ -284,6 +284,19 @@ BOOST_AUTO_TEST_CASE(ViewsOverUnequalLengthsCompareAsTheirKeysDo)
         }
 }
 
+// A shorter set holds no key past its own blocks, so an intersection clears them there and a difference leaves them.
+BOOST_AUTO_TEST_CASE(AViewCombinesWithAShorterOne)
+{
+        constexpr auto combined = [](auto op) -> bool {
+                auto longer  = std::vector<std::uint8_t>{8, 0, 0, 16};
+                auto shorter = std::vector<std::uint8_t>{8};
+                return op(xstd::bit_set_view(longer), xstd::bit_set_view(shorter));
+        };
+        static_assert(combined([](auto x, auto y) -> bool { x &= y; return x.size() == 1UZ and x.contains(3UZ); }));
+        static_assert(combined([](auto x, auto y) -> bool { x -= y; return x.size() == 1UZ and x.contains(28UZ); }));
+        BOOST_CHECK(true); // silence Boost.Test's "test case did not check any assertions"
+}
+
 // A view of keys composes with the lazy set algebra; the block-wise operators are the owner's shortcut.
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheLazySetAlgebraRunsOverTheView, T, ViewedTypes)
 {

@@ -73,6 +73,18 @@ BOOST_AUTO_TEST_CASE(AWindowAsksItsOwnPositions)
         BOOST_CHECK_EQUAL(wrong, 0);
 }
 
+// The one true in the last whole block of a window that starts past the storage's first, and one just before the window.
+BOOST_AUTO_TEST_CASE(AWindowFindsATrueInItsLastWholeBlock)
+{
+        constexpr auto asks = [](std::size_t held) -> bool {
+                auto a  = xstd::basic_bit_array<std::uint8_t, 40>();
+                a[held] = true;
+                return xstd::ranges::bit_any_of(xstd::bit_span(a).subspan(9UZ));
+        };
+        static_assert(asks(24UZ) and not asks(8UZ));
+        BOOST_CHECK(asks(24UZ) and not asks(8UZ));
+}
+
 // In a constant expression, and over bools of ours alone.
 BOOST_AUTO_TEST_CASE(AsksOurSequencesAlone)
 {
