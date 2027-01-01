@@ -88,15 +88,15 @@ constexpr auto write_whole(Dst&& dst, std::size_t d, std::size_t len, F const& b
         auto const write      = [&](std::size_t k, std::size_t count) -> void { dst.block_at(d + k, block(k, count), partial_block_mask<block_type>(count)); };
         auto const head       = (digits - (d % digits)) % digits;
         auto const whole      = (len - head) / digits;
-        auto const tail       = head + (whole * digits);
+        auto const tail       = (len - head) % digits;
         if (head != 0UZ) {
                 write(0UZ, head);
         }
         if (whole != 0UZ) {
                 middle(head, dst.blocks().subspan((d + head) / digits, whole));
         }
-        if (tail < len) {
-                write(tail, len - tail);
+        if (tail != 0UZ) {
+                write(len - tail, tail);
         }
 }
 
@@ -150,12 +150,13 @@ constexpr auto copy_longer(Dst&& dst, std::size_t d, Src const& src, std::size_t
         auto const head  = (digits - (d % digits)) % digits;
         auto const shift = (s + head) % digits;
         // Ending where both storages do, the last block's clear unused bits let it move as stored.
-        auto const to_ends = shift == 0UZ and (len - head) % digits != 0UZ and d + len == dst.size() and s + len == src.size();
+        auto const rest    = (len - head) % digits;
+        auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();
         auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
-        auto const tail    = to_ends ? len : head + (whole * digits);
+        auto const tail    = to_ends ? 0UZ : rest;
         if constexpr (Backward) {
-                if (tail < len) {
-                        write(tail, len - tail);
+                if (tail != 0UZ) {
+                        write(len - tail, tail);
                 }
         } else if (head != 0UZ) {
                 write(0UZ, head);
@@ -167,8 +168,8 @@ constexpr auto copy_longer(Dst&& dst, std::size_t d, Src const& src, std::size_t
                 if (head != 0UZ) {
                         write(0UZ, head);
                 }
-        } else if (tail < len) {
-                write(tail, len - tail);
+        } else if (tail != 0UZ) {
+                write(len - tail, tail);
         }
 }
 
@@ -206,12 +207,12 @@ constexpr auto reverse_copy_longer(Dst&& dst, std::size_t d, Src const& src, std
         // The head brings dst to a block boundary, so each whole block of dst is one block of src reversed.
         auto const head  = (digits - (d % digits)) % digits;
         auto const whole = (len - head) / digits;
-        auto const tail  = head + (whole * digits);
+        auto const tail  = (len - head) % digits;
         if (head != 0UZ) {
                 write(0UZ, head);
         }
         if (whole != 0UZ) {
-                auto const low   = s + (len - tail);
+                auto const low   = s + tail;
                 auto const shift = low % digits;
                 auto const up    = digits - shift;
                 auto const to    = dst.blocks().subspan((d + head) / digits, whole);
@@ -224,8 +225,8 @@ constexpr auto reverse_copy_longer(Dst&& dst, std::size_t d, Src const& src, std
                         std::transform(last, from.rend(), std::make_reverse_iterator(from.end()), to.begin(), join);
                 }
         }
-        if (tail < len) {
-                write(tail, len - tail);
+        if (tail != 0UZ) {
+                write(len - tail, tail);
         }
 }
 
@@ -323,7 +324,7 @@ constexpr auto swap_longer(X&& x, std::size_t i, Y&& y, std::size_t j, std::size
         // The head brings x to a block boundary, so each whole block of x trades as stored.
         auto const head  = (step - (i % step)) % step;
         auto const whole = (len - head) / step;
-        auto const tail  = head + (whole * step);
+        auto const tail  = (len - head) % step;
         auto const shift = (j + head) % step;
         if (head != 0UZ) {
                 swap_short(x, i, y, j, head);
@@ -357,8 +358,8 @@ constexpr auto swap_longer(X&& x, std::size_t i, Y&& y, std::size_t j, std::size
                 });
                 ys[whole] = static_cast<x_block>(last | shr(previous, up));
         }
-        if (tail < len) {
-                swap_short(x, i + tail, y, j + tail, len - tail);
+        if (tail != 0UZ) {
+                swap_short(x, i + len - tail, y, j + len - tail, tail);
         }
 }
 
