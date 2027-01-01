@@ -12,7 +12,6 @@
 #include <xstd/bits/detail/bit_blocks_capacity.hpp>          // bit_blocks_capacity_v
 #include <xstd/bits/detail/bit_blocks_extent.hpp>            // bit_blocks_extent_v
 #include <xstd/bits/detail/bit_layout.hpp>                   // bit_bytes, bit_layout, copy_bits, fixed_blocks_source
-#include <xstd/bits/detail/block_chunks.hpp>                 // for_each_chunk
 #include <xstd/bits/detail/block_intersects.hpp>             // block_intersects
 #include <xstd/bits/detail/borrowed_block_span.hpp>          // borrowed_block_span
 #include <xstd/bits/detail/from_blocks.hpp>                  // from_blocks_t
@@ -1116,7 +1115,6 @@ public:
         {
                 std::ranges::transform(blocks(), blocks().begin(), [](block_type block) -> block_type { return static_cast<block_type>(~block); });
                 erase_unused();
-                store_count(size() - stored_count());
                 return *this;
         }
 
@@ -1736,14 +1734,6 @@ private:
                 return (num_blocks() * bits_per_block) - 1UZ;
         }
 
-        // The blocks a range of positions spans, each with its mask: a head to a block boundary, whole blocks, a tail.
-        template<class F>
-        constexpr auto for_each_block(std::size_t n, std::size_t len, F f) const noexcept
-                -> void
-        {
-                for_each_chunk<bits_per_block>(n, len, [&](std::size_t k, std::size_t count) -> void { f(n + k, partial_block_mask<block_type>(count)); });
-        }
-
         // Whether any position of [n, n + len) holds value: the masked end blocks, then the whole ones between.
         [[nodiscard]] constexpr auto holds(std::size_t n, std::size_t len, bool value) const noexcept
                 -> bool
@@ -1828,11 +1818,7 @@ private:
                 requires is_resizable and (not is_trimmed)
         {
                 check_capacity(n);
-                // Positions [n, size()) leave and [size(), n) arrive holding value, counted once the growth succeeds.
-                auto const kept    = std::ranges::min(n, size());
-                auto const leaving = counted_in(kept, size() - kept);
-                auto const arrived = (std::ranges::max(n, size()) - size()) * static_cast<std::size_t>(value);
-                auto const count   = blocks_for(n);
+                auto const count = blocks_for(n);
                 if (value and n > size()) {
                         // Which bits become new is read off the old width, and written only once the blocks have grown.
                         auto const partial   = has_unused_bits();
@@ -1848,7 +1834,6 @@ private:
                 }
                 store_size(n);
                 erase_unused();
-                store_count(stored_count() - leaving + arrived);
         }
 
         // The width written back, where there is one to write: a capacity of nought has none, nor has trimmed storage.
