@@ -467,13 +467,18 @@ if(PROJECT_IS_TOP_LEVEL)
         set(CMAKE_CXX_STANDARD ${${project_option_prefix}_CXX_STANDARD})
         set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-        # The kernels branch on the instructions they are compiled for: AVX-512BW, fast PDEP and PEXT, or neither. A fixed level compiles in the same path on every machine, where native would compile in whichever one the machine selects, and would change the inputs of every test from one CI runner to the next. A cross build, and a caller whose flags name an -march, keep their own.
-        if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_CROSSCOMPILING AND NOT CMAKE_CXX_FLAGS MATCHES "-march=")
+        # The kernels branch on the instructions they are compiled for: AVX-512BW, fast PDEP and PEXT, or neither. A fixed level compiles in the same path on every machine, where native would compile in whichever one the machine selects, and would change the inputs of every test from one CI runner to the next. A cross build, a 32-bit MSVC one, and a caller whose flags name a level keep their own.
+        if(
+            CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+            AND NOT CMAKE_CROSSCOMPILING
+            AND NOT CMAKE_CXX_FLAGS MATCHES "[-/](march=|arch:)"
+            AND (NOT MSVC OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+        )
             set(${project_option_prefix}_TEST_ARCH_DEFAULT x86-64-v3)
         else()
             set(${project_option_prefix}_TEST_ARCH_DEFAULT "")
         endif()
-        set(${project_option_prefix}_TEST_ARCH "${${project_option_prefix}_TEST_ARCH_DEFAULT}" CACHE STRING "The -march of the tests on Clang and GCC: x86-64-v3, which has AVX2 and BMI2, on x86-64; x86-64 on a processor without them; empty for the compiler's own default")
+        set(${project_option_prefix}_TEST_ARCH "${${project_option_prefix}_TEST_ARCH_DEFAULT}" CACHE STRING "The tests' -march: x86-64-v3, which has AVX2 and BMI2 and is /arch:AVX2 to MSVC, on x86-64; x86-64 on a processor without them; empty for the compiler's own default")
 
         # Strict, as xstd and tabula compile, except where strict mode would drop the widest Block: <bit>'s functions take std::unsigned_integral alone, and libstdc++ before 16 carries unsigned __int128 into that concept only outside __STRICT_ANSI__, where libc++ and libstdc++ 16 always do. The question is asked of the toolchain rather than of a version number, so a clang on libstdc++ 15 gets the answer that standard library gives, and MSVC and 32-bit targets, which have no unsigned __int128 to lose, stay strict.
         set(CMAKE_CXX_EXTENSIONS OFF)

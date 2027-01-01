@@ -14,7 +14,7 @@ Compiler Explorer's MSVC instead:
     tools/msvc-check.py test/src/bits/bit_algorithm/bit_find_if.cpp
     tools/msvc-check.py --changed            # the tests a branch touches, and the ones mirroring its headers
 
-Each source is compiled, not linked, with the ladder's flags (/std:c++latest /W4 /WX /permissive-) and
+Each source is compiled, not linked, with the ladder's flags (/std:c++latest /W4 /WX /permissive- /arch:AVX2) and
 the test suite's definitions, on both rungs the ladder builds on a pull request, VS 2022 and the newest
 MSVC. MinGW, clang-cl, Apple Clang and Emscripten stay CI's.
 
@@ -59,13 +59,13 @@ API = "https://godbolt.org/api/compiler/{}/compile"
 COMPILERS = ["vcpp_v19_44_VS17_14_x64", "vcpp_v19_latest_x64"]
 
 # The ladder's Debug build: CMake's MSVC defaults, the test suite's warnings and /WX, and its MSVC-only definition.
-FLAGS = "/std:c++latest /MDd /W4 /WX /permissive- /bigobj /EHsc /Zc:inline /Od /c /D_SCL_SECURE_NO_WARNINGS"
+FLAGS = "/std:c++latest /MDd /W4 /WX /permissive- /bigobj /EHsc /Zc:inline /Od /arch:AVX2 /c /D_SCL_SECURE_NO_WARNINGS"
 
 # Clang as MSVC 19.44 under those flags: its version, exceptions, traditional preprocessor and standard library.
 CLANG_AS_MSVC = [
     "--target=x86_64-pc-windows-msvc", "-fms-compatibility-version=19.44", "-fms-extensions", "-fcxx-exceptions", "-fexceptions",
     "-std=c++23", "-nostdinc", "-nostdinc++", "-Wno-everything", "-U__clang__", "-D_MSVC_TRADITIONAL=1", "-D_MSVC_LANG=202400L",
-    "-D_CPPLIB_VER=650", "-D_MSVC_STL_VERSION=143", "-D_HAS_CXX17=1", "-D_HAS_CXX20=1", "-D_HAS_CXX23=1", "-D_SCL_SECURE_NO_WARNINGS",
+    "-D_CPPLIB_VER=650", "-D_MSVC_STL_VERSION=143", "-D_HAS_CXX17=1", "-D_HAS_CXX20=1", "-D_HAS_CXX23=1", "-D__AVX2__=1", "-D_SCL_SECURE_NO_WARNINGS",
 ]
 
 # The first path components of the headers written into the file; any other include is MSVC's own.
