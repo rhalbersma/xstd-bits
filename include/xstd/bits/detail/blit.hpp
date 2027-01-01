@@ -152,7 +152,7 @@ constexpr auto copy_longer(Dst&& dst, std::size_t d, Src const& src, std::size_t
         // Ending where both storages do, the last block's clear unused bits let it move as stored.
         auto const rest    = (len - head) % digits;
         auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();
-        auto const whole   = ((len - head) / digits) + (to_ends ? 1UZ : 0UZ);
+        auto const whole   = ((len - head) + (to_ends ? digits - 1UZ : 0UZ)) / digits;
         auto const tail    = to_ends ? 0UZ : rest;
         if constexpr (Backward) {
                 if (tail != 0UZ) {

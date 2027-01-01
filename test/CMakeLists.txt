@@ -83,6 +83,7 @@ set(cxx_compile_options_warnings
         -Wno-maybe-uninitialized            # false positive on detail::array's std::array member (WinLibs gcc 15.3.0, Release mode)
         -Wno-restrict                       # false positive on std::vector's copy inside bit_block_container's, inlined into the adaptors' non-member operators (gcc 17-SVN, Release mode)
         -Wno-stringop-overread              # the same copy inlined into set_adaptor's non-member operators, under the name gcc 17-SVN gives it there (Release mode)
+        -Wno-free-nonheap-object            # false positive on std::vector's own deallocation, inlined through bit_valarray's operator! (gcc 16, Release mode)
         -Wno-aggressive-loop-optimizations  # false positive on std::next's backward loop, on a path jump threading makes where its count is 1 (gcc 15, Release mode)
     >
     $<$<AND:$<BOOL:${${project_option_prefix}_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
@@ -315,8 +316,8 @@ foreach(t ${targets})
     if(ANDROID)
         set_tests_properties(${target_id} PROPERTIES ENVIRONMENT "TMPDIR=${CMAKE_CURRENT_BINARY_DIR}")
     endif()
-    # Clang 23's SLP vectorizer miscompiles this test's std::vector<bool> model on an AVX2 target (#554); 22 and 24 do not.
-    if(target_id STREQUAL "test.bits.bit_algorithm.bit_find_last"
+    # Clang 23's SLP vectorizer miscompiles these tests' std::vector<bool> model on an AVX2 target (#554); 22 and 24 do not.
+    if(target_id MATCHES "^test\\.bits\\.bit_algorithm\\.bit_(find_last|max|min)$"
         AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
         AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
         AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 23
