@@ -32,10 +32,10 @@ death test handed the violation to commit, are not.
 
 ## Scope
 
-`include/xstd/bits/bit_algorithm/` and `include/xstd/bits/bit_iterator/`, 417 mutants. Every dependent test was run
+`include/xstd/bits/bit_algorithm/` and `include/xstd/bits/bit_iterator/`, 1080 mutants. Every dependent test was run
 against each survivor.
 
-The block kernels under `include/xstd/bits/detail/`, 351 mutants over 24 headers: the gathers, scatters and masks the
+The block kernels under `include/xstd/bits/detail/`, 330 mutants over 24 headers: the gathers, scatters and masks the
 valarray's subscripts and the `[bit.permute]` functions build on, the block walks, shifts and intrinsics, and the
 comparisons. [`tools/mutate-kernels.sh`](../tools/mutate-kernels.sh) runs them as the weekly workflow does. Two
 things set them apart from the folders above:
@@ -49,12 +49,16 @@ things set them apart from the folders above:
   it; run against all of them, a survivor costs hours. Each group of headers is run against the tests that killed one
   of its mutants, so a survivor there is a gap in those tests or a mutant listed below.
 
-`include/xstd/bits/detail/bit_block_container.hpp`, the storage under every container, 642 mutants. It reaches some
+`include/xstd/bits/detail/bit_block_container.hpp`, the storage under every container, 632 mutants. It reaches some
 150 tests, and its own test takes most of a minute to build, so like the kernels it is run against the 17 tests that
 killed one of its mutants, in a weekly job of its own, `storage` in [`mutation.yml`](../.github/workflows/mutation.yml),
 which names them. Before that list was drawn, twelve of its survivors were run against all 149 of the header's
 dependent tests, twenty more against at least 85, and the last six against those 17 alone. Most of those listed below
 change a branch that only the type selects, or a value no caller reads.
+
+The algorithms over windows, `blit.hpp`, `mismatch_in_blocks.hpp` and `rotate.hpp` under `include/xstd/bits/detail/`,
+474 mutants: what copies, swaps, shifts, turns and compares a run of whole blocks between two masked ends. They are run
+against the 13 tests that killed one of their mutants, in the job `windows`, built for `x86-64-v3` as the kernels are.
 
 ## Equivalent mutants
 
@@ -67,17 +71,54 @@ in that text, so an edit to the line, or a new line with the same text above it,
 | :--- | :--- | ---: | ---: | :--- | :--- |
 | `xstd/bits/bit_iterator/detail/bit_advance.hpp` | `auto const bound                 = 0 < n ? bits::detail::storage_access::iterated_bits(it).size() : bits::detail::first_key_position(it);` | 1 | 38 | `<` → `<=` | At `n == 0` only, where `advance_keys` returns `n` before it reads the bound. |
 | `xstd/bits/bit_algorithm/bit_mismatch.hpp` | `auto const n  = n1 <= n2 ? bits::detail::first_mismatch(storage_access::bits(r1), storage_access::bits(r2), n1) : bits::detail::first_mismatch(storage_access::bits(r2), storage_access::bits(r1), n2);` | 1 | 20 | `<=` → `<` | At `n1 == n2` only, where both arms call `first_mismatch` on storages of one size, which XORs them block by block and so does not depend on their order. |
-| `xstd/bits/detail/storage_compare.hpp` | `if (last <= n) {` | 1 | 10 | `<=` → `<` | At `last == n` only, where `count` is zero: the loop runs zero times and `partial_block_mask(0)` clears the word, the zero the early return gives. |
-| `xstd/bits/detail/storage_compare.hpp` | `for (auto k = 0UZ; k < n; k += word_digits) {` | 1 | 22 | `<` → `<=` | An extra pass at `k == n`, reached when `n` is a multiple of 64, reads two words at or past `last`, both zero, which compare equal. |
+| `xstd/bits/detail/blit.hpp` | `} else if constexpr (static_cast<std::size_t>(xstd::numeric_limits<Block>::digits) <= Bits::bits_per_block) {` | 1 | 84 | `<=` → `<` | At equal widths only, where the loop below runs once and shifts the one block by zero. |
+| `xstd/bits/detail/blit.hpp` | `if (before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size())) {` | 1 | 35 | `+` → `-` | Both returns give the same address; the overlap test only picks the form the compiler sees through. |
+| `xstd/bits/detail/blit.hpp` | `if (before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size())) {` | 1 | 50 | `and` → `or` | Both returns give the same address; the overlap test only picks the form the compiler sees through. |
+| `xstd/bits/detail/blit.hpp` | `if (before(to.data(), from.data() + from.size()) and before(from.data(), to.data() + to.size())) {` | 1 | 84 | `+` → `-` | Both returns give the same address; the overlap test only picks the form the compiler sees through. |
+| `xstd/bits/detail/blit.hpp` | `auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();` | 1 | 44 | `!=` → `==` | Sends a rest of one bit, or none, the other way: the masked tail writes what the whole block does, and a rest of zero adds no block. |
+| `xstd/bits/detail/blit.hpp` | `auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();` | 1 | 47 | `0UZ` → `1UZ` | Sends a rest of one bit, or none, the other way: the masked tail writes what the whole block does, and a rest of zero adds no block. |
+| `xstd/bits/detail/blit.hpp` | `auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();` | 1 | 57 | `+` → `-` | The condition then never holds past a width, so the masked tail writes what the whole block would. |
+| `xstd/bits/detail/blit.hpp` | `auto const to_ends = shift == 0UZ and rest != 0UZ and d + len == dst.size() and s + len == src.size();` | 1 | 83 | `+` → `-` | The condition then never holds past a width, so the masked tail writes what the whole block would. |
+| `xstd/bits/detail/blit.hpp` | `auto const whole   = ((len - head) + (to_ends ? digits - 1UZ : 0UZ)) / digits;` | 1 | 58 | `1UZ` → `0UZ` | Read only where the rest is at least one bit, which rounds up with `digits` as with `digits - 1`. |
+| `xstd/bits/detail/blit.hpp` | `auto const tail    = to_ends ? 0UZ : rest;` | 1 | 32 | `0UZ` → `1UZ` | Writes the last bit a second time, with the value it has. |
+| `xstd/bits/detail/blit.hpp` | `copy_blocks<Backward, block_type>(dst.blocks().subspan((d + head) / digits, whole), src.blocks().subspan((s + head) / digits, whole + static_cast<std::size_t>(shift != 0UZ)), shift);` | 1 | 133 | `+` → `-` | The length of the source span serves only the overlap test, whose two returns give the same address. |
+| `xstd/bits/detail/blit.hpp` | `if (std::remove_cvref_t<Dst>::bits_per_block < len) {` | 1 | 46 | `<` → `<=` | At exactly one block only, where both routes write the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (digits < len) {` | 1 | 12 | `<` → `<=` | At exactly one block only, where both routes write the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (len > 2UZ * digits) {` | 1 | 9 | `>` → `>=` | Moves the width from which whole blocks are reversed, a threshold between two routes to the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (len > 2UZ * digits) {` | 1 | 15 | `*` → `+` | Moves the width from which whole blocks are reversed, a threshold between two routes to the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (from < s) {` | 1 | 10 | `<` → `<=` | At `from == s` only, where the window is copied onto itself. |
+| `xstd/bits/detail/blit.hpp` | `} else if (s < from) {` | 1 | 14 | `<` → `<=` | At `from == s` only, where the window is copied onto itself. |
+| `xstd/bits/detail/blit.hpp` | `while (hi - lo > digits) {` | 1 | 16 | `>` → `>=` | At exactly one block only, which then trades its halves instead of reversing at once. |
+| `xstd/bits/detail/blit.hpp` | `std::ranges::for_each(std::views::iota(0UZ, (whole + chunk - 1UZ) / chunk), [&](std::size_t c) -> void {` | 1 | 62 | `1UZ` → `0UZ` | An extra pass where `whole` is a multiple of `chunk`, of no blocks, which keeps `previous`. |
+| `xstd/bits/detail/blit.hpp` | `if (step < len) {` | 1 | 10 | `<` → `<=` | At exactly one block only, where both routes write the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (s == 0UZ and len == c.size()) {` | 1 | 7 | `==` → `!=` | The storage's own shift is a shortcut for the whole window; the window's shift moves the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (s == 0UZ and len == c.size()) {` | 1 | 10 | `0UZ` → `1UZ` | The storage's own shift is a shortcut for the whole window; the window's shift moves the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (len <= bits_type::bits_per_block) {` | 1 | 9 | `<=` → `<` | At exactly one block only, where copying the window along itself and clearing the rest gives the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (s == 0UZ and len == c.size()) {` | 2 | 7 | `==` → `!=` | The storage's own shift is a shortcut for the whole window; the window's shift moves the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (s == 0UZ and len == c.size()) {` | 2 | 10 | `0UZ` → `1UZ` | The storage's own shift is a shortcut for the whole window; the window's shift moves the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (len <= bits_type::bits_per_block) {` | 2 | 9 | `<=` → `<` | At exactly one block only, where copying the window along itself and clearing the rest gives the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (bits_type::bits_per_block < len) {` | 1 | 31 | `<` → `<=` | At exactly one block only, where both routes write the same bits. |
+| `xstd/bits/detail/blit.hpp` | `if (bits_type::bits_per_block < len) {` | 2 | 31 | `<` → `<=` | At exactly one block only, where both routes write the same bits. |
+| `xstd/bits/detail/rotate.hpp` | `constexpr auto capacity = blocks * digits;` | 1 | 34 | `*` → `+` | A smaller buffer swaps more often before a side fits it, and ends in the same order. |
+| `xstd/bits/detail/rotate.hpp` | `while (first < middle and middle < last) {` | 1 | 14 | `<` → `<=` | The loop is entered only with a turn of no bools on one side, which copies the other onto itself. |
+| `xstd/bits/detail/rotate.hpp` | `while (first < middle and middle < last) {` | 1 | 23 | `and` → `or` | The loop is entered only with a turn of no bools on one side, which copies the other onto itself. |
+| `xstd/bits/detail/rotate.hpp` | `while (first < middle and middle < last) {` | 1 | 34 | `<` → `<=` | The loop is entered only with a turn of no bools on one side, which copies the other onto itself. |
+| `xstd/bits/detail/rotate.hpp` | `if (left <= right) {` | 1 | 10 | `<=` → `<` | At two sides alike only, where either may be the one that moves. |
+| `xstd/bits/detail/rotate.hpp` | `if (left <= capacity) {` | 1 | 10 | `<=` → `<` | At a side that just fills the buffer only, which the swap route turns as well. |
+| `xstd/bits/detail/rotate.hpp` | `if (right <= capacity) {` | 1 | 11 | `<=` → `<` | At a side that just fills the buffer only, which the swap route turns as well. |
+| `xstd/bits/detail/mismatch_in_blocks.hpp` | `for (; k + group <= whole; k += group) {` | 1 | 18 | `<=` → `<` | Leaves a last full group to the loop over single blocks, which finds the same one. |
+| `xstd/bits/detail/mismatch_in_blocks.hpp` | `if (digits < len) {` | 1 | 12 | `<` → `<=` | At exactly one block only, where both routes find the same position. |
+| `xstd/bits/detail/mismatch_in_blocks.hpp` | `auto const to_ends = (len - head) % digits != 0UZ and i + len == x.size() and j + len == y.size();` | 1 | 57 | `+` → `-` | The condition then never holds past a width, so the masked tail compares what the whole block would. |
+| `xstd/bits/detail/mismatch_in_blocks.hpp` | `auto const to_ends = (len - head) % digits != 0UZ and i + len == x.size() and j + len == y.size();` | 1 | 81 | `+` → `-` | The condition then never holds past a width, so the masked tail compares what the whole block would. |
+| `xstd/bits/detail/mismatch_in_blocks.hpp` | `if (X::bits_per_block < len) {` | 1 | 23 | `<` → `<=` | At exactly one block only, where both routes compare the same bits. |
+| `xstd/bits/detail/storage_compare.hpp` | `for (auto k = 0UZ; k < n; k += word_digits) {` | 1 | 22 | `<` → `<=` | An extra pass at `k == n`, reached when `n` is a multiple of 64, reads two words at or past both sizes, both zero, which compare equal. |
 | `xstd/bits/detail/storage_compare.hpp` | `for (auto k = 0UZ; k < n; k += word_digits) {` | 2 | 22 | `<` → `<=` | An extra pass at `k == n`, reached when `n` is a multiple of 64, reads two words at or past both sizes, both zero, which compare equal. |
-| `xstd/bits/detail/storage_compare.hpp` | `for (auto k = 0UZ; k < n; k += word_digits) {` | 3 | 22 | `<` → `<=` | An extra pass at `k == n`, reached when `n` is a multiple of 64, reads two words at or past `last`, both zero, which compare equal. |
 | `xstd/bits/detail/storage_compare.hpp` | `return p + 1UZ < c.size() and c.any(p + 1UZ, c.size() - p - 1UZ);` | 1 | 12 | `1UZ` → `0UZ` | The guard's new case is `p + 1 == c.size()`, where `c.any(c.size(), 0)` is false, as the guard was. |
 | `xstd/bits/detail/storage_compare.hpp` | `return p + 1UZ < c.size() and c.any(p + 1UZ, c.size() - p - 1UZ);` | 1 | 16 | `<` → `<=` | The guard's new case is `p + 1 == c.size()`, where `c.any(c.size(), 0)` is false, as the guard was. |
 | `xstd/bits/detail/storage_compare.hpp` | `auto const words = (std::ranges::max(x.size(), y.size()) + word_digits - 1UZ) / word_digits;` | 1 | 72 | `-` → `+` | One more word above both sizes, read as zero on both sides, which compare equal: the order is unchanged, only its cost. |
 | `xstd/bits/detail/storage_compare.hpp` | `auto const words = (std::ranges::max(x.size(), y.size()) + word_digits - 1UZ) / word_digits;` | 1 | 74 | `1UZ` → `0UZ` | One more word above both sizes, read as zero on both sides, which compare equal: the order is unchanged, only its cost. |
 | `xstd/bits/detail/storage_compare.hpp` | `auto const words = (std::ranges::max(x.size(), y.size()) + word_digits - 1UZ) / word_digits;` | 1 | 79 | `/` → `*` | Many more words above both sizes, all read as zero on both sides, which compare equal: the order is unchanged, only its cost. |
 | `xstd/bits/detail/storage_compare.hpp` | `return xw < yw ? std::strong_ordering::less : std::strong_ordering::greater;` | 1 | 11 | `<` → `<=` | Inside `xw != yw`, where `<` and `<=` agree. |
-| `xstd/bits/detail/storage_compare.hpp` | `for (auto k = 0UZ; k < n; k += word_digits) {` | 4 | 22 | `<` → `<=` | An extra pass at `k == n`, reached when `n` is a multiple of 64, reads two words at or past both sizes, both zero, which compare equal. |
 | `xstd/bits/bit_iterator/detail/select.hpp` | `if (index == (last - 1UZ) / digits) {` | 1 | 22 | `1UZ` → `0UZ` | Differs only when `last` is a multiple of the block width, and there the mask it skips is `partial_block_mask(digits)`, all ones. |
 | `xstd/bits/bit_iterator/detail/select.hpp` | `for (auto index = (last - 1UZ) / digits, N = index + 1UZ - lo; index - lo < N; --index) {` | 1 | 58 | `-` → `+` | `N` bounds the countdown from above only: for every `index >= lo`, `index - lo` is below both `index + 1 - lo` and `index + 1 + lo`, and below `lo` it wraps and stops the loop either way. |
 | `xstd/bits/bit_iterator/detail/select.hpp` | `auto const m    = static_cast<std::size_t>(n < 0 ? -n : n);` | 1 | 46 | `<` → `<=` | At `n == 0` only, where `-n == n`; `advance_keys` has also returned by then. |
