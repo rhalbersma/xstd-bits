@@ -23,6 +23,7 @@
 #include <cstdint>                                                           // uint64_t, uint8_t
 #include <functional>                                                        // greater
 #include <ranges>                                                            // iterator_t, range_value_t
+#include <utility>                                                           // as_const
 #include <vector>                                                            // vector
 
 BOOST_AUTO_TEST_SUITE(BitLexicographicalCompareThreeWay)
@@ -117,6 +118,20 @@ BOOST_AUTO_TEST_CASE(WindowsAndViewsCompareTheirOwnElements)
         auto owner = xstd::bit_fixed_set<130>{0UZ, 64UZ, 129UZ};
         BOOST_CHECK(agrees(xstd::bit_set_view(owner), xstd::basic_bit_fixed_set<std::size_t, std::uint8_t, 130>{0UZ, 64UZ}));
         BOOST_CHECK(agrees(xstd::bit_span(a), xstd::basic_bit_array<std::uint64_t, 21>()) and agrees(xstd::bit_span(a), test::algorithm::patterned(xstd::basic_bit_array<std::uint64_t, 21>())));
+}
+
+// Windows at every offset and length of one Block type, equal, apart in one bool or one a prefix of the other.
+BOOST_AUTO_TEST_CASE(WindowsOfOneBlockTypeCompareInTheirBlocks)
+{
+        auto const a = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 21>());
+        auto b       = a;
+        b[10]        = not b[10];
+        auto wrong   = 0;
+        test::algorithm::for_each_window(xstd::bit_span(a), [&](auto const& w) -> void {
+                test::algorithm::for_each_window(xstd::bit_span(a), [&](auto const& u) -> void { wrong += static_cast<int>(not agrees(w, u)); });
+                test::algorithm::for_each_window(xstd::bit_span(std::as_const(b)), [&](auto const& u) -> void { wrong += static_cast<int>(not agrees(w, u)); });
+        });
+        BOOST_CHECK_EQUAL(wrong, 0);
 }
 
 // A capacity of nought against a run-time width that holds bools: the sizes still decide.

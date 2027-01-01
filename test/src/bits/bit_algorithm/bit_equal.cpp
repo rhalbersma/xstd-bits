@@ -208,6 +208,12 @@ BOOST_AUTO_TEST_CASE(WindowsOfEveryLengthCompareAtEveryAlignment)
                 }
                 BOOST_CHECK_EQUAL(wrong, 0);
         });
+        // From inside a block to the end of whole blocks, where a constant expression rejects one compared past the last.
+        static_assert([] -> bool {
+                auto const x = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 24>());
+                auto const y = x;
+                return xstd::ranges::bit_equal(xstd::bit_span(x).subspan(1UZ), xstd::bit_span(y).subspan(1UZ));
+        }());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

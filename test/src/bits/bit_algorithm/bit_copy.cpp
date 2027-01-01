@@ -126,8 +126,8 @@ BOOST_AUTO_TEST_CASE(CopiesToTheEndOfBothStorages)
         }());
         // Both windows end their storages at different offsets, and the last block read holds the whole tail.
         static_assert([] -> bool {
-                auto const x = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 11>());
-                auto y       = xstd::basic_bit_array<std::uint8_t, 10>();
+                auto const x = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 19>());
+                auto y       = xstd::basic_bit_array<std::uint8_t, 18>();
                 xstd::bit_copy(x.begin() + 1, x.end(), y.begin());
                 return std::ranges::equal(y, xstd::bit_span(x).subspan(1UZ));
         }());
