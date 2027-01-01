@@ -143,6 +143,8 @@ BOOST_AUTO_TEST_CASE(WindowsOfEveryLengthMismatchAtEveryAlignment)
                 }
                 BOOST_CHECK_EQUAL(wrong, 0);
         });
+        // A hundred blocks, where a constant expression rejects a stretch compared past the last.
+        static_assert(agrees(test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 800>()), test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 800>())));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

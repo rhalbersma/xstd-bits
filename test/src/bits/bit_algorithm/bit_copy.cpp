@@ -11,7 +11,7 @@
 #include <xstd/bits/bit_span/bit_span.hpp>      // bit_span
 #include <xstd/bits/bit_vector.hpp>             // basic_bit_vector, bit_vector
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                            // copy, copy_result
+#include <algorithm>                            // copy, copy_result, equal
 #include <array>                                // array
 #include <concepts>                             // same_as
 #include <cstddef>                              // ptrdiff_t, size_t
@@ -123,6 +123,13 @@ BOOST_AUTO_TEST_CASE(CopiesToTheEndOfBothStorages)
                 auto y       = xstd::basic_bit_array<std::uint8_t, 23>();
                 xstd::ranges::bit_copy(x, y.begin());
                 return y == x;
+        }());
+        // Both windows end their storages at different offsets, and the last block read holds the whole tail.
+        static_assert([] -> bool {
+                auto const x = test::algorithm::patterned(xstd::basic_bit_array<std::uint8_t, 11>());
+                auto y       = xstd::basic_bit_array<std::uint8_t, 10>();
+                xstd::bit_copy(x.begin() + 1, x.end(), y.begin());
+                return std::ranges::equal(y, xstd::bit_span(x).subspan(1UZ));
         }());
 }
 
