@@ -15,6 +15,9 @@ on:
           'true' unless the event is a pull request Dependabot opened, or one whose every changed file is one no
           compiler ladder builds; 'false' only then.
         value: ${{ jobs.changes.outputs.build }}
+      coverage:
+        description: The same, but 'true' also where the Coverage workflow itself changed.
+        value: ${{ jobs.changes.outputs.coverage }}
 
 permissions:
   contents: read
@@ -24,6 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       build: ${{ steps.changes.outputs.build }}
+      coverage: ${{ steps.changes.outputs.coverage }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -39,12 +43,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${EVENT}" != pull_request ]; then
-            echo "build=true" >> "${GITHUB_OUTPUT}"
+            printf '%s\n' build=true coverage=true >> "${GITHUB_OUTPUT}"
             exit 0
           fi
           # Dependabot bumps no pin a ladder reads: a rendered stub's pins move with cpp-ci, through the manifest.
           if [ "${AUTHOR}" = 'dependabot[bot]' ]; then
-            echo "build=false" >> "${GITHUB_OUTPUT}"
+            printf '%s\n' build=false coverage=false >> "${GITHUB_OUTPUT}"
             exit 0
           fi
           git diff --name-only "${BASE}" HEAD > "${RUNNER_TEMP}/changed"
@@ -54,4 +58,8 @@ jobs:
           if grep -qvE "${unbuilt}" "${RUNNER_TEMP}/changed"; then
             build=true
           fi
-          echo "build=${build}" >> "${GITHUB_OUTPUT}"
+          coverage="${build}"
+          if grep -qx '\.github/workflows/coverage\.yml' "${RUNNER_TEMP}/changed"; then
+            coverage=true
+          fi
+          printf '%s\n' build="${build}" coverage="${coverage}" >> "${GITHUB_OUTPUT}"

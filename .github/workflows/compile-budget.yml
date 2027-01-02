@@ -27,7 +27,7 @@ jobs:
   # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
   # fails.
   compile_budget:
-    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@3c41d40cd12e73611ec356aa24524a310fb21c17 # v0.30.0
     with:
       glob: xstd/**/*.hpp
       # The headers users include; a detail header is costed through the public ones that include it.

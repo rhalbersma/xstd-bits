@@ -15,6 +15,16 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
+    # What the fuzzers are built from; no other change can make one crash.
+    paths:
+      - 'include/**'
+      - 'test/fuzz/**'
+      - 'test/include/**'
+      - '.clusterfuzzlite/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'tools/cmake-requirements.txt'
+      - '.github/workflows/cflite_pr.yml'
   workflow_dispatch:
 
 jobs:
