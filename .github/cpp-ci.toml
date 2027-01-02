@@ -26,7 +26,7 @@ scorecard = "30 5 * * 1"
 unbuilt = ["^test/codegen/", "^test/fuzz/", "^test/proofs/"]
 
 [ladders.gcc]
-legs = ["i686", "hardened", "bmi2", "std_test_suites"]
+legs = ["i686", "hardened", "std_test_suites"]
 with = """
 # The one ladder that builds the benchmark tree; its Release legs run each benchmark once, as a smoke test.
 cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
@@ -35,6 +35,14 @@ cmake_args: -DXSTD_BITS_BUILD_BENCHMARKS=ON
 [ladders.gcc.comments]
 hardened = "A release against libstdc++ with _GLIBCXX_ASSERTIONS: NDEBUG turns assert off, and the hardened library turns XSTD_BITS_ASSERT back on, so std::vector<bool> and bit_vector trap on the same misuse."
 
+[ladders.gcc.extra.gcc_baseline]
+comment = "Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One rung and one build type suffice, the instructions being the processor's rather than the compiler's."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DXSTD_BITS_TEST_ARCH=x86-64
+"""
+
 [ladders.gcc.extra.gcc_cxx26]
 comment = "The inplace column over std::inplace_vector, which is C++26: every other leg stands it on boost::container::static_vector. The qualification rung is the oldest GCC carrying the header, and the development rung reports a change to it while it is still a change."
 with = """
@@ -42,8 +50,13 @@ tiers: qualification,development
 cmake_args: -DXSTD_BITS_CXX_STANDARD=26
 """
 
-[ladders.clang]
-legs = ["bmi2"]
+[ladders.clang.extra.clang_baseline]
+comment = "Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One rung and one build type suffice, the instructions being the processor's rather than the compiler's."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DXSTD_BITS_TEST_ARCH=x86-64
+"""
 
 [ladders."clang-libc++"]
 legs = ["hardened", "std_test_suites"]
@@ -108,7 +121,7 @@ glob: xstd/**/*.hpp
 exclude: "*/detail/*"
 # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
 dependency_repos: |
-  https://github.com/rhalbersma/xstd-ints.git b0c6b678c375109797c7b0eef3ad19eecda20915
+  https://github.com/rhalbersma/xstd-ints.git 039361d46a6b190a448e4bd6ca106580c4f14c9e
   https://github.com/rhalbersma/xstd-misc.git 4672d233e0349a03998030d9e7e9b834f825daaf
 # One pass of the 126 headers takes about four minutes, and the time it reports never gates.
 repeat: 1
@@ -120,7 +133,7 @@ with = """
 vcpkg: true
 # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
 dependency_repos: |
-  https://github.com/rhalbersma/xstd-ints.git b0c6b678c375109797c7b0eef3ad19eecda20915
+  https://github.com/rhalbersma/xstd-ints.git 039361d46a6b190a448e4bd6ca106580c4f14c9e
   https://github.com/rhalbersma/xstd-misc.git 4672d233e0349a03998030d9e7e9b834f825daaf
 """
 

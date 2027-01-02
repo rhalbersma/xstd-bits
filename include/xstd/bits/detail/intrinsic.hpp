@@ -58,7 +58,9 @@ constexpr auto expand_block(std::uint64_t block, std::span<unsigned char, bools_
         -> void
 {
 #if defined(__AVX512BW__) || defined(XSTD_INTS_HAS_FAST_BMI2)
-        if !consteval {
+        if consteval {
+                expand_block_by_table(block, bools);
+        } else {
 #ifdef __AVX512BW__
                 _mm512_storeu_si512(bools.data(), _mm512_maskz_mov_epi8(block, _mm512_set1_epi8(1)));
 #else
@@ -69,10 +71,10 @@ constexpr auto expand_block(std::uint64_t block, std::span<unsigned char, bools_
                         std::memcpy(bools.subspan(bits_per_byte * i, bits_per_byte).data(), &spread, bits_per_byte);
                 }
 #endif
-                return;
         }
-#endif
+#else
         expand_block_by_table(block, bools);
+#endif
 }
 
 } // namespace xstd::bits::detail

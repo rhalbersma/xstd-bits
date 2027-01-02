@@ -464,8 +464,8 @@ What the replays say about each check:
 - **An `-march` leg would not have caught the BMI2 dispatch bug.** It compiles the chosen branch at both commits and
   both pass; the two headers disagree only under `-march=znver1`, `znver2` and MSVC's `/arch:AVX2`, and no test fails
   there either. A lint that keeps `__BMI2__` inside xstd-ints, or a test that asserts which path a target selects,
-  would have. `test/CMakeLists.txt` passes `-march=native` to every test, so which branch CI compiles depends on the
-  runner's hardware.
+  would have. `test/CMakeLists.txt` builds every test for `x86-64-v3`, and the baseline legs for `x86-64`, so CI
+  compiles the same branches on every runner.
 - **One replay found a live gap.** Under a strict `-std=c++23`, libc++ at every version and libstdc++ 16 and later
   count `unsigned __int128` as `std::unsigned_integral`; only libstdc++ 15 and earlier drop it, and the 128-bit
   test gate keyed on `__STRICT_ANSI__` as if every library did. Strict builds on the others skipped the 128-bit rows

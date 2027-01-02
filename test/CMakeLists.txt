@@ -91,10 +91,10 @@ set(cxx_compile_options_warnings
 )
 
 set(cxx_compile_options_optimization
-    # The build machine's processor only where the tests run on it: a cross build, such as Emscripten's, has no native.
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${CMAKE_CROSSCOMPILING}>>>:
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${${project_option_prefix}_TEST_ARCH}>>:
         -march=${${project_option_prefix}_TEST_ARCH}
     >
+    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<STREQUAL:${${project_option_prefix}_TEST_ARCH},x86-64-v3>>:/arch:AVX2>
     # MinGW emits 32-byte stores to a 16-byte aligned stack; the assembler rewrites them unaligned (#54, GCC PR target/54412).
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:
         -Wa$<COMMA>-muse-unaligned-vector-move
