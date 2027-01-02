@@ -23,7 +23,7 @@ template<bits::detail::reads_bools R1, bits::detail::reads_bools R2>
         using bits::detail::storage_access;
         auto const n1 = std::ranges::size(r1);
         auto const n2 = std::ranges::size(r2);
-        return n2 <= n1 and bits::detail::mismatch_bools(storage_access::bits(r1), bits::detail::first_position(r1) + 0UZ, storage_access::bits(r2), bits::detail::first_position(r2), n2) == n2;
+        return n2 <= n1 and bits::detail::mismatch_bools(storage_access::bits(r1), bits::detail::first_position(r1), storage_access::bits(r2), bits::detail::first_position(r2), n2) == n2;
 }
 
 // std::ranges::starts_with(first1, last1, first2, last2), over both pairs' positions as windows.
