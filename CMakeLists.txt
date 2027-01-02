@@ -23,14 +23,14 @@ string(TOUPPER ${project_id} project_option_prefix)             # XSTD_BITS
 option(${project_option_prefix}_WARNINGS_AS_ERRORS "Treat warnings as errors in ${PROJECT_NAME} tests and benchmarks" ${PROJECT_IS_TOP_LEVEL})
 
 # Prefer an installed xstd-ints so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
-find_package(xstd-ints 0.6.1 CONFIG QUIET)
+find_package(xstd-ints 0.6.4 CONFIG QUIET)
 if(NOT xstd-ints_FOUND)
     include(FetchContent)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        # Pinned to the commit xstd-ints' v0.6.1 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
-        GIT_TAG b0c6b678c375109797c7b0eef3ad19eecda20915
+        # Pinned to the commit xstd-ints' v0.6.4 tag names, not a branch head; move consumption.yml's and compile-budget.yml's dependency_repos with it.
+        GIT_TAG 039361d46a6b190a448e4bd6ca106580c4f14c9e
         # Its warnings are for its own CI to refuse.
         SYSTEM
     )
